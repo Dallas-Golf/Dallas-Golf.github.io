@@ -1,0 +1,44 @@
+(function(){
+const card=document.createElement('div');card.className='card';card.id='visual';
+$('sizes').insertAdjacentElement('afterend',card);
+function draw(){
+const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,sw=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
+if([W,D,H,off,sw,gh,B].some(isNaN)||W<=0||D<=0||H<=0){card.innerHTML='';return;}
+const sh=sw/rs;
+let pn=null,pd=null;const ps=$('c_pjsel')?$('c_pjsel').value:'auto';
+if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null)pd=(p[2]+p[3])/2*sw;}
+else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist)pd=(BALP.p.dist[0]+BALP.p.dist[1])/2;}
+const RED='#d64545',OK='var(--acc)',INK='var(--ink)',MUTE='var(--mute)',pad=34;
+const tx=(x,y,s,a)=>'<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' style="font-size:11px;fill:'+MUTE+'">'+s+'</text>';
+const sc=Math.min(560/W,300/D),w1=W*sc+2*pad,h1=D*sc+2*pad;
+const X=x=>pad+x*sc,Y=y=>pad+y*sc;
+const sl=(W-sw)/2,sx0=X(sl),sx1=X(sl+sw),sy=Y(off);
+let t='<h2>Room view</h2><p class="note">Drawn to scale from your numbers.</p><p class="note">Top view</p>';
+t+='<svg viewBox="0 0 '+w1+' '+h1+'" style="width:100%;height:auto;max-width:640px">';
+t+='<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+W*sc+'" height="'+D*sc+'" style="fill:none;stroke:'+INK+';stroke-width:2"/>';
+if(pd!=null){const py=off+pd,bad=py>D;
+t+='<polygon points="'+X(W/2)+','+Y(py)+' '+sx0+','+sy+' '+sx1+','+sy+'" style="fill:'+(bad?RED:OK)+';opacity:.15"/><circle cx="'+X(W/2)+'" cy="'+Y(py)+'" r="6" style="fill:'+(bad?RED:INK)+'"/>'+tx(X(W/2)+10,Y(py)+4,'Projector');}
+t+='<line x1="'+sx0+'" y1="'+sy+'" x2="'+sx1+'" y2="'+sy+'" style="stroke:'+(sw>W?RED:OK)+';stroke-width:6"/>';
+t+=tx(X(W/2),pad-10,'Front wall: screen '+sw+' ft wide','middle');
+const gy=off+B;
+t+='<circle cx="'+X(W/2)+'" cy="'+Y(gy)+'" r="10" style="fill:none;stroke:'+(gy>D?RED:INK)+';stroke-width:2"/><circle cx="'+X(W/2)+'" cy="'+Y(gy)+'" r="3" style="fill:'+(gy>D?RED:INK)+'"/>'+tx(X(W/2)+16,Y(gy)+4,'Golfer and ball');
+t+=tx(X(W/2),h1-10,'Back wall','middle')+'</svg>';
+const sc2=Math.min(560/D,260/H),w2=D*sc2+2*pad,h2=H*sc2+2*pad;
+const X2=y=>pad+y*sc2,Y2=z=>pad+(H-z)*sc2;
+const zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+3.5,gx=X2(gy);
+t+='<p class="note">Side view</p><svg viewBox="0 0 '+w2+' '+h2+'" style="width:100%;height:auto;max-width:640px">';
+t+='<rect x="'+X2(0)+'" y="'+Y2(H)+'" width="'+D*sc2+'" height="'+H*sc2+'" style="fill:none;stroke:'+INK+';stroke-width:2"/>';
+if(pd!=null){const px=off+pd,pz=H-0.4,bad=px>D;
+t+='<polygon points="'+X2(px)+','+Y2(pz)+' '+X2(off)+','+Y2(zb)+' '+X2(off)+','+Y2(Math.min(top,H+0.8))+'" style="fill:'+(bad?RED:OK)+';opacity:.15"/><rect x="'+(X2(px)-7)+'" y="'+(Y2(pz)-4)+'" width="14" height="8" style="fill:'+(bad?RED:INK)+'"/>'+tx(X2(px),Y2(pz)-9,'Projector','middle');}
+t+='<line x1="'+X2(off)+'" y1="'+Y2(zb)+'" x2="'+X2(off)+'" y2="'+Y2(Math.min(top,H+0.8))+'" style="stroke:'+(top>H?RED:OK)+';stroke-width:6"/>'+tx(X2(off)+8,Y2(zb)-4,'Screen '+sh.toFixed(1)+' ft tall');
+t+='<line x1="'+gx+'" y1="'+Y2(0)+'" x2="'+gx+'" y2="'+Y2(gh)+'" style="stroke:'+INK+';stroke-width:3"/><circle cx="'+gx+'" cy="'+(Y2(gh)-6)+'" r="6" style="fill:none;stroke:'+INK+';stroke-width:2"/>';
+const sz=Math.min(swing,H+0.8);
+t+='<line x1="'+X2(gy-3)+'" y1="'+Y2(sz)+'" x2="'+X2(gy+3)+'" y2="'+Y2(sz)+'" style="stroke:'+(swing>H?RED:MUTE)+';stroke-width:2;stroke-dasharray:5 4"/>'+tx(gx,Y2(sz)-6,'Driver swing top','middle');
+t+='<circle cx="'+gx+'" cy="'+Y2(0)+'" r="4" style="fill:'+INK+'"/>'+tx(X2(D),Y2(H)-8,H+' ft ceiling','end')+'</svg>';
+const behind=D-gy,gap=H-sh,sg=H-swing,f=(x,b)=>'<span style="color:'+(b?RED:'inherit')+'">'+x+'</span>';
+t+='<p class="note">'+f('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+f('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+f('Driver swing clearance: '+sg.toFixed(1)+' ft',sg<0)+'<br>'+f('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>'+(pd!=null?f(pn+' sits about '+pd.toFixed(1)+' ft from the screen (middle of its range)',off+pd>D):'Projector distance is not available for this projector.')+'</p>';
+card.innerHTML=t;}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',draw);e.addEventListener('change',draw);});
+const _u=useSize;useSize=function(k,w){_u(k,w);draw();};
+draw();
+})();
