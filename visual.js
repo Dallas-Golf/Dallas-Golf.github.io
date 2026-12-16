@@ -76,7 +76,7 @@ if(lm==='behind'){const ly=gy+7,bad=ly>D-0.3,yy=Math.min(ly,D-0.3);
 items.push({k:'line',p:[[W/2,yy,0],[W/2,yy,0.8]],c:'ink',lw:2});
 box(W/2-0.4,yy-0.2,0.8,W/2+0.4,yy+0.2,1.2,bad?'red':'ink','wht');
 items.push({k:'text',p:[[W/2,yy,1.5]],s:'Launch monitor (radar)'});}
-else if(lm==='beside'){box(W/2+1.6,gy-0.3,0,W/2+2.2,gy+0.3,0.3,'ink','wht');items.push({k:'text',p:[[W/2+1.9,gy,0.7]],s:'Launch monitor'});}
+else if(lm==='beside'){box(W/2-2.2,gy-0.3,0,W/2-1.6,gy+0.3,0.3,'ink','wht');items.push({k:'text',p:[[W/2-1.9,gy,0.7]],s:'Launch monitor'});}
 else if(lm==='over'){box(W/2-0.4,gy-0.25,H-0.35,W/2+0.4,gy+0.25,H-0.1,'ink','wht');items.push({k:'text',p:[[W/2,gy,H-0.6]],s:'Launch monitor'});}
 const along=(wl,slot,w)=>{if(wl==='back')return slot===0?W/2:slot===1?w/2+0.5:slot===2?W-w/2-0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
 const mk=(wl,uc,w,v0,v1,z0,z1,fill)=>{let x0,x1,y0,y1;if(wl==='back'){x0=uc-w/2;x1=uc+w/2;y0=D-v1;y1=D-v0;}else if(wl==='left'){x0=v0;x1=v1;y0=uc-w/2;y1=uc+w/2;}else{x0=W-v1;x1=W-v0;y0=uc-w/2;y1=uc+w/2;}box(x0,y0,z0,x1,y1,z1,fill,'wht');return[(x0+x1)/2,(y0+y1)/2,z1+0.3];};
@@ -93,12 +93,12 @@ else if(wl==='left')q=[[0.03,uc-1.5,0],[0.03,uc+1.5,0],[0.03,uc+1.5,dh],[0.03,uc
 else q=[[W-0.03,uc-1.5,0],[W-0.03,uc+1.5,0],[W-0.03,uc+1.5,dh],[W-0.03,uc-1.5,dh]];
 items.push({k:'poly',p:q,fill:'brn',stroke:'ink',a:0.8,lw:2});
 items.push({k:'text',p:[[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,dh+0.3]],s:'Door'});}
-const gyb=gy+1.8;
-items.push({k:'line',p:[[W/2,gyb,0],[W/2,gyb,Math.max(gh-0.7,0.5)]],c:'ink',w:0.55});
-items.push({k:'circ',p:[[W/2,gyb,gh-0.35]],r:0.35,fill:'ink'});
-items.push({k:'line',p:[[W/2,gyb-0.3,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
+const gxb=W/2+1.8;
+items.push({k:'line',p:[[gxb,gy,0],[gxb,gy,Math.max(gh-0.7,0.5)]],c:'ink',w:0.55});
+items.push({k:'circ',p:[[gxb,gy,gh-0.35]],r:0.35,fill:'ink'});
+items.push({k:'line',p:[[gxb-0.3,gy,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
 items.push({k:'circ',p:[[W/2,gy,0.1]],r:0.15,fill:'wht',stroke:'ink'});
-const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([W/2+3*Math.cos(a),gyb+3*Math.sin(a),Math.min(swing,H)]);}
+const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([W/2+3*Math.cos(a),gy+3*Math.sin(a),Math.min(swing,H)]);}
 items.push({k:'poly',p:ring,stroke:swing>H?'red':'mute',a:0.8,lw:1.5,dash:true});
 S={W:W,D:D,H:H,items:items};
 const behind=D-gy,gap=H-sh,sg=H-swing,fm=(x,b)=>'<span style="color:'+(b?RED:'inherit')+'">'+x+'</span>';
