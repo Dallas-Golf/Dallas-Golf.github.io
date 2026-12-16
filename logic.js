@@ -1,10 +1,23 @@
 const C={ideal:'#1f8a3d',doable:'#6aa84f',tight:'#c48a0a',bad:'#d64545',unk:'#7a7a7a'},LB={ideal:'Ideal',doable:'Doable',tight:'Tight',bad:'Problem',unk:'Unknown'},RK={ideal:0,doable:1,tight:2,bad:3,unk:1};
 const RT={'16:10':1.6,'16:9':16/9,'4:3':4/3};
+let BALP=null;
 const T=(x,i,d,t)=>x>=i?'ideal':x>=d?'doable':x>=t?'tight':'bad';
 const worst=(...a)=>a.reduce((m,x)=>RK[x]>RK[m]?x:m,'ideal');
 const $=i=>document.getElementById(i),v=i=>parseFloat($(i).value),bd=t=>'<span class="b" style="background:'+C[t]+'">'+LB[t]+'</span>',$$=n=>n==null?'n/a':'$'+Math.round(n).toLocaleString();
 function useSize(k,w){$('sr').value=k;$('sw').value=w;run();}
 function maxScreen(W,H,r){const mw=W-3,mh=H-1,w=Math.max(0,Math.min(mw,mh*r));return{w:Math.floor(w*10)/10,h:w/r,diag:Math.sqrt(w*w+(w/r)*(w/r))*12,lim:mw<=mh*r?'room width':'ceiling height'};}
+function cost(){
+const n=id=>{const x=parseFloat($(id).value);return isNaN(x)?0:x;},bl=id=>$(id).value.trim()==='';
+const full=$('c_type').value==='full';
+$('c_full').style.display=full?'':'none';
+const lmAuto=bl('c_lm'),pjAuto=bl('c_pj');
+const lmP=lmAuto?(BALP?BALP.m.price:0):n('c_lm'),pjP=pjAuto?(BALP?BALP.p.price:0):n('c_pj');
+const rows=[['Launch monitor'+(lmAuto&&BALP?' (Balanced pick: '+BALP.m.n+')':''),lmP],['Projector'+(pjAuto&&BALP?' (Balanced pick: '+BALP.p.n+')':''),pjP],['PC',n('c_pc')],['Screen / enclosure',n('c_scr')],['Turf / putting green',n('c_turf')],['Hitting mat',n('c_mat')]];
+if(full)rows.push(['Flooring and padding',n('c_floor')],['Wall protection',n('c_wall')]);
+rows.push(['Software, first year',n('c_soft')],['Other',n('c_other')]);
+const sub=rows.reduce((s,r)=>s+r[1],0),pct=n('c_pct'),extra=sub*pct/100;
+$('costout').innerHTML='<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td style="text-align:right">'+$$(r[1])+'</td></tr>').join('')+'<tr><td><b>Subtotal</b></td><td style="text-align:right"><b>'+$$(sub)+'</b></td></tr><tr><td>Small items and cables ('+pct+'%)</td><td style="text-align:right">'+$$(extra)+'</td></tr></table><p class="big">Total: '+$$(sub+extra)+'</p>';
+}
 function run(){
 const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,gh=v('gh')/12,B=v('B'),sw=v('sw'),lt=+$('lt').value,bud=v('bud');
 const sr=$('sr').value,rs=RT[sr];
@@ -32,12 +45,14 @@ const okL=L.filter(m=>m.dep!=='bad'&&!m.why.length),okP=P.filter(p=>p.overall!==
 const pairs=[];okL.forEach(m=>okP.forEach(p=>{if(m.price+p.price<=bud)pairs.push({m,p,t:m.price+p.price,q:worst(m.dep,p.overall)});}));
 pairs.sort((a,b)=>a.t-b.t);
 let h='';
-if(!pairs.length){h='<div class="card"><h2>Recommended setups</h2>No monitor + projector pair fits this room and budget. Raise the budget or reduce the screen width.</div>';}
+if(!pairs.length){BALP=null;h='<div class="card"><h2>Recommended setups</h2>No monitor + projector pair fits this room and budget. Raise the budget or reduce the screen width.</div>';}
 else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],bal=G.reduce((a,b)=>Math.abs(b.t-bud*.7)<Math.abs(a.t-bud*.7)?b:a);
+BALP=bal;
 const card=(t,x)=>'<div class="card"><h2>'+t+'</h2><div class="big">'+$$(x.t)+'</div>'+bd(x.q)+'<p><b>'+x.m.n+'</b><br><span class="note">'+x.m.ty+'</span></p><p><b>'+x.p.n+'</b><br><span class="note">'+x.p.lm+' lm, '+x.p.rl+', '+x.p.nr+' native</span></p><p class="note">Add about 10% for cables, mounts and small items: '+$$(x.t*1.1)+'.</p></div>';
 h='<div class="pick">'+card('Value',val)+card('Balanced',bal)+card('Best in budget',best)+'</div><p class="note">Picks exclude the PC, screen, turf, enclosure and room work.</p>';}
 $('picks').innerHTML=h;
 $('lm').innerHTML='<table><tr><th>Model</th><th>Fit</th><th>Needs</th><th>Price</th><th>Yearly cost</th><th>GSPro</th></tr>'+L.sort((a,b)=>(a.why.length?1:0)-(b.why.length?1:0)||a.price-b.price).map(m=>'<tr style="opacity:'+(m.why.length||m.dep==='bad'?.5:1)+'"><td><b>'+m.n+'</b><br><span class="note">'+m.ty+(m.nt?' - '+m.nt:'')+'</span>'+(m.tags.length?'<br><span class="note">'+m.tags.join(', ')+'</span>':'')+(m.why.length?'<br><span class="note" style="color:#d64545">Excluded: '+m.why.join(', ')+'</span>':'')+'</td><td>'+bd(m.dep)+'</td><td>'+m.need+'</td><td>'+$$(m.price)+'</td><td>'+m.sub+'</td><td>'+m.gs+'</td></tr>').join('')+'</table>';
 $('pj').innerHTML='<p class="note">Brightness target for your light level: about '+need+' lm.</p><table><tr><th>Model</th><th>Overall</th><th>Brightness</th><th>Sharpness</th><th>Screen shape</th><th>Distance from screen</th><th>Price</th></tr>'+P.sort((a,b)=>RK[a.overall]-RK[b.overall]||(a.price||1e9)-(b.price||1e9)).map(p=>'<tr><td><b>'+p.n+'</b><br><span class="note">'+(p.lm||'?')+' lm, '+p.rl+'</span></td><td>'+bd(p.overall)+'</td><td>'+bd(p.br)+'</td><td>'+bd(p.sp)+'<br><span class="note">'+p.ppf.toFixed(0)+' px/ft</span></td><td>'+bd(p.shp)+'<br><span class="note">'+p.nr+' native. Fills up to '+p.mx.w.toFixed(1)+' x '+p.mx.h.toFixed(1)+' ft here</span></td><td>'+(p.dist?(p.dist[0]===p.dist[1]?p.dist[0].toFixed(1):p.dist[0].toFixed(1)+'-'+p.dist[1].toFixed(1))+' ft':'n/a')+'</td><td>'+$$(p.price)+'</td></tr>').join('')+'</table>';
+cost();
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run();
