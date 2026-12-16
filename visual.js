@@ -5,6 +5,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to
 +'<div style="margin:8px 0"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select>'
++'<div class="r2"><div><label>Projector drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Projector distance from screen (ft, blank = auto)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div>'
 +'<div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
 +'<div class="r2">'+gs('v_couch','Couch')+gs('v_desk','Desk with monitor')+'</div><div class="r2">'+gs('v_rack','Bag rack')+gs('v_door','Door')+'</div><div id="v_out"></div>';
 $('sizes').insertAdjacentElement('afterend',card);
@@ -39,9 +40,11 @@ const out=$('v_out');
 const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,sw=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
 if([W,D,H,off,sw,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML='';S=null;render();return;}
 const sh=sw/rs;
-let pn=null,pd=null;const ps=$('c_pjsel')?$('c_pjsel').value:'auto';
-if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null)pd=(p[2]+p[3])/2*sw;}
-else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist)pd=(BALP.p.dist[0]+BALP.p.dist[1])/2;}
+let pn=null,pd=null,pr=null;const ps=$('c_pjsel')?$('c_pjsel').value:'auto';
+if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(pr[0]+pr[1])/2;}}
+else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist[1]];pd=(pr[0]+pr[1])/2;}}
+const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;
+const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545';
 const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
 const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
@@ -67,10 +70,12 @@ box(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,'gry','wht');
 const scr=[[sl,off,zb],[sl+sw,off,zb],[sl+sw,off,top],[sl,off,top]];
 items.push({k:'poly',p:scr,fill:'wht',stroke:top>H||sw>W?'red':'acc',a:0.9,lw:3});
 items.push({k:'text',p:[[W/2,off+0.05,zb+sh/2]],s:'Screen '+sw+' x '+sh.toFixed(1)+' ft',c:'ink'});
-if(pd!=null){const py=off+pd,bad=py>D,pc=bad?'red':'acc',pz=H-0.3;
-box(W/2-0.6,py-0.5,H-0.45,W/2+0.6,py+0.5,H-0.15,'ink','wht',0.9);
+const pTop=H-drop,pBot=pTop-0.3,py=pd!=null?off+pd:null;
+if(pd!=null){const bad=py>D,pc=bad?'red':'acc',pz=pTop-0.15;
+if(drop>0.05)items.push({k:'line',p:[[W/2,py,pTop],[W/2,py,H]],c:'mute',lw:3});
+box(W/2-0.6,py-0.5,pBot,W/2+0.6,py+0.5,pTop,'ink','wht',0.9);
 scr.forEach(q=>items.push({k:'line',p:[[W/2,py,pz],q],c:pc,a:0.5,lw:1.2}));
-items.push({k:'text',p:[[W/2,py,H-0.7]],s:'Projector'});}
+items.push({k:'text',p:[[W/2,py,pBot-0.4]],s:'Projector'});}
 const lm=$('v_lm').value;
 if(lm==='behind'){const ly=gy+7,bad=ly>D-0.3,yy=Math.min(ly,D-0.3);
 items.push({k:'line',p:[[W/2,yy,0],[W/2,yy,0.8]],c:'ink',lw:2});
@@ -105,7 +110,12 @@ const behind=D-gy,gap=H-sh,sg=H-swing,fm=(x,b)=>'<span style="color:'+(b?RED:'in
 const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
-let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+sg.toFixed(1)+' ft',sg<0)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>'+(pd!=null?fm(pn+' sits about '+pd.toFixed(1)+' ft from the screen (middle of its range)',off+pd>D):'Projector distance is not available for this projector.');
+let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+sg.toFixed(1)+' ft',sg<0)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>';
+if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling',py>D);
+if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+pr[1].toFixed(1)+' ft'+((manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05))?' (your distance is outside it)':''),manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05));
+if(lm==='over'&&Math.abs(py-gy)<1.2)t+='<br>'+fm('Projector overlaps the overhead launch monitor: move it at least 1.5 ft away',true);
+if(pBot<swing&&Math.abs(py-gy)<3)t+='<br>'+fm('Projector hangs in the driver swing zone (lowest point '+pBot.toFixed(1)+' ft)',true);}
+else t+='Projector distance is not available for this projector. Type a distance above to place it.';
 if(lm==='behind')t+='<br>'+fm('Radar behind the ball needs about 7 ft: you have '+behind.toFixed(1)+' ft',behind<7);
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
 if(hasT)t+='<br>'+fm('Turf: '+Math.round(Tt)+' sq ft'+(tBad?' (does not fit the room as placed)':''),tBad);
