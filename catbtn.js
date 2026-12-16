@@ -27,9 +27,14 @@ if(cat==='turf'){const area=num('v_tw')*num('v_td');if(area>0){q.value=area;note
 if(cat==='foam'){const area=num('v_hw')*num('v_hd');if(area>0){q.value=area;note+=' (quantity set to your '+area+' sq ft hitting area)';}}
 $('b_'+k+'_p').value=x[1];
 fire($('b_'+k+'_p'));
-if(cat==='screen'&&d){const w=Math.max(d[0],d[1]),r=x[0].match(/\((\d+):(\d+)\)/);
-if(r){const key=r[1]+':'+r[2],sr=$('sr');if(Array.from(sr.options).some(o=>o.value===key))sr.value=key;else if(key==='1:1')note+=' (1:1 is not a shape in the planner, so only the width was set)';}
-setv('sw',w);note+=' and set the screen width to '+w+' ft';}
+if(cat==='screen'&&d){
+const w=Math.max(d[0],d[1]),ra=w/Math.min(d[0],d[1]),r=x[0].match(/\((\d+):(\d+)\)/),sr=$('sr');
+let key=r?r[1]+':'+r[2]:null;
+if(!key){let best=null,gap=0.1;Object.keys(RT).forEach(k2=>{const df=Math.abs(RT[k2]-ra);if(df<gap){gap=df;best=k2;}});key=best;}
+const shaped=!!key&&Array.from(sr.options).some(o=>o.value===key);
+if(shaped)sr.value=key;
+setv('sw',w);
+note+=' and set the screen to '+w+' ft wide'+(shaped?' ('+key+')':'');}
 if(cat==='hit'&&d){setv('v_hw',d[0]);setv('v_hd',d[1]);note+=' and set the hitting area to '+d[0]+' x '+d[1]+' ft';}
 say(note);};
 s.insertAdjacentElement('afterend',b);});
