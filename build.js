@@ -1,6 +1,6 @@
 const BC=[
 {id:'enc',name:'Enclosure and screen',to:'c_scr',items:[['EMT conduit, 1-inch, 10 ft sticks','sticks','frame'],['Fittings and corner connectors','set','frame'],['Impact screen','each','screen'],['Side netting or black cloth','each','nets'],['Foam pipe padding','each','frame'],['Mounting hardware and bungees','set','frame']]},
-{id:'flr',name:'Flooring and padding',to:'c_floor',items:[['Plywood subfloor','sheets',''],['Foam underlayment or interlocking tiles','sq ft',''],['Insulation board','sheets',''],['Carpet or outdoor carpet','sq ft',''],['Edge trim and transitions','each','']]},
+{id:'flr',name:'Flooring and padding',to:'c_floor',items:[['Plywood subfloor','sheets',''],['Foam underlayment or interlocking tiles','sq ft',''],['Insulation board','sheets',''],['Edge trim and transitions','each','']]},
 {id:'mat',name:'Hitting and stance mats',to:'c_mat',items:[['Hitting mat','each','hitmat'],['Stance mat','each',''],['Replacement hitting insert','each','']]},
 {id:'trf',name:'Turf and putting',to:'c_turf',items:[['Putting turf','sq ft','turf'],['Turf padding','sq ft',''],['Seam tape and adhesive','each','']]},
 {id:'wal',name:'Wall protection',to:'c_wall',items:[['Wall padding or panels','each',''],['Ceiling protection','each',''],['Room darkening','each','']]},
