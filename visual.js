@@ -1,9 +1,12 @@
 (function(){
+const gs=(id,l)=>'<div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div>';
 const card=document.createElement('div');card.className='card';card.id='visual';
-card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to zoom. Add your hitting area and turf below (leave blank to hide them).</p>'
+card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to zoom. Add your hitting area, turf, and gear below (leave blank or Off to hide).</p>'
 +'<div style="margin:8px 0"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas>'
-+'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><div id="v_out"></div>';
++'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select>'
++'<div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
++'<div class="r2">'+gs('v_couch','Couch')+gs('v_desk','Desk with monitor')+'</div><div class="r2">'+gs('v_rack','Bag rack')+gs('v_door','Door')+'</div><div id="v_out"></div>';
 $('sizes').insertAdjacentElement('afterend',card);
 let S=null,yaw=Math.PI+0.6,pitch=0.5,zoom=1;
 const css=(n,fb)=>(getComputedStyle(document.documentElement).getPropertyValue(n)||'').trim()||fb;
@@ -13,7 +16,7 @@ const cw=c.clientWidth||640,ch=Math.round(cw*0.66),dpr=window.devicePixelRatio||
 c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);
 const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);
 if(!S)return;
-const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff'};
+const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff',tan:'#d8c9a8',brn:'#8a5a2b',blu:'#3b5b8a',gry:'#6b7280'};
 const W=S.W,D=S.D,H=S.H,cx=W/2,cy=D/2,cz=H/2,R=Math.sqrt(W*W+D*D+H*H)/2;
 const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
 const dist=3*R/zoom,f=1.36*ch;
@@ -22,6 +25,7 @@ const list=S.items.map(it=>{it.q=it.p.map(P);it.d=it.q.reduce((a,b)=>a+b[2],0)/i
 list.sort((a,b)=>(a.L==null?3:a.L)-(b.L==null?3:b.L)||b.d-a.d);
 g.lineCap='round';
 for(const it of list){
+if(it.wall&&it.d<0)continue;
 g.globalAlpha=it.a==null?1:it.a;g.setLineDash(it.dash?[6,4]:[]);
 if(it.k==='poly'){g.beginPath();it.q.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();if(it.fill){g.fillStyle=col[it.fill];g.fill();}if(it.stroke){g.strokeStyle=col[it.stroke];g.lineWidth=it.lw||1.5;g.stroke();}}
 else if(it.k==='line'){g.beginPath();g.moveTo(it.q[0][0],it.q[0][1]);g.lineTo(it.q[1][0],it.q[1][1]);g.strokeStyle=col[it.c];g.lineWidth=it.lw||(it.w?it.w*it.q[0][3]:1.5);g.stroke();}
@@ -46,15 +50,20 @@ const tx0=W/2-tw/2,tx1=W/2+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
 const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+3.5;
 const items=[];
-const box=(x0,y0,z0,x1,y1,z1,fill,stroke,a)=>{const q=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(fc=>items.push({k:'poly',p:fc.map(i=>q[i]),fill:fill,stroke:stroke,a:a,lw:1}));};
-items.push({k:'poly',L:0,p:[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],fill:'ink',a:0.07});
-items.push({k:'poly',L:0.2,p:[[0,0,0],[W,0,0],[W,0,H],[0,0,H]],fill:'ink',a:0.05});
-for(let x=5;x<W;x+=5)items.push({k:'line',L:0.5,p:[[x,0,0],[x,D,0]],c:'mute',a:0.25,lw:1});
-for(let y=5;y<D;y+=5)items.push({k:'line',L:0.5,p:[[0,y,0],[W,y,0]],c:'mute',a:0.25,lw:1});
+const AL=[0.6,1,0.85,0.7,0.85,0.7];
+const box=(x0,y0,z0,x1,y1,z1,fill,stroke,a)=>{const q=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach((fc,i)=>items.push({k:'poly',p:fc.map(j=>q[j]),fill:fill,stroke:stroke,a:AL[i]*(a==null?1:a),lw:1}));};
+items.push({k:'poly',L:0,p:[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],fill:'brn',a:0.12});
+for(let x=0.5;x<W;x+=0.5)items.push({k:'line',L:0.4,p:[[x,0,0],[x,D,0]],c:'brn',a:0.14,lw:1});
+[[[0,0,0],[W,0,0],[W,0,H],[0,0,H]],[[0,D,0],[W,D,0],[W,D,H],[0,D,H]],[[0,0,0],[0,D,0],[0,D,H],[0,0,H]],[[W,0,0],[W,D,0],[W,D,H],[W,0,H]]].forEach(q=>items.push({k:'poly',wall:true,L:0.3,p:q,fill:'tan',a:0.16}));
 const cs=[];for(const x of[0,W])for(const y of[0,D])for(const z of[0,H])cs.push([x,y,z]);
-for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=cs[i],b=cs[j];const n=(a[0]!==b[0]?1:0)+(a[1]!==b[1]?1:0)+(a[2]!==b[2]?1:0);if(n===1)items.push({k:'line',p:[a,b],c:'ink',a:0.6,lw:1.5});}
+for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=cs[i],b=cs[j];const n=(a[0]!==b[0]?1:0)+(a[1]!==b[1]?1:0)+(a[2]!==b[2]?1:0);if(n===1)items.push({k:'line',p:[a,b],c:'ink',a:0.5,lw:1.5});}
 if(hasT){items.push({k:'poly',L:1,p:[[tx0,ty0,0],[tx1,ty0,0],[tx1,ty1,0],[tx0,ty1,0]],fill:tBad?'red':'acc',stroke:tBad?'red':'acc',a:0.4,lw:2,dash:true});items.push({k:'text',L:1.5,p:[[tx0+0.2,ty0+0.4,0.05]],s:'Turf '+tw+' x '+td+' ft',al:'left'});}
 if(hasH){items.push({k:'poly',L:2,p:[[hx0,hy0,0],[hx1,hy0,0],[hx1,hy1,0],[hx0,hy1,0]],fill:hBad?'red':'amb',stroke:hBad?'red':'amb',a:0.55,lw:2});items.push({k:'text',L:2.5,p:[[W/2,hy1+0.5,0.05]],s:'Hitting area '+hw+' x '+hd+' ft'});}
+if($('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,ny=Math.min(gy+3,D),nh=Math.min(eh,H-0.2);
+box(ex0-0.1,ey-0.1,0,ex0+0.05,ey+0.05,eh,'gry','wht');
+box(ex1-0.05,ey-0.1,0,ex1+0.1,ey+0.05,eh,'gry','wht');
+box(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,'gry','wht');
+[ex0,ex1].forEach(x=>items.push({k:'poly',p:[[x,ey,0],[x,ny,0],[x,ny,nh],[x,ey,nh]],fill:'mute',stroke:'mute',a:0.14,lw:1}));}
 const scr=[[sl,off,zb],[sl+sw,off,zb],[sl+sw,off,top],[sl,off,top]];
 items.push({k:'poly',p:scr,fill:'wht',stroke:top>H||sw>W?'red':'acc',a:0.9,lw:3});
 items.push({k:'text',p:[[W/2,off+0.05,zb+sh/2]],s:'Screen '+sw+' x '+sh.toFixed(1)+' ft',c:'ink'});
@@ -62,6 +71,28 @@ if(pd!=null){const py=off+pd,bad=py>D,pc=bad?'red':'acc',pz=H-0.3;
 box(W/2-0.6,py-0.5,H-0.45,W/2+0.6,py+0.5,H-0.15,'ink','wht',0.9);
 scr.forEach(q=>items.push({k:'line',p:[[W/2,py,pz],q],c:pc,a:0.5,lw:1.2}));
 items.push({k:'text',p:[[W/2,py,H-0.7]],s:'Projector'});}
+const lm=$('v_lm').value;
+if(lm==='behind'){const ly=gy+7,bad=ly>D-0.3,yy=Math.min(ly,D-0.3);
+items.push({k:'line',p:[[W/2,yy,0],[W/2,yy,0.8]],c:'ink',lw:2});
+box(W/2-0.4,yy-0.2,0.8,W/2+0.4,yy+0.2,1.2,bad?'red':'ink','wht');
+items.push({k:'text',p:[[W/2,yy,1.5]],s:'Launch monitor (radar)'});}
+else if(lm==='beside'){box(W/2+1.6,gy-0.3,0,W/2+2.2,gy+0.3,0.3,'ink','wht');items.push({k:'text',p:[[W/2+1.9,gy,0.7]],s:'Launch monitor'});}
+else if(lm==='over'){box(W/2-0.4,gy-0.25,H-0.35,W/2+0.4,gy+0.25,H-0.1,'ink','wht');items.push({k:'text',p:[[W/2,gy,H-0.6]],s:'Launch monitor'});}
+const along=(wl,slot,w)=>{if(wl==='back')return slot===0?W/2:slot===1?w/2+0.5:slot===2?W-w/2-0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
+const mk=(wl,uc,w,v0,v1,z0,z1,fill)=>{let x0,x1,y0,y1;if(wl==='back'){x0=uc-w/2;x1=uc+w/2;y0=D-v1;y1=D-v0;}else if(wl==='left'){x0=v0;x1=v1;y0=uc-w/2;y1=uc+w/2;}else{x0=W-v1;x1=W-v0;y0=uc-w/2;y1=uc+w/2;}box(x0,y0,z0,x1,y1,z1,fill,'wht');return[(x0+x1)/2,(y0+y1)/2,z1+0.3];};
+let wl=$('v_couch').value;
+if(wl!=='off'){const w=6.5,uc=along(wl,0,w);mk(wl,uc,w,0,3,0,1.6,'blu');const c=mk(wl,uc,w,0,0.9,1.6,3,'blu');items.push({k:'text',p:[c],s:'Couch'});}
+wl=$('v_desk').value;
+if(wl!=='off'){const w=5,uc=along(wl,1,w);mk(wl,uc,w,0,2.5,2.4,2.55,'brn');mk(wl,uc-w/2+0.1,0.15,0,2.5,0,2.4,'brn');mk(wl,uc+w/2-0.1,0.15,0,2.5,0,2.4,'brn');const c=mk(wl,uc,1.8,0.3,0.45,2.55,3.6,'ink');items.push({k:'text',p:[c],s:'Desk and PC'});}
+wl=$('v_rack').value;
+if(wl!=='off'){const w=1.5,uc=along(wl,2,w);const c=mk(wl,uc,w,0,1.5,0,3.5,'gry');items.push({k:'text',p:[c],s:'Bag rack'});}
+wl=$('v_door').value;
+if(wl!=='off'){const uc=along(wl,3,3),dh=Math.min(6.7,H-0.2);let q;
+if(wl==='back')q=[[uc-1.5,D-0.03,0],[uc+1.5,D-0.03,0],[uc+1.5,D-0.03,dh],[uc-1.5,D-0.03,dh]];
+else if(wl==='left')q=[[0.03,uc-1.5,0],[0.03,uc+1.5,0],[0.03,uc+1.5,dh],[0.03,uc-1.5,dh]];
+else q=[[W-0.03,uc-1.5,0],[W-0.03,uc+1.5,0],[W-0.03,uc+1.5,dh],[W-0.03,uc-1.5,dh]];
+items.push({k:'poly',p:q,fill:'brn',stroke:'ink',a:0.8,lw:2});
+items.push({k:'text',p:[[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,dh+0.3]],s:'Door'});}
 const gyb=gy+1.8;
 items.push({k:'line',p:[[W/2,gyb,0],[W/2,gyb,Math.max(gh-0.7,0.5)]],c:'ink',w:0.55});
 items.push({k:'circ',p:[[W/2,gyb,gh-0.35]],r:0.35,fill:'ink'});
@@ -75,6 +106,7 @@ const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
 let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+sg.toFixed(1)+' ft',sg<0)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>'+(pd!=null?fm(pn+' sits about '+pd.toFixed(1)+' ft from the screen (middle of its range)',off+pd>D):'Projector distance is not available for this projector.');
+if(lm==='behind')t+='<br>'+fm('Radar behind the ball needs about 7 ft: you have '+behind.toFixed(1)+' ft',behind<7);
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
 if(hasT)t+='<br>'+fm('Turf: '+Math.round(Tt)+' sq ft'+(tBad?' (does not fit the room as placed)':''),tBad);
 if(hasH||hasT)t+='<br>Open floor after hitting area and turf: '+Math.round(Math.max(open,0))+' of '+Math.round(usable)+' sq ft';
