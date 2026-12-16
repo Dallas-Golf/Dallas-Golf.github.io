@@ -1,0 +1,18 @@
+body{font-size:14px;line-height:1.35}
+h1{font-size:1.3rem;margin:6px 0}
+h2{font-size:1rem;margin:0 0 6px}
+p{margin:4px 0}
+.wrap{max-width:1400px !important}
+.card{padding:10px 12px !important;margin:0 0 10px !important}
+.grid{gap:10px !important}
+.r2{gap:8px !important}
+label{margin-top:6px !important;font-size:.82rem}
+input,select{padding:4px 6px !important;font-size:.88rem}
+button{padding:4px 10px}
+table{font-size:.82rem}
+th,td{padding:3px 6px !important}
+.note{font-size:.78rem}
+.big{font-size:1.15rem !important;margin:4px 0}
+.pick{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#lm,#pj{max-height:340px;overflow:auto}
+@media(max-width:800px){.pick{grid-template-columns:1fr}}
