@@ -47,7 +47,7 @@ if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(
 else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist[1]];pd=(pr[0]+pr[1])/2;}}
 const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;
 const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
-const RED='#d64545';
+const RED='#d64545',AMBER='#b7791f';
 const hs=$('v_hand').value==='l'?-1:1;
 const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
 const lm=$('v_lm').value,lmo=v('v_lmoff'),lmOff=isNaN(lmo)?(lm==='behind'?7:0):lmo,lmy=gy+lmOff,lmBad=lmy>D-0.3||lmy<off+0.3;
@@ -57,7 +57,8 @@ const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
 const hx0=W/2-hw/2,hx1=W/2+hw/2,hy0=gy-hd/2,hy1=gy+hd/2;
 const tx0=W/2-tw/2,tx1=W/2+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off-td)/2,ty1=ty0+td;
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
-const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+3.5;
+const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
+const sgc=H-swing,sgLvl=sgc<4/12?true:sgc<0.5?'y':false;
 const items=[];
 const AL=[0.6,1,0.85,0.7,0.85,0.7];
 const box=(x0,y0,z0,x1,y1,z1,fill,stroke,a)=>{const q=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach((fc,i)=>items.push({k:'poly',p:fc.map(j=>q[j]),fill:fill,stroke:stroke,a:AL[i]*(a==null?1:a),lw:1}));};
@@ -111,17 +112,19 @@ items.push({k:'circ',p:[[gxb,gy,gh-0.35]],r:0.35,fill:'ink'});
 items.push({k:'line',p:[[gxb-0.3*hs,gy,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
 items.push({k:'circ',p:[[W/2,gy,0.1]],r:0.15,fill:'wht',stroke:'ink'});
 const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([W/2+3*Math.cos(a),gy+3*Math.sin(a),Math.min(swing,H)]);}
-items.push({k:'poly',p:ring,stroke:swing>H?'red':'mute',a:0.8,lw:1.5,dash:true});
+items.push({k:'poly',p:ring,stroke:sgLvl===true?'red':sgLvl==='y'?'amb':'mute',a:0.8,lw:1.5,dash:true});
 S={W:W,D:D,H:H,items:items};
-const behind=D-gy,gap=H-sh,sg=H-swing,fm=(x,b)=>'<span style="color:'+(b?RED:'inherit')+'">'+x+'</span>';
+const behind=D-gy,gap=H-sh,fm=(x,b)=>'<span style="color:'+(b==='y'?AMBER:b?RED:'inherit')+'">'+x+'</span>';
 const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
-let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+sg.toFixed(1)+' ft',sg<0)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>';
+let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>';
 if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling',py>D);
 if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+pr[1].toFixed(1)+' ft'+((manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05))?' (your distance is outside it)':''),manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05));
 if(lm==='over'&&Math.abs(py-lmy)<0.75&&pBot<lmTop&&pTop>lmTop-0.25)t+='<br>'+fm('Projector overlaps the overhead launch monitor: change the projector distance, or move the launch monitor',true);
-if(pBot<swing&&Math.abs(py-gy)<3)t+='<br>'+fm('Projector hangs in the driver swing zone (lowest point '+pBot.toFixed(1)+' ft)',true);}
+const pgd=Math.hypot(py-gy,W/2-gxb);
+if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true);
+else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path',  'y');}
 else t+='Projector distance is not available for this projector. Type a distance above to place it.';
 if(lm!=='off')t+='<br>'+fm('Launch monitor is '+Math.abs(lmOff).toFixed(1)+' ft '+(lmOff>=0?'behind':'in front of')+' the ball'+(lmy>D-0.3?' (past the back wall)':lmy<off+0.3?' (inside the screen)':''),lmBad);
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
