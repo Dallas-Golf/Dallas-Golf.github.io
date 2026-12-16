@@ -1,3 +1,4 @@
+// GUIDE ONLY: prices and specs below are approximate, taken from retailer pages and buying guides on 2026-12-16. They may be out of date or inaccurate. Check the retailer or manufacturer before buying.
 const CATALOG={
 screen:[
 ["Carl's Place Standard 7.7x7.7 ft (1:1)",179.95,"Carl's Place"],
@@ -57,5 +58,5 @@ const s=document.createElement('select');s.style.cssText='margin-top:4px;font-si
 s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list.map((x,i)=>'<option value="'+i+'">'+x[0]+' - '+$$(x[1])+' ('+x[2]+')</option>').join('');
 s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];$('b_'+cid+'_m').value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
 td.appendChild(s);});
-pb.querySelector('.card .note').insertAdjacentHTML('afterend','<p class="note">Product prices were collected from retailer and guide pages in December 2026 and change often.</p>');
+pb.querySelector('.card .note').insertAdjacentHTML('afterend','<p class="note"><b>Guide only.</b> Product prices were collected from retailer and buying-guide pages in December 2026. They may be out of date or inaccurate, so check the retailer before buying.</p>');
 bcalc();
