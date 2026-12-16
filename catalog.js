@@ -24,14 +24,27 @@ hit:[
 ["Real Feel Country Club Elite 5x5 ft",600,"LocalGolfSims"],
 ["Real Feel Country Club Elite 5x8 ft",960,"LocalGolfSims"],
 ["Real Feel Country Club Elite 5x10 ft",1200,"LocalGolfSims"],
+["Gungho Holy Grail 4x5 ft folding stance + hitting strip",749.99,"Gungho Golf"],
 ["Fiberbuilt Studio 7x4 ft single hitting",1249,"Fiberbuilt"],
 ["Fiberbuilt Player Preferred 8x4 ft single hitting",1499,"Top Shelf Golf"],
 ["Fiberbuilt Studio 10x4 ft double hitting",1949,"Fiberbuilt"],
 ["Fiberbuilt Studio 10x6 ft double hitting",2750,"Fiberbuilt"]],
+stance:[
+["Fiberbuilt Performance Turf tee box 4x4 ft, from",499,"Gungho Golf"]],
 turf:[
-["Putting turf, low estimate per sq ft",10,"GOLF.com rule of thumb"],
-["Putting turf, high estimate per sq ft",20,"GOLF.com rule of thumb"]]};
-const CMAP={enc_0:'emt',enc_2:'screen',flr_0:'ply',flr_1:'foam',mat_0:'hit',trf_0:'turf'};
+["GrassTex Money Putt, per sq ft",4.39,"Greatmats (older page)"],
+["GrassTex Money Putt, per sq ft",4.46,"Turf Supply Company"],
+["GrassTex Money Putt, per sq ft",4.55,"Garage Golf"],
+["GrassTex Money Putt, per sq ft",4.66,"Gungho Golf"],
+["Other putting turf, low estimate per sq ft",10,"GOLF.com rule of thumb"],
+["Other putting turf, high estimate per sq ft",20,"GOLF.com rule of thumb"]],
+mount:[
+["VIVO adjustable ceiling mount, 30 lb (VP01W)",19.99,"Amazon"],
+["WINRIOO universal ceiling mount",22.99,"Amazon"],
+["VIVO extending ceiling mount, 44 lb (VP06W)",29.99,"Amazon"],
+["ProMounts universal overhead mount, 44 lb",39.99,"Home Depot"],
+["SCREEN PRO ceiling mount, 33 lb",69.99,"Amazon"]]};
+const CMAP={enc_0:'emt',enc_2:'screen',flr_0:'ply',flr_1:'foam',mat_0:'hit',mat_1:'stance',trf_0:'turf',msc_0:'mount'};
 Object.keys(CMAP).forEach(k=>{
 const q=$('b_'+k+'_q'),td=q.closest('tr').firstElementChild,list=CATALOG[CMAP[k]],cid=k.split('_')[0];
 const s=document.createElement('select');s.style.cssText='margin-top:4px;font-size:.78rem';
