@@ -47,8 +47,10 @@ hit:[
 ["Fiberbuilt Studio 10x4 ft double hitting",1949,"Fiberbuilt"],
 ["Fiberbuilt Studio 10x6 ft double hitting",2750,"Fiberbuilt"]],
 stance:[
+["SYNLawn SYNPutt putting turf, per sq ft (Lowe's, 15 ft wide, 0.63 in pile)",1.99,"Lowe's (2025 forum price)"],  
 ["Fiberbuilt Performance Turf tee box 4x4 ft, from",499,"Gungho Golf"]],
 turf:[
+["SYNLawn SYNPutt putting turf, per sq ft (Lowe's, 15 ft wide, 0.63 in pile)",1.99,"Lowe's (2025 forum price)"],
 ["GrassTex Money Putt, per sq ft",4.39,"Greatmats (older page)"],
 ["GrassTex Money Putt, per sq ft",4.46,"Turf Supply Company"],
 ["GrassTex Money Putt, per sq ft",4.55,"Garage Golf"],
