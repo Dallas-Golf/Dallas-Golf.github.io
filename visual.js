@@ -1,5 +1,5 @@
 (function(){
-const gs=(id,l)=>'<div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div>';
+const gr=(id,l,gap)=>'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0"><div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto" style="width:90px"></div>'+(gap?'<div><label>From wall (ft)</label><input id="'+id+'_gap" type="number" step="0.5" placeholder="0" style="width:90px"></div>':'')+'</div>';
 const card=document.createElement('div');card.className='card';card.id='visual';
 card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to zoom. Add your hitting area, turf, and gear below (leave blank or Off to hide).</p>'
 +'<div style="margin:8px 0"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
@@ -9,7 +9,8 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to
 +'<div class="r2"><div><label>Projector drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Projector distance from screen (ft, blank = auto)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div>'
 +'<div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
 +'<div class="r2"><div><label>Launch monitor position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead launch monitor drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div>'
-+'<div class="r2">'+gs('v_couch','Couch')+gs('v_desk','Desk with monitor')+'</div><div class="r2">'+gs('v_rack','Bag rack')+gs('v_door','Door')+'</div><div id="v_out"></div>';
++'<p class="note">Furniture: walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
++gr('v_couch','Couch',true)+gr('v_desk','Desk with monitor',true)+gr('v_rack','Bag rack',true)+gr('v_door','Door',false)+'<div id="v_out"></div>';
 $('sizes').insertAdjacentElement('afterend',card);
 let S=null,yaw=Math.PI+0.6,pitch=0.5,zoom=1;
 const css=(n,fb)=>(getComputedStyle(document.documentElement).getPropertyValue(n)||'').trim()||fb;
@@ -19,7 +20,7 @@ const cw=c.clientWidth||640,ch=Math.round(cw*0.66),dpr=window.devicePixelRatio||
 c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);
 const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);
 if(!S)return;
-const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff',tan:'#d8c9a8',brn:'#8a5a2b',blu:'#3b5b8a',gry:'#6b7280'};
+const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff',tan:'#d8c9a8',brn:'#8a5a2b',blu:'#3b5b8a',gry:'#6b7280',skn:'#e0b48a'};
 const W=S.W,D=S.D,H=S.H,cx=W/2,cy=D/2,cz=H/2,R=Math.sqrt(W*W+D*D+H*H)/2;
 const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
 const dist=3*R/zoom,f=1.36*ch;
@@ -59,7 +60,7 @@ const tx0=W/2-tw/2,tx1=W/2+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
 const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
 const sgc=H-swing,sgLvl=sgc<4/12?true:sgc<0.5?'y':false;
-const items=[];
+const items=[],warns=[];
 const AL=[0.6,1,0.85,0.7,0.85,0.7];
 const box=(x0,y0,z0,x1,y1,z1,fill,stroke,a)=>{const q=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach((fc,i)=>items.push({k:'poly',p:fc.map(j=>q[j]),fill:fill,stroke:stroke,a:AL[i]*(a==null?1:a),lw:1}));};
 items.push({k:'poly',L:0,p:[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],fill:'brn',a:0.12});
@@ -91,27 +92,41 @@ else if(lm==='beside'){const bx1=W/2-1.6*hs,bx2=W/2-2.2*hs;box(Math.min(bx1,bx2)
 else if(lm==='over'){
 if(lmDrop>0.05)items.push({k:'line',p:[[W/2,lyc,lmTop],[W/2,lyc,H]],c:'mute',lw:3});
 box(W/2-0.4,lyc-0.25,lmTop-0.25,W/2+0.4,lyc+0.25,lmTop,lmBad?'red':'ink','wht');items.push({k:'text',p:[[W/2,lyc,lmTop-0.6]],s:'Launch monitor'});}
-const along=(wl,slot,w)=>{if(wl==='back')return slot===0?W/2:slot===1?w/2+0.5:slot===2?W-w/2-0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
-const mk=(wl,uc,w,v0,v1,z0,z1,fill)=>{let x0,x1,y0,y1;if(wl==='back'){x0=uc-w/2;x1=uc+w/2;y0=D-v1;y1=D-v0;}else if(wl==='left'){x0=v0;x1=v1;y0=uc-w/2;y1=uc+w/2;}else{x0=W-v1;x1=W-v0;y0=uc-w/2;y1=uc+w/2;}box(x0,y0,z0,x1,y1,z1,fill,'wht');return[(x0+x1)/2,(y0+y1)/2,z1+0.3];};
+const along=(wl,slot,w)=>{if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
+const posOf=(id,wl,slot,w)=>{const p=v(id+'_pos');if(isNaN(p))return along(wl,slot,w);return wl==='back'?W-p:p;};
+const gapOf=id=>{const q=v(id+'_gap');return isNaN(q)?0:Math.max(0,q);};
+const chk=(wl,uc,w)=>{const lim=wl==='back'?W:D;return uc-w/2<-0.01||uc+w/2>lim+0.01;};
+let gp=0;
+const mk=(wl,uc,w,v0,v1,z0,z1,fill)=>{v0+=gp;v1+=gp;let x0,x1,y0,y1;if(wl==='back'){x0=uc-w/2;x1=uc+w/2;y0=D-v1;y1=D-v0;}else if(wl==='left'){x0=W-v1;x1=W-v0;y0=uc-w/2;y1=uc+w/2;}else{x0=v0;x1=v1;y0=uc-w/2;y1=uc+w/2;}box(x0,y0,z0,x1,y1,z1,fill,'wht');return[(x0+x1)/2,(y0+y1)/2,z1+0.3];};
 let wl=$('v_couch').value;
-if(wl!=='off'){const w=6.5,uc=along(wl,0,w);mk(wl,uc,w,0,3,0,1.6,'blu');const c=mk(wl,uc,w,0,0.9,1.6,3,'blu');items.push({k:'text',p:[c],s:'Couch'});}
+if(wl!=='off'){const w=6.5,uc=posOf('v_couch',wl,0,w),bad=chk(wl,uc,w),fc=bad?'red':'blu';gp=gapOf('v_couch');mk(wl,uc,w,0,3,0,1.6,fc);const c=mk(wl,uc,w,0,0.9,1.6,3,fc);items.push({k:'text',p:[c],s:'Couch'});gp=0;if(bad)warns.push('Couch runs past the end of the wall');}
 wl=$('v_desk').value;
-if(wl!=='off'){const w=5,uc=along(wl,1,w);mk(wl,uc,w,0,2.5,2.4,2.55,'brn');mk(wl,uc-w/2+0.1,0.15,0,2.5,0,2.4,'brn');mk(wl,uc+w/2-0.1,0.15,0,2.5,0,2.4,'brn');const c=mk(wl,uc,1.8,0.3,0.45,2.55,3.6,'ink');items.push({k:'text',p:[c],s:'Desk and PC'});}
+if(wl!=='off'){const w=5,uc=posOf('v_desk',wl,1,w),bad=chk(wl,uc,w),fc=bad?'red':'brn';gp=gapOf('v_desk');mk(wl,uc,w,0,2.5,2.4,2.55,fc);mk(wl,uc-w/2+0.1,0.15,0,2.5,0,2.4,fc);mk(wl,uc+w/2-0.1,0.15,0,2.5,0,2.4,fc);const c=mk(wl,uc,1.8,0.3,0.45,2.55,3.6,'ink');items.push({k:'text',p:[c],s:'Desk and PC'});gp=0;if(bad)warns.push('Desk runs past the end of the wall');}
 wl=$('v_rack').value;
-if(wl!=='off'){const w=1.5,uc=along(wl,2,w);const c=mk(wl,uc,w,0,1.5,0,3.5,'gry');items.push({k:'text',p:[c],s:'Bag rack'});}
+if(wl!=='off'){const w=1.5,uc=posOf('v_rack',wl,2,w),bad=chk(wl,uc,w);gp=gapOf('v_rack');const c=mk(wl,uc,w,0,1.5,0,3.5,bad?'red':'gry');items.push({k:'text',p:[c],s:'Bag rack'});gp=0;if(bad)warns.push('Bag rack runs past the end of the wall');}
 wl=$('v_door').value;
-if(wl!=='off'){const uc=along(wl,3,3),dh=Math.min(6.7,H-0.2);let q;
+if(wl!=='off'){const uc=posOf('v_door',wl,3,3),dh=Math.min(6.7,H-0.2),bad=chk(wl,uc,3),dc=bad?'red':'brn';let q;
 if(wl==='back')q=[[uc-1.5,D-0.03,0],[uc+1.5,D-0.03,0],[uc+1.5,D-0.03,dh],[uc-1.5,D-0.03,dh]];
-else if(wl==='left')q=[[0.03,uc-1.5,0],[0.03,uc+1.5,0],[0.03,uc+1.5,dh],[0.03,uc-1.5,dh]];
-else q=[[W-0.03,uc-1.5,0],[W-0.03,uc+1.5,0],[W-0.03,uc+1.5,dh],[W-0.03,uc-1.5,dh]];
-items.push({k:'poly',p:q,fill:'brn',stroke:'ink',a:0.8,lw:2});
-items.push({k:'text',p:[[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,dh+0.3]],s:'Door'});}
-const gxb=W/2+1.8*hs;
-items.push({k:'line',p:[[gxb,gy,0],[gxb,gy,Math.max(gh-0.7,0.5)]],c:'ink',w:0.55});
-items.push({k:'circ',p:[[gxb,gy,gh-0.35]],r:0.35,fill:'ink'});
-items.push({k:'line',p:[[gxb-0.3*hs,gy,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
+else if(wl==='left')q=[[W-0.03,uc-1.5,0],[W-0.03,uc+1.5,0],[W-0.03,uc+1.5,dh],[W-0.03,uc-1.5,dh]];
+else q=[[0.03,uc-1.5,0],[0.03,uc+1.5,0],[0.03,uc+1.5,dh],[0.03,uc-1.5,dh]];
+items.push({k:'poly',p:q,fill:dc,stroke:'ink',a:0.8,lw:2});
+items.push({k:'text',p:[[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,dh+0.3]],s:'Door'});if(bad)warns.push('Door runs past the end of the wall');}
+const gxb=W/2+2.2*hs,gf=-hs,L=0.3*gh;
+const hipx=gxb-gf*0.25,hipz=0.53*gh,shx=hipx+gf*0.57*L,shz=hipz+0.82*L,headx=shx+gf*0.2,headz=shz+0.1*gh,handx=gxb+gf*0.7,handz=0.5*gh;
+const lk=(a,b,c,w)=>items.push({k:'line',p:[a,b],c:c,w:w});
+[-1,1].forEach(sd=>{
+const ank=[gxb,gy+sd*0.55,0.1],kn=[gxb+gf*0.2,gy+sd*0.4,0.28*gh],hip=[hipx,gy+sd*0.25,hipz];
+lk(ank,kn,'gry',0.3);lk(kn,hip,'gry',0.34);
+lk([gxb-gf*0.3,gy+sd*0.55,0.06],[gxb+gf*0.5,gy+sd*0.55,0.06],'ink',0.22);
+lk([shx,gy+sd*0.11*gh,shz],[handx,gy+sd*0.05,handz],'skn',0.18);});
+lk([hipx,gy-0.25,hipz],[hipx,gy+0.25,hipz],'gry',0.4);
+lk([hipx,gy,hipz],[shx,gy,shz],'blu',0.6);
+lk([shx,gy-0.11*gh,shz],[shx,gy+0.11*gh,shz],'blu',0.35);
+lk([shx,gy,shz],[headx,gy,headz],'skn',0.15);
+items.push({k:'circ',p:[[headx,gy,headz]],r:0.06*gh,fill:'skn',stroke:'ink'});
+lk([handx,gy,handz],[W/2,gy,0.1],'mute',0.05);
 items.push({k:'circ',p:[[W/2,gy,0.1]],r:0.15,fill:'wht',stroke:'ink'});
-const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([W/2+3*Math.cos(a),gy+3*Math.sin(a),Math.min(swing,H)]);}
+const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([gxb+2.8*Math.cos(a),gy+2.8*Math.sin(a),Math.min(swing,H)]);}
 items.push({k:'poly',p:ring,stroke:sgLvl===true?'red':sgLvl==='y'?'amb':'mute',a:0.8,lw:1.5,dash:true});
 S={W:W,D:D,H:H,items:items};
 const behind=D-gy,gap=H-sh,fm=(x,b)=>'<span style="color:'+(b==='y'?AMBER:b?RED:'inherit')+'">'+x+'</span>';
@@ -124,9 +139,10 @@ if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+
 if(lm==='over'&&Math.abs(py-lmy)<0.75&&pBot<lmTop&&pTop>lmTop-0.25)t+='<br>'+fm('Projector overlaps the overhead launch monitor: change the projector distance, or move the launch monitor',true);
 const pgd=Math.hypot(py-gy,W/2-gxb);
 if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true);
-else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path',  'y');}
+else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path','y');}
 else t+='Projector distance is not available for this projector. Type a distance above to place it.';
 if(lm!=='off')t+='<br>'+fm('Launch monitor is '+Math.abs(lmOff).toFixed(1)+' ft '+(lmOff>=0?'behind':'in front of')+' the ball'+(lmy>D-0.3?' (past the back wall)':lmy<off+0.3?' (inside the screen)':''),lmBad);
+warns.forEach(s=>{t+='<br>'+fm(s,true);});
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
 if(hasT)t+='<br>'+fm('Turf: '+Math.round(Tt)+' sq ft'+(tBad?' (does not fit the room as placed)':''),tBad);
 if(hasH||hasT)t+='<br>Open floor after hitting area and turf: '+Math.round(Math.max(open,0))+' of '+Math.round(usable)+' sq ft';
