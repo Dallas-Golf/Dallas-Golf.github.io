@@ -36,4 +36,24 @@ return{n,ty,dep:worst(dep==='unk'?'ideal':dep,ce),depRaw:dep,price:(pl+ph)/2,sub
 const need=[3000,4000,5000][lt]+(sw>12?500:0);
 const P=PJ.map(p=>{const[n,lm,tl,th,rw,rl,pl,ph,nr,selv]=p;const rn=RT[nr];
 const br=lm==null?'unk':T(lm/need,1.2,1,.85);
-let shp;if(Math.abs(rs-rn)<.02)shp='ideal';else if(rs<rn)shp=selv==null?'unk':selv.indexOf(sr)>=0?'doabl
+let shp;if(Math.abs(rs-rn)<.02)shp='ideal';else if(rs<rn)shp=selv==null?'unk':selv.indexOf(sr)>=0?'doable':'tight';else shp='tight';
+const hpx=rw/rn,effw=rs<rn-.02?hpx*rs:rw,ppf=effw/sw,shr=T(ppf,140,110,80);
+const mx=maxScreen(W,H,rn);
+const dist=tl==null?null:[tl*sw,th*sw];const fit=dist&&dist[1]>use?'bad':'ideal';
+return{n,lm,rl,br,sp:shr,ppf,dist,fit,nr,shp,mx,overall:worst(br,shr,fit,shp),price:pl==null?null:(pl+ph)/2};});
+const okL=L.filter(m=>m.dep!=='bad'&&!m.why.length),okP=P.filter(p=>p.overall!=='bad'&&p.price!=null);
+const pairs=[];okL.forEach(m=>okP.forEach(p=>{if(m.price+p.price<=bud)pairs.push({m,p,t:m.price+p.price,q:worst(m.dep,p.overall)});}));
+pairs.sort((a,b)=>a.t-b.t);
+let h='';
+if(!pairs.length){BALP=null;h='<div class="card"><h2>Recommended setups</h2>No monitor + projector pair fits this room and budget. Raise the budget or reduce the screen width.</div>';}
+else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],bal=G.reduce((a,b)=>Math.abs(b.t-bud*.7)<Math.abs(a.t-bud*.7)?b:a);
+BALP=bal;
+const card=(t,x)=>'<div class="card"><h2>'+t+'</h2><div class="big">'+$$(x.t)+'</div>'+bd(x.q)+'<p><b>'+x.m.n+'</b><br><span class="note">'+x.m.ty+'</span></p><p><b>'+x.p.n+'</b><br><span class="note">'+x.p.lm+' lm, '+x.p.rl+', '+x.p.nr+' native</span></p><p class="note">Add about 10% for cables, mounts and small items: '+$$(x.t*1.1)+'.</p></div>';
+h='<div class="pick">'+card('Value',val)+card('Balanced',bal)+card('Best in budget',best)+'</div><p class="note">Picks exclude the PC, screen, turf, enclosure and room work.</p>';}
+$('picks').innerHTML=h;
+$('lm').innerHTML='<table><tr><th>Model</th><th>Fit</th><th>Needs</th><th>Price</th><th>Yearly cost</th><th>GSPro</th></tr>'+L.sort((a,b)=>(a.why.length?1:0)-(b.why.length?1:0)||a.price-b.price).map(m=>'<tr style="opacity:'+(m.why.length||m.dep==='bad'?.5:1)+'"><td><b>'+m.n+'</b><br><span class="note">'+m.ty+(m.nt?' - '+m.nt:'')+'</span>'+(m.tags.length?'<br><span class="note">'+m.tags.join(', ')+'</span>':'')+(m.why.length?'<br><span class="note" style="color:#d64545">Excluded: '+m.why.join(', ')+'</span>':'')+'</td><td>'+bd(m.dep)+'</td><td>'+m.need+'</td><td>'+$$(m.price)+'</td><td>'+m.sub+'</td><td>'+m.gs+'</td></tr>').join('')+'</table>';
+$('pj').innerHTML='<p class="note">Brightness target for your light level: about '+need+' lm.</p><table><tr><th>Model</th><th>Overall</th><th>Brightness</th><th>Sharpness</th><th>Screen shape</th><th>Distance from screen</th><th>Price</th></tr>'+P.sort((a,b)=>RK[a.overall]-RK[b.overall]||(a.price||1e9)-(b.price||1e9)).map(p=>'<tr><td><b>'+p.n+'</b><br><span class="note">'+(p.lm||'?')+' lm, '+p.rl+'</span></td><td>'+bd(p.overall)+'</td><td>'+bd(p.br)+'</td><td>'+bd(p.sp)+'<br><span class="note">'+p.ppf.toFixed(0)+' px/ft</span></td><td>'+bd(p.shp)+'<br><span class="note">'+p.nr+' native. Fills up to '+p.mx.w.toFixed(1)+' x '+p.mx.h.toFixed(1)+' ft here</span></td><td>'+(p.dist?(p.dist[0]===p.dist[1]?p.dist[0].toFixed(1):p.dist[0].toFixed(1)+'-'+p.dist[1].toFixed(1))+' ft':'n/a')+'</td><td>'+$$(p.price)+'</td></tr>').join('')+'</table>';
+cost();
+}
+if(!Array.from($('sr').options).some(o=>o.value==='1:1'))$('sr').add(new Option('1:1','1:1'));
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run();
