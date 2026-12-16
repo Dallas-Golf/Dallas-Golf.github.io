@@ -21,7 +21,17 @@
 <label>GSPro support</label><select id="gp"><option value="0">Not required</option><option value="1">Required</option></select>
 <p class="note">Prices are approximate, from retailer-style guides (verified 2026-12-16). Check manufacturer pages before buying.</p>
 </div>
-<div><div id="room" class="card"></div><div id="sizes" class="card"></div><div id="picks"></div><div class="card"><h2>Launch monitors</h2><div id="lm"></div></div><div class="card"><h2>Projectors</h2><div id="pj"></div></div></div></div></div>
+<div><div id="room" class="card"></div><div id="sizes" class="card"></div><div id="picks"></div>
+<div class="card" id="costcard"><h2>Total build cost</h2>
+<div class="r2"><div><label>Build type</label><select id="c_type"><option value="full">Full room</option><option value="encl">Enclosure only</option></select></div><div><label>Small items and cables (%)</label><input id="c_pct" type="number" value="10"></div></div>
+<p class="note">Leave launch monitor and projector blank to use the Balanced pick above. Type your own price if you already own one.</p>
+<div class="r2"><div><label>Launch monitor ($)</label><input id="c_lm" type="number" placeholder="Balanced pick"></div><div><label>Projector ($)</label><input id="c_pj" type="number" placeholder="Balanced pick"></div></div>
+<div class="r2"><div><label>PC ($)</label><input id="c_pc" type="number" placeholder="0"></div><div><label>Screen / enclosure ($)</label><input id="c_scr" type="number" placeholder="0"></div></div>
+<div class="r2"><div><label>Turf / putting green ($)</label><input id="c_turf" type="number" placeholder="0"></div><div><label>Hitting mat ($)</label><input id="c_mat" type="number" placeholder="0"></div></div>
+<div id="c_full"><div class="r2"><div><label>Flooring and padding ($)</label><input id="c_floor" type="number" placeholder="0"></div><div><label>Wall protection ($)</label><input id="c_wall" type="number" placeholder="0"></div></div></div>
+<div class="r2"><div><label>Software, first year ($)</label><input id="c_soft" type="number" placeholder="0"></div><div><label>Other ($)</label><input id="c_other" type="number" placeholder="0"></div></div>
+<div id="costout" style="margin-top:10px"></div></div>
+<div class="card"><h2>Launch monitors</h2><div id="lm"></div></div><div class="card"><h2>Projectors</h2><div id="pj"></div></div></div></div></div>
 <script src="data.js"></script>
 <script src="logic.js"></script>
 </body></html>
