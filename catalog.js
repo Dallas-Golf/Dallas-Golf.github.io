@@ -1,0 +1,42 @@
+const CATALOG={
+screen:[
+["Carl's Place Standard 7.7x7.7 ft (1:1)",179.95,"Carl's Place"],
+["Carl's Place Standard 8x8 ft (1:1)",227.95,"PlayBetter"],
+["Carl's Place Standard 10x12 ft, clearance",195.95,"MySimSetup"],
+["Carl's Place Standard 10x13 ft, clearance",209.95,"MySimSetup"],
+["Carl's Place Preferred 8x8 ft (1:1)",358.95,"PlayBetter"],
+["Carl's Place Premium 7.7x7.7 ft (1:1)",439.95,"BuildaGolfSim"],
+["Carl's Place Premium 8x8 ft (1:1)",459.95,"BuildaGolfSim"],
+["Carl's Place Premium 8.5x8.5 ft (1:1)",489.95,"BuildaGolfSim"],
+["Carl's Place Premium 8x10.5 ft (4:3) with flaps",654.95,"BuildaGolfSim"],
+["Carl's Place Premium 7.7x11.5 ft (16:10)",659.95,"BuildaGolfSim"],
+["Carl's Place Premium 8.5x11.5 ft (4:3)",659.95,"BuildaGolfSim"],
+["Rain or Shine custom screen, from",289,"Rain or Shine"],
+["simDIY Premium, from (7.7x10 ft up to 9x16 ft)",399,"HomeGolfSimulatorReview"]],
+emt:[["EMT conduit 1 in x 10 ft",24.98,"Lowe's"]],
+ply:[["OSB sheathing 1/2 in, 4x8 ft sheet",13.59,"Lowe's"]],
+foam:[
+["EVA foam tiles 24x24 in, 0.47 in thick, per sq ft",1.22,"Home Depot"],
+["TrafficMaster foam tiles 0.5 in, per sq ft (older listing)",0.96,"Home Depot"]],
+hit:[
+["Fiberbuilt Grass Series Practice Station",249,"Fiberbuilt"],
+["Real Feel Country Club Elite 4x5 ft",480,"LocalGolfSims"],
+["Real Feel Country Club Elite 5x5 ft",600,"LocalGolfSims"],
+["Real Feel Country Club Elite 5x8 ft",960,"LocalGolfSims"],
+["Real Feel Country Club Elite 5x10 ft",1200,"LocalGolfSims"],
+["Fiberbuilt Studio 7x4 ft single hitting",1249,"Fiberbuilt"],
+["Fiberbuilt Player Preferred 8x4 ft single hitting",1499,"Top Shelf Golf"],
+["Fiberbuilt Studio 10x4 ft double hitting",1949,"Fiberbuilt"],
+["Fiberbuilt Studio 10x6 ft double hitting",2750,"Fiberbuilt"]],
+turf:[
+["Putting turf, low estimate per sq ft",10,"GOLF.com rule of thumb"],
+["Putting turf, high estimate per sq ft",20,"GOLF.com rule of thumb"]]};
+const CMAP={enc_0:'emt',enc_2:'screen',flr_0:'ply',flr_1:'foam',mat_0:'hit',trf_0:'turf'};
+Object.keys(CMAP).forEach(k=>{
+const q=$('b_'+k+'_q'),td=q.closest('tr').firstElementChild,list=CATALOG[CMAP[k]],cid=k.split('_')[0];
+const s=document.createElement('select');s.style.cssText='margin-top:4px;font-size:.78rem';
+s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list.map((x,i)=>'<option value="'+i+'">'+x[0]+' - '+$$(x[1])+' ('+x[2]+')</option>').join('');
+s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];$('b_'+cid+'_m').value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
+td.appendChild(s);});
+pb.querySelector('.card .note').insertAdjacentHTML('afterend','<p class="note">Product prices were collected from retailer and guide pages in December 2026 and change often.</p>');
+bcalc();
