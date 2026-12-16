@@ -4,6 +4,7 @@ const card=document.createElement('div');card.className='card';card.id='visual';
 card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag to rotate, scroll to zoom. Add your hitting area, turf, and gear below (leave blank or Off to hide).</p>'
 +'<div style="margin:8px 0"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas>'
++'<div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select>'
 +'<div class="r2"><div><label>Projector drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Projector distance from screen (ft, blank = auto)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div>'
 +'<div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
@@ -47,6 +48,7 @@ else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist
 const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;
 const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545';
+const hs=$('v_hand').value==='l'?-1:1;
 const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
 const lm=$('v_lm').value,lmo=v('v_lmoff'),lmOff=isNaN(lmo)?(lm==='behind'?7:0):lmo,lmy=gy+lmOff,lmBad=lmy>D-0.3||lmy<off+0.3;
 const ld=v('v_lmdrop'),lmDrop=isNaN(ld)?0:Math.max(0,Math.min(ld/12,H-1)),lmTop=H-lmDrop;
@@ -84,7 +86,7 @@ if(lm==='behind'){
 items.push({k:'line',p:[[W/2,lyc,0],[W/2,lyc,0.8]],c:'ink',lw:2});
 box(W/2-0.4,lyc-0.2,0.8,W/2+0.4,lyc+0.2,1.2,lmBad?'red':'ink','wht');
 items.push({k:'text',p:[[W/2,lyc,1.5]],s:'Launch monitor (radar)'});}
-else if(lm==='beside'){box(W/2-2.2,lyc-0.3,0,W/2-1.6,lyc+0.3,0.3,lmBad?'red':'ink','wht');items.push({k:'text',p:[[W/2-1.9,lyc,0.7]],s:'Launch monitor'});}
+else if(lm==='beside'){const bx1=W/2-1.6*hs,bx2=W/2-2.2*hs;box(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lmBad?'red':'ink','wht');items.push({k:'text',p:[[W/2-1.9*hs,lyc,0.7]],s:'Launch monitor'});}
 else if(lm==='over'){
 if(lmDrop>0.05)items.push({k:'line',p:[[W/2,lyc,lmTop],[W/2,lyc,H]],c:'mute',lw:3});
 box(W/2-0.4,lyc-0.25,lmTop-0.25,W/2+0.4,lyc+0.25,lmTop,lmBad?'red':'ink','wht');items.push({k:'text',p:[[W/2,lyc,lmTop-0.6]],s:'Launch monitor'});}
@@ -103,10 +105,10 @@ else if(wl==='left')q=[[0.03,uc-1.5,0],[0.03,uc+1.5,0],[0.03,uc+1.5,dh],[0.03,uc
 else q=[[W-0.03,uc-1.5,0],[W-0.03,uc+1.5,0],[W-0.03,uc+1.5,dh],[W-0.03,uc-1.5,dh]];
 items.push({k:'poly',p:q,fill:'brn',stroke:'ink',a:0.8,lw:2});
 items.push({k:'text',p:[[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,dh+0.3]],s:'Door'});}
-const gxb=W/2+1.8;
+const gxb=W/2+1.8*hs;
 items.push({k:'line',p:[[gxb,gy,0],[gxb,gy,Math.max(gh-0.7,0.5)]],c:'ink',w:0.55});
 items.push({k:'circ',p:[[gxb,gy,gh-0.35]],r:0.35,fill:'ink'});
-items.push({k:'line',p:[[gxb-0.3,gy,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
+items.push({k:'line',p:[[gxb-0.3*hs,gy,gh*0.5],[W/2,gy,0.05]],c:'mute',w:0.08});
 items.push({k:'circ',p:[[W/2,gy,0.1]],r:0.15,fill:'wht',stroke:'ink'});
 const ring=[];for(let i=0;i<24;i++){const a=i/24*6.2832;ring.push([W/2+3*Math.cos(a),gy+3*Math.sin(a),Math.min(swing,H)]);}
 items.push({k:'poly',p:ring,stroke:swing>H?'red':'mute',a:0.8,lw:1.5,dash:true});
