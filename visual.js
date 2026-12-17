@@ -336,9 +336,9 @@ const gm=new T.BufferGeometry().setFromPoints(pts2.map(p=>P3(x,p[0],p[1])));
 gm.setAttribute('uv',new T.Float32BufferAttribute(pts2.flatMap(p=>[p[0]/cell,p[1]/cell]),2));
 gm.setIndex([0,1,2,0,2,3]);
 grp.add(new T.Mesh(gm,new T.MeshBasicMaterial({map:nt,transparent:true,side:T.DoubleSide,depthWrite:false,color:0xdddddd})));
-limb(grp,P3(x,ey,eh),P3(x,ey+run,zr),0.03,fc);
-limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc);
-if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc);
+limb(grp,P3(x,ey,eh),P3(x,ey+run,zr),0.03,fc).castShadow=false;
+limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc).castShadow=false;
+if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc).castShadow=false;
 });}const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
 if(hasS){
 const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(W/2,off+0.03,zb+sh/2));grp.add(scr);
