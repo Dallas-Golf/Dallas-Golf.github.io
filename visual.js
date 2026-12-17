@@ -174,7 +174,7 @@ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;TX[k]=t;return t;}
 let decInit=false;
 function decorRoom(W,D,H){
 DEC=[];
-if(!decInit){decInit=true;[['v_a1','right','0','m'],['v_a2','right','1','m'],['v_a3','back','2','l']].forEach(a=>{$(a[0]).value=a[1];$(a[0]+'_img').value=a[2];$(a[0]+'_sz').value=a[3];});}
+if(!decInit){decInit=true;$('v_trim').value='off';$('v_acc').value='off';[['v_a1','off','0','m'],['v_a2','off','1','m'],['v_a3','off','2','l']].forEach(a=>{$(a[0]).value=a[1];$(a[0]+'_img').value=a[2];$(a[0]+'_sz').value=a[3];});}
 const put=(tag,m)=>{grp.add(m);DEC.push({tag:tag,mesh:m});return m;};
 const bx=(tag,sx,sy,sz,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),std(c,{roughness:0.5}));m.position.set(x,y,z);m.receiveShadow=true;return put(tag,m);};
 const WT=0xf3f1ec;
