@@ -99,27 +99,57 @@ const m=new T.Mesh(new T.SphereGeometry(r,20,14),std(c,{roughness:0.7}));m.posit
 function clearGrp(){
 while(grp.children.length){const o=grp.children[0];grp.remove(o);
 o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(n.isSprite&&m.map)m.map.dispose();m.dispose();});}});}}
-function buildGolfer(gxb,gy,hs,gh,swingTop){
-const h=gh,V=(x,y,z)=>new T.Vector3(x,y,z);
-const G=new T.Group();G.position.copy(P3(gxb,gy,0));G.rotation.y=hs===1?0:Math.PI;
-const shirt=0x3f6aa6,pants=0x3d4450,skin=0xe0b48a;
-const hip=V(-0.06*h,0.5*h,0),sh=V(hip.x+0.3*h*0.643,hip.y+0.3*h*0.766,0);
-const lim=(a,b,r,c,s)=>limb(G,a,b,r,c,s);
+function taper(g,a,b,r1,r2,c,sz){
+const d=new T.Vector3().subVectors(b,a),len=Math.max(d.length(),0.001);
+const m=new T.Mesh(new T.CylinderGeometry(r2,r1,len,24,1),std(c,{roughness:0.75}));
+m.position.copy(a).add(b).multiplyScalar(0.5);
+m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+if(sz)m.scale.z=sz;m.castShadow=true;g.add(m);
+[[a,r1],[b,r2]].forEach(e=>{const s=new T.Mesh(new T.SphereGeometry(e[1],20,14),std(c,{roughness:0.75}));s.position.copy(e[0]);if(sz)s.scale.z=sz;s.castShadow=true;g.add(s);});
+return m;}
+function buildGolfer(gxb,gy,hs,gh){
+const h=gh,V=(x,y,z)=>new T.Vector3(x,y,z),G=new T.Group();
+G.position.copy(P3(gxb,gy,0));G.rotation.y=hs===1?0:Math.PI;
+const shirt=0x3f6aa6,pants=0x3a4150,skin=0xe0b48a,hair=0x4a3626;
+const tp=(a,b,r1,r2,c,s)=>taper(G,a,b,r1*h,r2*h,c,s);
+const el=(p,rx,ry,rz,c,ry2)=>{const m=new T.Mesh(new T.SphereGeometry(1,24,16),std(c,{roughness:0.7}));m.position.copy(p);m.scale.set(rx*h,ry*h,rz*h);if(ry2)m.rotation.y=ry2;m.castShadow=true;G.add(m);return m;};
+const lerp=(a,b,t)=>new T.Vector3().lerpVectors(a,b,t);
+const hip=V(-0.07*h,0.5*h,0);
+const waist=V(hip.x+0.14*h*0.5,hip.y+0.14*h*0.866,0);
+const chest=V(waist.x+0.16*h*0.669,waist.y+0.16*h*0.743,0);
+el(hip,0.08,0.07,0.115,pants);
+tp(hip,waist,0.082,0.078,shirt,1.35);
+tp(waist,chest,0.078,0.092,shirt,1.4);
+el(V(chest.x+0.005*h,chest.y+0.01*h,0),0.09,0.075,0.125,shirt);
+el(V(chest.x+0.02*h,chest.y+0.045*h,0),0.06,0.04,0.115,shirt);
+const nb=V(chest.x+0.025*h,chest.y+0.06*h,0),nt=V(nb.x+0.035*h,nb.y+0.065*h,0);
+tp(nb,nt,0.036,0.03,skin);
+const hd=V(nt.x+0.03*h,nt.y+0.045*h,0);
+el(hd,0.072,0.068,0.06,skin);
+el(V(hd.x+0.014*h,hd.y-0.035*h,0),0.052,0.05,0.049,skin);
+el(V(hd.x+0.075*h,hd.y-0.008*h,0),0.014,0.016,0.012,skin);
+[-1,1].forEach(s=>el(V(hd.x-0.004*h,hd.y-0.006*h,s*0.06*h),0.012,0.02,0.01,skin));
+el(V(hd.x-0.022*h,hd.y+0.002*h,0),0.07,0.066,0.058,hair);
+const cap=new T.Mesh(new T.SphereGeometry(0.077*h,24,12,0,Math.PI*2,0,Math.PI/2),std(0xf4f4f4));cap.position.set(hd.x-0.006*h,hd.y+0.012*h,0);cap.scale.set(1,0.95,0.92);cap.castShadow=true;G.add(cap);
+const brim=new T.Mesh(new T.CylinderGeometry(0.058*h,0.058*h,0.007*h,20,1,false,-Math.PI/2,Math.PI),std(0xf4f4f4));brim.position.set(hd.x+0.06*h,hd.y+0.012*h,0);brim.rotation.z=-0.2;brim.scale.set(1.15,1,1);brim.castShadow=true;G.add(brim);
+const grip=V(0.235*h,0.4*h,0);
 [-1,1].forEach(s=>{
-const ank=V(0,0.045*h,s*0.1*h),kn=V(0.07*h,0.275*h,s*0.105*h),hp=V(hip.x,hip.y,s*0.05*h);
-lim(kn,hp,0.055*h,pants);lim(ank,kn,0.042*h,pants);
-const shoe=new T.Mesh(new T.BoxGeometry(0.17*h,0.04*h,0.065*h),std(0xf2f2f2,{roughness:0.5}));shoe.position.set(0.035*h,0.022*h,s*0.105*h);shoe.castShadow=true;G.add(shoe);
-const sp=V(sh.x,sh.y,s*0.1*h),hand=V(0.24*h,0.4*h,s*0.012*h),el=V((sp.x+hand.x)/2-0.01*h,(sp.y+hand.y)/2,s*0.075*h);
-ball(G,sp,0.045*h,shirt);lim(sp,el,0.032*h,shirt);lim(el,hand,0.026*h,skin);ball(G,hand,0.03*h,skin);});
-lim(hip,sh,0.075*h,shirt,1.45);
-const nt=V(sh.x+0.04*h,sh.y+0.055*h,0);lim(V(sh.x,sh.y+0.02*h,0),nt,0.03*h,skin);
-const hd=V(sh.x+0.07*h,sh.y+0.1*h,0);ball(G,hd,0.065*h,skin,1.12);
-const cap=new T.Mesh(new T.SphereGeometry(0.07*h,18,10,0,Math.PI*2,0,Math.PI/2),std(0xf4f4f4));cap.position.set(hd.x-0.004*h,hd.y+0.014*h,0);cap.castShadow=true;G.add(cap);
-const brim=new T.Mesh(new T.BoxGeometry(0.08*h,0.008*h,0.11*h),std(0xf4f4f4));brim.position.set(hd.x+0.07*h,hd.y+0.012*h,0);brim.rotation.z=-0.2;brim.castShadow=true;G.add(brim);
-const hands=V(0.24*h,0.4*h,0),head=V(2.2,0.06,0.2);
+const sp=V(chest.x+0.035*h,chest.y+0.045*h,s*0.108*h),hand=V(grip.x,grip.y,s*0.016*h);
+const mid=lerp(sp,hand,0.5),elb=V(mid.x-0.015*h,mid.y-0.012*h,mid.z+s*0.02*h);
+el(sp,0.05,0.05,0.05,shirt);
+const sl=lerp(sp,elb,0.62);
+tp(sp,sl,0.04,0.034,shirt);tp(sl,elb,0.031,0.028,skin);tp(elb,hand,0.027,0.02,skin);
+el(hand,0.03,0.037,0.027,skin);
+const hp=V(hip.x,hip.y,s*0.055*h),kn=V(0.085*h,0.275*h,s*0.095*h),ank=V(0.005*h,0.06*h,s*0.1*h);
+tp(hp,kn,0.066,0.046,pants);tp(kn,ank,0.045,0.032,pants);
+el(lerp(kn,ank,0.3),0.04,0.075,0.04,pants);
+el(V(0.045*h,0.032*h,s*0.105*h),0.095,0.032,0.042,0xf2f2f2,s*-0.14);
+el(V(0.05*h,0.012*h,s*0.105*h),0.1,0.012,0.044,0x2a2a2a,s*-0.14);
+});
+const hands=grip.clone(),head=V(2.2,0.06,0.2);
 const dir=new T.Vector3().subVectors(hands,head).normalize();
-lim(hands.clone().addScaledVector(dir,0.35),head,0.012,0xa3a9b0);
-const ch=new T.Mesh(new T.BoxGeometry(0.34,0.14,0.2),std(0x30343a,{metalness:0.5,roughness:0.4}));ch.position.set(2.2,0.08,0.28);ch.castShadow=true;G.add(ch);
+limb(G,hands.clone().addScaledVector(dir,0.35),head,0.012,0xa3a9b0);
+const ch=new T.Mesh(new T.SphereGeometry(1,20,14),std(0x30343a,{metalness:0.5,roughness:0.4}));ch.scale.set(0.2,0.075,0.17);ch.position.set(2.2,0.09,0.28);ch.castShadow=true;G.add(ch);
 grp.add(G);}
 function render(){
 if(!ren)return;
@@ -239,7 +269,7 @@ mk(wl,uc,3.3,0,0.08,0,dh+0.15,0xf0ede6);const c=mk(wl,uc,3,0.08,0.2,0,dh,bad?RD:
 label('Door',c[0],c[1],dh+0.3);if(bad)warns.push('Door runs past the end of the wall');}
 const gxb=W/2+2.2*hs;
 if(B3){
-buildGolfer(gxb,gy,hs,gh,swing);
+buildGolfer(gxb,gy,hs,gh);
 const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(W/2,gy,0.08));bm.castShadow=true;grp.add(bm);
 const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(new T.Vector3(WW-(gxb+2.8*Math.cos(a)),Math.min(swing,H),gy+2.8*Math.sin(a)));}
 const rc=sgLvl===true?0xd64545:sgLvl==='y'?0xc48a0a:0x7a808a;
