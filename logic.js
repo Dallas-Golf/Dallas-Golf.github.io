@@ -56,4 +56,4 @@ $('pj').innerHTML='<p class="note">Brightness target for your light level: about
 cost();
 }
 if(!Array.from($('sr').options).some(o=>o.value==='1:1'))$('sr').add(new Option('1:1','1:1'));
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run();
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run(); 
