@@ -94,8 +94,6 @@ const m=new T.Mesh(new T.CapsuleGeometry(r,Math.max(len-2*r,0.001),6,12),std(c,{
 m.position.copy(a).add(b).multiplyScalar(0.5);
 m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
 if(sc)m.scale.set(1,1,sc);m.castShadow=true;g.add(m);return m;}
-function ball(g,p,r,c,sy){
-const m=new T.Mesh(new T.SphereGeometry(r,20,14),std(c,{roughness:0.7}));m.position.copy(p);if(sy)m.scale.y=sy;m.castShadow=true;g.add(m);return m;}
 function clearGrp(){
 while(grp.children.length){const o=grp.children[0];grp.remove(o);
 o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(n.isSprite&&m.map)m.map.dispose();m.dispose();});}});}}
@@ -125,20 +123,18 @@ el(V(chest.x+0.02*h,chest.y+0.045*h,0),0.06,0.04,0.115,shirt);
 const nb=V(chest.x+0.025*h,chest.y+0.06*h,0),nt=V(nb.x+0.035*h,nb.y+0.065*h,0);
 tp(nb,nt,0.036,0.03,skin);
 const hd=V(nt.x+0.03*h,nt.y+0.045*h,0);
-el(hd,0.072,0.068,0.06,skin);
-el(V(hd.x+0.014*h,hd.y-0.035*h,0),0.052,0.05,0.049,skin);
-el(V(hd.x+0.075*h,hd.y-0.008*h,0),0.014,0.016,0.012,skin);
+el(hd,0.07,0.076,0.058,skin);
+el(V(hd.x+0.068*h,hd.y-0.012*h,0),0.012,0.015,0.011,skin);
 [-1,1].forEach(s=>el(V(hd.x-0.004*h,hd.y-0.006*h,s*0.06*h),0.012,0.02,0.01,skin));
 el(V(hd.x-0.022*h,hd.y+0.002*h,0),0.07,0.066,0.058,hair);
 const cap=new T.Mesh(new T.SphereGeometry(0.077*h,24,12,0,Math.PI*2,0,Math.PI/2),std(0xf4f4f4));cap.position.set(hd.x-0.006*h,hd.y+0.012*h,0);cap.scale.set(1,0.95,0.92);cap.castShadow=true;G.add(cap);
 const brim=new T.Mesh(new T.CylinderGeometry(0.058*h,0.058*h,0.007*h,20,1,false,-Math.PI/2,Math.PI),std(0xf4f4f4));brim.position.set(hd.x+0.06*h,hd.y+0.012*h,0);brim.rotation.z=-0.2;brim.scale.set(1.15,1,1);brim.castShadow=true;G.add(brim);
 const grip=V(0.235*h,0.4*h,0);
 [-1,1].forEach(s=>{
-const sp=V(chest.x+0.035*h,chest.y+0.045*h,s*0.108*h),hand=V(grip.x,grip.y,s*0.016*h);
+const sp=V(chest.x+0.035*h,chest.y+0.045*h,s*0.098*h),hand=V(grip.x,grip.y,s*0.016*h);
 const mid=lerp(sp,hand,0.5),elb=V(mid.x-0.015*h,mid.y-0.012*h,mid.z+s*0.02*h);
-el(sp,0.05,0.05,0.05,shirt);
 const sl=lerp(sp,elb,0.62);
-tp(sp,sl,0.04,0.034,shirt);tp(sl,elb,0.031,0.028,skin);tp(elb,hand,0.027,0.02,skin);
+tp(sp,sl,0.036,0.033,shirt);tp(sl,elb,0.031,0.028,skin);tp(elb,hand,0.027,0.02,skin);
 el(hand,0.03,0.037,0.027,skin);
 const hp=V(hip.x,hip.y,s*0.055*h),kn=V(0.085*h,0.275*h,s*0.095*h),ank=V(0.005*h,0.06*h,s*0.1*h);
 tp(hp,kn,0.066,0.046,pants);tp(kn,ank,0.045,0.032,pants);
