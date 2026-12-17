@@ -33,6 +33,7 @@ let S=null,yaw=0.7,pitch=0.45,zoom=1,err='';
 let T=null,ren=null,scene=null,cam=null,grp=null,hemi=null,pl=null,fill=null,B3=false,WW=0,DD=0,WH=0;
 const TX={};
 
+let dl=null;
 function init3(){
 ren=new T.WebGLRenderer({canvas:$('v_cv'),antialias:true});
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
@@ -41,8 +42,8 @@ scene=new T.Scene();scene.background=new T.Color(0xdde3ea);
 cam=new T.PerspectiveCamera(40,1.5,0.5,500);
 grp=new T.Group();scene.add(grp);
 hemi=new T.HemisphereLight(0xffffff,0x8a8070,1.4);scene.add(hemi);
-pl=new T.PointLight(0xfff1dc,70,0,2);pl.castShadow=true;pl.shadow.mapSize.set(1024,1024);pl.shadow.bias=-0.003;pl.shadow.camera.near=0.3;pl.shadow.camera.far=80;scene.add(pl);
-fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
+pl=new T.PointLight(0xfff1dc,22,0,2);scene.add(pl);
+dl=new T.DirectionalLight(0xfff1dc,2.0);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;scene.add(dl);scene.add(dl.target);fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
 }
 import(THREE_URL).then(m=>{T=m;try{init3();}catch(e){T=null;ren=null;err='Your browser could not start 3D graphics.';}draw();}).catch(()=>{err='The 3D engine could not load. Check your internet connection and refresh the page.';draw();});
 
@@ -280,6 +281,9 @@ if(tsel&&hasT&&tsel[1]<=30)notes.push('Turf cost at '+$$(tsel[1])+' per sq ft ('
 if(B3){
 clearGrp();
 pl.position.copy(P3(W/2,(off+D)/2,H-0.6));
+const tc=P3(W/2,off+D/2,0),RS=Math.max(W,D)*0.8,sc=dl.shadow.camera;
+dl.target.position.copy(tc);dl.position.set(tc.x+W*0.2,H*1.5,tc.z+D*0.25);
+sc.left=-RS;sc.right=RS;sc.top=RS;sc.bottom=-RS;sc.near=0.5;sc.far=H*4+W+D;sc.updateProjectionMatrix();
 fill.position.copy(P3(W/2,off+1.2,zb+sh/2));
 const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
 const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
