@@ -3,6 +3,7 @@ const st=document.createElement('style');
 st.textContent='#visual .vwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;align-items:start}#visual .vl{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}#visual .vr{max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}#visual details{border:1px solid #ddd;border-radius:8px;padding:6px 10px;margin:0 0 8px}#visual summary{cursor:pointer;font-weight:600}@media(max-width:900px){#visual .vwrap{grid-template-columns:1fr}#visual .vl{display:contents}#visual .vcv{position:sticky;top:0;z-index:5;background:var(--card,var(--bg,#fff));padding-bottom:4px}#visual .vr{max-height:none;overflow:visible}}';
 document.head.appendChild(st);
 const gr=(id,l,gap)=>'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0"><div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto" style="width:90px"></div>'+(gap?'<div><label>From wall (ft)</label><input id="'+id+'_gap" type="number" step="0.5" placeholder="0" style="width:90px"></div>':'')+'</div>';
+const cg=(id,l,a1,a2)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Curtain</label><select id="'+id+'"><option value="off">None</option><option value="on">Hang curtain</option></select></div><div><label>Length (ft, blank = full wall)</label><input id="'+id+'_len" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Placed at</label><select id="'+id+'_al"><option value="c">Centered</option><option value="s">'+a1+'</option><option value="e">'+a2+'</option></select></div><div><label>Shift (ft)</label><input id="'+id+'_sh" type="number" step="0.5" placeholder="0"></div></div><div class="r2"><div><label>Drop from ceiling (ft, blank = full)</label><input id="'+id+'_dr" type="number" step="0.5" placeholder="full"></div></div></div>';
 const card=document.createElement('div');card.className='card';card.id='visual';
 card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, scroll to zoom. Leave boxes blank or choose Off to hide items.</p>'
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
@@ -15,6 +16,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
 +'<details open><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_desk','Desk with monitor',true)+gr('v_rack','Bag rack',true)+gr('v_door','Door',false)+'</details>'
++'<details open><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
 +'</div></div>';
 $('sizes').insertAdjacentElement('afterend',card);
 let S=null,yaw=Math.PI+0.6,pitch=0.5,zoom=1;
@@ -25,7 +27,7 @@ const cw=c.clientWidth||640,ch=Math.round(cw*0.66),dpr=window.devicePixelRatio||
 c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);
 const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);
 if(!S)return;
-const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff',tan:'#d8c9a8',brn:'#8a5a2b',blu:'#3b5b8a',gry:'#6b7280',skn:'#e0b48a'};
+const col={acc:css('--acc','#2e7d46'),ink:css('--ink','#222222'),mute:css('--mute','#777777'),red:'#d64545',amb:'#c48a0a',wht:'#ffffff',tan:'#d8c9a8',brn:'#8a5a2b',blu:'#3b5b8a',gry:'#6b7280',skn:'#e0b48a',blk:'#15171a',drp:'#4a505a'};
 const W=S.W,D=S.D,H=S.H,cx=W/2,cy=D/2,cz=H/2,R=Math.sqrt(W*W+D*D+H*H)/2;
 const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
 const dist=3*R/zoom,f=1.36*ch;
@@ -71,6 +73,22 @@ const box=(x0,y0,z0,x1,y1,z1,fill,stroke,a)=>{const q=[[x0,y0,z0],[x1,y0,z0],[x1
 items.push({k:'poly',L:0,p:[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],fill:'brn',a:0.12});
 for(let x=0.5;x<W;x+=0.5)items.push({k:'line',L:0.4,p:[[x,0,0],[x,D,0]],c:'brn',a:0.14,lw:1});
 [[[0,0,0],[W,0,0],[W,0,H],[0,0,H]],[[0,D,0],[W,D,0],[W,D,H],[0,D,H]],[[0,0,0],[0,D,0],[0,D,H],[0,0,H]],[[W,0,0],[W,D,0],[W,D,H],[W,0,H]]].forEach(q=>items.push({k:'poly',wall:true,L:0.3,p:q,fill:'tan',a:0.16}));
+const cpan=(a,b,z0)=>{items.push({k:'poly',wall:true,L:0.35,p:[[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],H],[a[0],a[1],H]],fill:'blk',stroke:'blk',a:0.75,lw:1});const n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.6));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;items.push({k:'line',wall:true,L:0.36,p:[[x,y,z0],[x,y,H]],c:'drp',a:0.8,lw:1});}};
+const csum=[];
+[['v_cf','front','behind the screen'],['v_cl','left','left wall'],['v_cr','right','right wall'],['v_cb','back','back wall']].forEach(c=>{
+if($(c[0]).value!=='on')return;
+const side=c[1]==='left'||c[1]==='right',tot=side?D-0.1:W-0.1;
+let len=v(c[0]+'_len');len=(isNaN(len)||len<=0)?tot:Math.min(len,tot);
+const al=$(c[0]+'_al').value,sh=v(c[0]+'_sh');
+let u0=al==='s'?0:al==='e'?tot-len:(tot-len)/2;
+u0+=isNaN(sh)?0:sh;u0=Math.max(0,Math.min(u0,tot-len));
+const u1=u0+len,dv=v(c[0]+'_dr'),dz=(isNaN(dv)||dv<=0)?H:Math.min(dv,H);
+let a,b;
+if(c[1]==='front'){a=[W-0.05-u0,0.05];b=[W-0.05-u1,0.05];}
+else if(c[1]==='back'){a=[W-0.05-u0,D-0.05];b=[W-0.05-u1,D-0.05];}
+else{const x=c[1]==='left'?W-0.05:0.05;a=[x,0.05+u0];b=[x,0.05+u1];}
+cpan(a,b,H-dz);
+csum.push(c[2]+' '+len.toFixed(1)+' ft'+(dz<H-0.01?', '+dz.toFixed(1)+' ft drop':', full height'));});
 const cs=[];for(const x of[0,W])for(const y of[0,D])for(const z of[0,H])cs.push([x,y,z]);
 for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=cs[i],b=cs[j];const n=(a[0]!==b[0]?1:0)+(a[1]!==b[1]?1:0)+(a[2]!==b[2]?1:0);if(n===1)items.push({k:'line',p:[a,b],c:'ink',a:0.5,lw:1.5});}
 if(hasT){items.push({k:'poly',L:1,p:[[tx0,ty0,0],[tx1,ty0,0],[tx1,ty1,0],[tx0,ty1,0]],fill:tBad?'red':'acc',stroke:tBad?'red':'acc',a:0.4,lw:2,dash:true});items.push({k:'text',L:1.5,p:[[tx0+0.2,ty0+0.4,0.05]],s:'Turf '+tw+' x '+td+' ft',al:'left'});}
