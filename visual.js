@@ -220,13 +220,15 @@ DEC.forEach(d=>{const t=d.tag;d.mesh.visible=!((t==='zmin'&&cam.position.z<0)||(
 ren.render(scene,cam);}
 function draw(){
 const out=$('v_out');
-const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,sw=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
-if([W,D,H,off,sw,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;render();return;}
+const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,swr=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
+const sw=(isNaN(swr)||swr<=0)?0:swr,hasS=sw>0;
+if([W,D,H,off,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;render();return;}
 const sh=sw/rs;
 let pn=null,pd=null,pr=null;const ps=$('c_pjsel')?$('c_pjsel').value:'auto';
 if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(pr[0]+pr[1])/2;}}
 else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist[1]];pd=(pr[0]+pr[1])/2;}}
 const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;
+if(!hasS){pd=null;pr=null;}
 const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545',AMBER='#b7791f';
 const hs=$('v_hand').value==='l'?-1:1;
@@ -271,13 +273,14 @@ if(B3){
 if(hasT){const t=turfTex();t.repeat.set(tw/2,td/2);const m=new T.Mesh(new T.PlaneGeometry(tw,td),std(tBad?0xff9a9a:0xffffff,{map:t,roughness:1}));m.rotation.x=-Math.PI/2;m.position.copy(P3((tx0+tx1)/2,(ty0+ty1)/2,0.012));m.receiveShadow=true;grp.add(m);label('Turf '+tw+' x '+td+' ft',tx0+1.6,ty0+0.4,0.05);}
 if(hasH){const m=new T.Mesh(new T.PlaneGeometry(hw,hd),new T.MeshBasicMaterial({color:hBad?0xd64545:0xe0a030,transparent:true,opacity:0.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(P3(W/2,(hy0+hy1)/2,0.025));grp.add(m);
 const o=new T.LineLoop(new T.BufferGeometry().setFromPoints([P3(hx0,hy0,0.03),P3(hx1,hy0,0.03),P3(hx1,hy1,0.03),P3(hx0,hy1,0.03)]),new T.LineBasicMaterial({color:hBad?0xd64545:0xc48a0a}));grp.add(o);label('Hitting area '+hw+' x '+hd+' ft',W/2,hy1+0.5,0.05);}
-if($('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,ny=Math.min(gy+3,D),nh=Math.min(eh,H-0.2);const fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
+if(hasS&&$('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,ny=Math.min(gy+3,D),nh=Math.min(eh,H-0.2);const fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
 addBox(ex0-0.1,ey-0.1,0,ex0+0.05,ey+0.05,eh,fc,fo);addBox(ex1-0.05,ey-0.1,0,ex1+0.1,ey+0.05,eh,fc,fo);addBox(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,fc,fo);
 [ex0,ex1].forEach(x=>{const m=new T.Mesh(new T.PlaneGeometry(ny-ey,nh),new T.MeshBasicMaterial({color:0x111111,transparent:true,opacity:0.22,side:T.DoubleSide,depthWrite:false}));m.rotation.y=Math.PI/2;m.position.copy(P3(x,(ey+ny)/2,nh/2));grp.add(m);});}
 const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
+if(hasS){
 const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(W/2,off+0.03,zb+sh/2));grp.add(scr);
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
-label('Screen '+sw+' x '+sh.toFixed(1)+' ft',W/2,off+0.05,zb+sh+0.4);}
+label('Screen '+sw+' x '+sh.toFixed(1)+' ft',W/2,off+0.05,zb+sh+0.4);}}
 const pTop=H-drop,pBot=pTop-0.3,py=pd!=null?off+pd:null;
 if(pd!=null){const bad=py>D;
 if(B3){
@@ -378,14 +381,14 @@ const behind=D-gy,gap=H-sh,fm=(x,b)=>'<span style="color:'+(b==='y'?AMBER:b?RED:
 const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
-let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>'+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>';
+let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+(hasS?fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>':'')+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+(hasS?fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>':'');
 if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling',py>D);
 if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+pr[1].toFixed(1)+' ft'+((manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05))?' (your distance is outside it)':''),manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05));
 if(lm==='over'&&Math.abs(py-lmy)<0.75&&pBot<lmTop&&pTop>lmTop-0.25)t+='<br>'+fm('Projector overlaps the overhead launch monitor: change the projector distance, or move the launch monitor',true);
 const pgd=Math.hypot(py-gy,W/2-gxb);
 if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true);
 else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path','y');}
-else t+='Projector distance is not available for this projector. Type a distance to place it.';
+else t+=hasS?'Projector distance is not available for this projector. Type a distance to place it.':'Enter a screen width to place the screen and projector.';
 if(lm!=='off')t+='<br>'+fm('Launch monitor is '+Math.abs(lmOff).toFixed(1)+' ft '+(lmOff>=0?'behind':'in front of')+' the ball'+(lmy>D-0.3?' (past the back wall)':lmy<off+0.3?' (inside the screen)':''),lmBad);
 notes.forEach(s=>{t+='<br>'+s;});
 warns.forEach(s=>{t+='<br>'+fm(s,true);});
