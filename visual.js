@@ -18,7 +18,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<details open><summary>Launch monitor and enclosure</summary><div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
 +'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
 +'<details open><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
-+gr('v_couch','Couch',true)+gr('v_desk','Desk with monitor',true)+gr('v_rack','Bag rack',true)+gr('v_door','Door',false)+'</details>'
++gr('v_couch','Couch',true)+gr('v_chair','Chair',true)+'<div class="r2"><div><label>Chair type</label><select id="v_chair_st"><option value="arm">Armchair</option><option value="desk">Office chair</option></select></div></div>'+gr('v_desk','Computer and desk',true)+'<div class="r2"><div><label>Computer setup</label><select id="v_desk_st"><option value="desk">Desk with monitor</option><option value="wall">Wall-mounted monitor and PC (saves floor space)</option></select></div></div>'+gr('v_fridge','Mini fridge',true)+gr('v_rack','Bag rack',true)+gr('v_crack','Golf club rack (wall mounted)',false)+gr('v_door','Door',false)+'</details>'
 +'<details open><summary>Wall decor</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the picture\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). Height is the center of the picture above the floor.</p><div class="r2"><div><label>Baseboards and crown molding</label><select id="v_trim"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Dark screen wall</label><select id="v_acc"><option value="on">On</option><option value="off">Off</option></select></div></div>'+ar('v_a1','Picture 1')+ar('v_a2','Picture 2')+ar('v_a3','Picture 3')+'</details>'
 +'<details open><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
 +'</div></div>';
@@ -240,7 +240,7 @@ const tx0=W/2-tw/2,tx1=W/2+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
 const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
 const sgc=H-swing,sgLvl=sgc<4/12?true:sgc<0.5?'y':false;
-const warns=[];
+const warns=[],notes=[];
 WW=W;DD=D;WH=H;B3=!!(T&&ren&&grp);
 if(B3){
 clearGrp();
@@ -295,12 +295,14 @@ if(B3){const lc=lmBad?0xd64545:0x1d2024,lo={roughness:0.35,metalness:0.4};
 if(lm==='behind'){addBox(W/2-0.03,lyc-0.03,0,W/2+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(W/2-0.4,lyc-0.2,0.8,W/2+0.4,lyc+0.2,1.2,lc,lo);addBox(W/2-0.3,lyc-0.21,0.9,W/2+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',W/2,lyc,1.6);}
 else if(lm==='beside'){const bx1=W/2-1.6*hs,bx2=W/2-2.2*hs;addBox(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lc,lo);label('Launch monitor',W/2-1.9*hs,lyc,0.8);}
 else if(lm==='over'){if(lmDrop>0.05)addBox(W/2-0.03,lyc-0.03,lmTop,W/2+0.03,lyc+0.03,H,0x777b82);addBox(W/2-0.4,lyc-0.25,lmTop-0.25,W/2+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',W/2,lyc,lmTop-0.6);}}
-const along=(wl,slot,w)=>{if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
+const along=(wl,slot,w)=>{if(slot>=4)return wl==='back'?[0,0,0,0,W*0.2,W*0.3,W*0.7][slot]:[0,0,0,0,D-2.5,off+1.2,gy-3][slot];if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
 const posOf=(id,wl,slot,w)=>{const p=v(id+'_pos');if(isNaN(p))return along(wl,slot,w);return wl==='back'?W-p:p;};
 const gapOf=id=>{const q=v(id+'_gap');return isNaN(q)?0:Math.max(0,q);};
 const chk=(wl,uc,w)=>{const lim=wl==='back'?W:D;return uc-w/2<-0.01||uc+w/2>lim+0.01;};
 let gp=0;
 const mk=(wl,uc,w,v0,v1,z0,z1,fill,o)=>{v0+=gp;v1+=gp;let x0,x1,y0,y1;if(wl==='back'){x0=uc-w/2;x1=uc+w/2;y0=D-v1;y1=D-v0;}else if(wl==='left'){x0=W-v1;x1=W-v0;y0=uc-w/2;y1=uc+w/2;}else{x0=v0;x1=v1;y0=uc-w/2;y1=uc+w/2;}addBox(x0,y0,z0,x1,y1,z1,fill,o);return[(x0+x1)/2,(y0+y1)/2,z1+0.3];};
+const wp=(wl,uc,vv,z)=>{vv+=gp;return wl==='back'?[uc,D-vv,z]:wl==='left'?[W-vv,uc,z]:[vv,uc,z];};
+const cylV=(wl,uc,vv,z0,z1,r,c,o)=>{if(!B3)return;const q=wp(wl,uc,vv,0);const m=new T.Mesh(new T.CylinderGeometry(r,r,Math.max(z1-z0,0.01),14),std(c,o));m.position.copy(P3(q[0],q[1],(z0+z1)/2));m.castShadow=true;m.receiveShadow=true;grp.add(m);};
 const RD=0xd64545;
 let wl=$('v_couch').value;
 if(wl!=='off'){const w=6.5,uc=posOf('v_couch',wl,0,w),bad=chk(wl,uc,w),fc=bad?RD:0x4a5d7a,cc=bad?RD:0x5a6e8f;gp=gapOf('v_couch');
@@ -309,17 +311,57 @@ mk(wl,uc-w/2+0.3,0.6,0.1,2.9,1.1,2.1,fc);mk(wl,uc+w/2-0.3,0.6,0.1,2.9,1.1,2.1,fc
 mk(wl,uc-0.95,2.5,0.95,2.9,1.1,1.5,cc,{roughness:0.9});mk(wl,uc+1.55,2.5,0.95,2.9,1.1,1.5,cc,{roughness:0.9});
 const c=mk(wl,uc,w,0,0.9,3,3,fc);label('Couch',c[0],c[1],c[2]);gp=0;if(bad)warns.push('Couch runs past the end of the wall');}
 wl=$('v_desk').value;
-if(wl!=='off'){const w=5,uc=posOf('v_desk',wl,1,w),bad=chk(wl,uc,w),fc=bad?RD:0x7a5230;gp=gapOf('v_desk');
+let deskUc=null,deskWl=null,deskDepth=0.5;
+if(wl!=='off'){const wallM=$('v_desk_st').value==='wall',w=wallM?2.8:5,uc=posOf('v_desk',wl,1,w),bad=chk(wl,uc,w),fc=bad?RD:0x7a5230;gp=gapOf('v_desk');
+deskUc=uc;deskWl=wl;deskDepth=wallM?1.0:2.5;
+if(!wallM){
 mk(wl,uc,w,0,2.5,2.35,2.55,fc,{roughness:0.5});mk(wl,uc-w/2+0.1,0.15,0,2.5,0,2.35,fc);mk(wl,uc+w/2-0.1,0.15,0,2.5,0,2.35,fc);
 mk(wl,uc,1.8,0.3,0.45,3.1,3.6,0x101215,{emissive:0x1b3a5a,emissiveIntensity:0.6,roughness:0.3});mk(wl,uc,1.8,0.3,0.45,2.55,3.1,0x101215);
 mk(wl,uc,0.3,0.3,0.7,2.55,2.7,0x2a2d31);mk(wl,uc,1.2,0.9,1.4,2.55,2.6,0x2e3238);
-const c=mk(wl,uc,1.8,0.3,0.45,3.6,3.6,0x101215);label('Desk and PC',c[0],c[1],c[2]);gp=0;if(bad)warns.push('Desk runs past the end of the wall');}
+if(bad)warns.push('Desk runs past the end of the wall');}
+else{
+mk(wl,uc,2.6,0.1,0.25,3.6,5.1,0x101215,{emissive:0x1b3a5a,emissiveIntensity:0.6,roughness:0.3});
+mk(wl,uc,0.3,0.03,0.12,3.8,4.9,0x2a2d31);
+mk(wl,uc,2.6,0.05,1.0,2.9,2.95,fc,{roughness:0.5});
+mk(wl,uc,1.3,0.4,0.85,2.95,3.0,0x2e3238);mk(wl,uc+1.0,0.2,0.5,0.7,2.95,3.0,0x2e3238);
+mk(wl,uc,0.9,0.05,0.45,2.45,2.9,0x1d2024,{metalness:0.4,roughness:0.4});
+notes.push('Wall-mounted computer saves about 10 sq ft of floor compared with a desk');
+if(bad)warns.push('Computer setup runs past the end of the wall');}
+gp=0;}
+wl=$('v_chair').value;
+if(wl!=='off'){const offc=$('v_chair_st').value==='desk',w=offc?1.8:2.6,pp=v('v_chair_pos');
+const uc=(isNaN(pp)&&offc&&deskUc!=null&&deskWl===wl)?deskUc:posOf('v_chair',wl,4,w),bad=chk(wl,uc,w),gv=v('v_chair_gap');
+gp=isNaN(gv)?(offc?(deskWl===wl?deskDepth+0.15:0.5):0):Math.max(0,gv);
+if(!offc){const fc=bad?RD:0x6b4f3a,cc=bad?RD:0x7d5e46;
+mk(wl,uc,w-0.3,0.15,2.3,0,0.25,0x222222);mk(wl,uc,w,0.05,2.4,0.25,1.2,fc);mk(wl,uc,w,0.05,0.7,1.2,3,fc);
+mk(wl,uc-w/2+0.25,0.5,0.05,2.4,1.2,2,fc);mk(wl,uc+w/2-0.25,0.5,0.05,2.4,1.2,2,fc);
+mk(wl,uc,w-1.2,0.7,2.35,1.2,1.5,cc,{roughness:0.9});}
+else{const fc=bad?RD:0x2a2d31;
+mk(wl,uc,1.7,0,1.7,1.55,1.8,fc);mk(wl,uc,1.6,1.5,1.75,1.8,3.2,fc);
+mk(wl,uc-0.95,0.15,0.3,1.4,2.05,2.1,fc);mk(wl,uc+0.95,0.15,0.3,1.4,2.05,2.1,fc);
+cylV(wl,uc,0.85,0.4,1.55,0.07,0x888b90,{metalness:0.7,roughness:0.3});
+mk(wl,uc,1.8,0.8,0.9,0.3,0.4,0x222222);mk(wl,uc,0.1,0,1.7,0.3,0.4,0x222222);}
+gp=0;if(bad)warns.push('Chair runs past the end of the wall');}
+wl=$('v_fridge').value;
+if(wl!=='off'){const w=1.7,uc=posOf('v_fridge',wl,5,w),bad=chk(wl,uc,w),fc=bad?RD:0xd5d9de;gp=gapOf('v_fridge');
+mk(wl,uc,w,0,1.8,0,3,fc,{metalness:0.6,roughness:0.35});
+mk(wl,uc,w,1.8,1.83,2.3,2.33,0x2a2d31);
+mk(wl,uc-0.6,0.06,1.83,1.93,2.5,2.95,0x30343a);mk(wl,uc-0.6,0.06,1.83,1.93,1.7,2.15,0x30343a);
+gp=0;if(bad)warns.push('Mini fridge runs past the end of the wall');}
 wl=$('v_rack').value;
 if(wl!=='off'){const w=1.5,uc=posOf('v_rack',wl,2,w),bad=chk(wl,uc,w),fc=bad?RD:0x4b5159;gp=gapOf('v_rack');
 mk(wl,uc,w,0,1.5,0,0.2,fc,{metalness:0.5});mk(wl,uc-w/2+0.08,0.1,0.1,1.4,0,3.5,fc,{metalness:0.5});mk(wl,uc+w/2-0.08,0.1,0.1,1.4,0,3.5,fc,{metalness:0.5});
 const c=mk(wl,uc,0.6,0.45,1.05,0.2,3.2,0x1c2630,{roughness:0.9});
 if(B3){const cy=new T.Mesh(new T.CylinderGeometry(0.3,0.26,3,16),std(0x1c2630,{roughness:0.9}));cy.position.copy(P3(c[0],c[1],1.7));cy.castShadow=true;grp.add(cy);}
 label('Bag rack',c[0],c[1],c[2]+0.4);gp=0;if(bad)warns.push('Bag rack runs past the end of the wall');}
+wl=$('v_crack').value;
+if(wl!=='off'){const w=3.2,uc=posOf('v_crack',wl,6,w),bad=chk(wl,uc,w),fc=bad?RD:0x7a5230;gp=0;
+mk(wl,uc,w,0.02,0.2,5,5.45,fc);mk(wl,uc,w,0.02,0.16,2.25,2.5,fc);
+for(let k=0;k<7;k++){const du=-1.2+k*0.4,big=k===0;
+cylV(wl,uc+du,0.1,1.9,5,0.018,0x9aa0a6,{metalness:0.7,roughness:0.3});
+cylV(wl,uc+du,0.1,4.1,5,0.03,0x15171a);
+mk(wl,uc+du,big?0.3:0.22,0.02,big?0.42:0.3,1.65,1.95,0x30343a,{metalness:0.5});}
+if(bad)warns.push('Club rack runs past the end of the wall');}
 wl=$('v_door').value;
 if(wl!=='off'){const uc=posOf('v_door',wl,3,3),dh=Math.min(6.7,H-0.2),bad=chk(wl,uc,3);
 mk(wl,uc,3.3,0,0.08,0,dh+0.15,0xf0ede6);const c=mk(wl,uc,3,0.08,0.2,0,dh,bad?RD:0x7a5a3a,{roughness:0.6});mk(wl,uc+1.1,0.12,0.2,0.4,3.0,3.15,0xc8b068,{metalness:0.8,roughness:0.3});
@@ -345,6 +387,7 @@ if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true
 else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path','y');}
 else t+='Projector distance is not available for this projector. Type a distance to place it.';
 if(lm!=='off')t+='<br>'+fm('Launch monitor is '+Math.abs(lmOff).toFixed(1)+' ft '+(lmOff>=0?'behind':'in front of')+' the ball'+(lmy>D-0.3?' (past the back wall)':lmy<off+0.3?' (inside the screen)':''),lmBad);
+notes.forEach(s=>{t+='<br>'+s;});
 warns.forEach(s=>{t+='<br>'+fm(s,true);});
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
 if(hasT)t+='<br>'+fm('Turf: '+Math.round(Tt)+' sq ft'+(tBad?' (does not fit the room as placed)':''),tBad);
