@@ -6,6 +6,7 @@ st.textContent='#visual .vwrap{display:grid;grid-template-columns:minmax(0,1.35f
 document.head.appendChild(st);
 const gr=(id,l,gap)=>'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0"><div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto" style="width:90px"></div>'+(gap?'<div><label>From wall (ft)</label><input id="'+id+'_gap" type="number" step="0.5" placeholder="0" style="width:90px"></div>':'')+'</div>';
 const cg=(id,l,a1,a2)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Curtain</label><select id="'+id+'"><option value="off">None</option><option value="on">Hang curtain</option></select></div><div><label>Length (ft, blank = full wall)</label><input id="'+id+'_len" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Placed at</label><select id="'+id+'_al"><option value="c">Centered</option><option value="s">'+a1+'</option><option value="e">'+a2+'</option></select></div><div><label>Shift (ft)</label><input id="'+id+'_sh" type="number" step="0.5" placeholder="0"></div></div><div class="r2"><div><label>Drop from ceiling (ft, blank = full)</label><input id="'+id+'_dr" type="number" step="0.5" placeholder="full"></div></div></div>';
+const ar=(id,l)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Wall</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Picture</label><select id="'+id+'_img"><option value="0">Fairway sunset</option><option value="1">Blue sky</option><option value="2">Dusk</option></select></div></div><div class="r2"><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Height (ft)</label><input id="'+id+'_ht" type="number" step="0.5" placeholder="5.2"></div></div><div class="r2"><div><label>Size</label><select id="'+id+'_sz"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div></div></div>';
 const card=document.createElement('div');card.className='card';card.id='visual';
 card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, scroll to zoom. Leave boxes blank or choose Off to hide items.</p>'
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
@@ -18,6 +19,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
 +'<details open><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_desk','Desk with monitor',true)+gr('v_rack','Bag rack',true)+gr('v_door','Door',false)+'</details>'
++'<details open><summary>Wall decor</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the picture\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). Height is the center of the picture above the floor.</p><div class="r2"><div><label>Baseboards and crown molding</label><select id="v_trim"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Dark screen wall</label><select id="v_acc"><option value="on">On</option><option value="off">Off</option></select></div></div>'+ar('v_a1','Picture 1')+ar('v_a2','Picture 2')+ar('v_a3','Picture 3')+'</details>'
 +'<details open><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
 +'</div></div>';
 $('sizes').insertAdjacentElement('afterend',card);
@@ -47,13 +49,7 @@ const m=new T.Mesh(new T.BoxGeometry(Math.max(Math.abs(x1-x0),0.01),Math.max(Mat
 m.position.copy(P3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));m.castShadow=true;m.receiveShadow=true;grp.add(m);return m;}
 function label(s,x,y,z){
 return;
-const cv=document.createElement('canvas');cv.width=512;cv.height=64;const g=cv.getContext('2d');
-g.font='bold 28px sans-serif';const tw=Math.min(g.measureText(s).width+28,500);
-g.fillStyle='rgba(20,22,26,0.72)';g.beginPath();g.roundRect?g.roundRect(256-tw/2,8,tw,48,12):g.rect(256-tw/2,8,tw,48);g.fill();
-g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,256,33);
-const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
-const sp=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true,toneMapped:false}));
-sp.scale.set(3.2,0.4,1);sp.position.copy(P3(x,y,z));sp.renderOrder=10;grp.add(sp);}
+}
 function woodTex(){
 if(TX.wood)return TX.wood;
 const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const n=8,ph=512/n;
@@ -141,7 +137,8 @@ const cap=new T.Mesh(new T.SphereGeometry(0.072*h,28,14,0,Math.PI*2,0,Math.PI*0.
 const tor=new T.Mesh(new T.TorusGeometry(0.0714*h,0.006*h,10,32),std(capN,{roughness:0.7}));tor.position.set(0,-0.0065*h,0);tor.rotation.x=Math.PI/2;tor.scale.set(1,0.88,1);tor.castShadow=true;HG.add(tor);
 const btn=new T.Mesh(new T.SphereGeometry(0.008*h,12,8),std(capN));btn.position.set(0,0.054*h,0);HG.add(btn);
 const logo=new T.Mesh(new T.SphereGeometry(1,12,8),std(capN));logo.scale.set(0.004*h,0.014*h,0.016*h);logo.position.set(0.059*h,0.03*h,0);HG.add(logo);
-const brim=new T.Mesh(new T.CylinderGeometry(0.075*h,0.075*h,0.007*h,28,1,false,0,Math.PI),std(capN,{roughness:0.7}));brim.position.set(0,0.001*h,0);brim.rotation.z=-0.2;brim.scale.set(1.9,1,1);brim.castShadow=true;HG.add(brim);const grip=V(0.235*h,0.4*h,0);
+const brim=new T.Mesh(new T.CylinderGeometry(0.075*h,0.075*h,0.007*h,28,1,false,0,Math.PI),std(capN,{roughness:0.7}));brim.position.set(0,0.001*h,0);brim.rotation.z=-0.2;brim.scale.set(1.9,1,1);brim.castShadow=true;HG.add(brim);
+const grip=V(0.235*h,0.4*h,0);
 const lead=hs===1?-1:1;
 [-1,1].forEach(s=>{
 const isL=s===lead;
@@ -174,28 +171,41 @@ g.strokeStyle='#f4f4f4';g.lineWidth=3;g.beginPath();g.moveTo(220-i*30,185);g.lin
 g.fillStyle='#d64545';g.beginPath();g.moveTo(220-i*30,110);g.lineTo(250-i*30,120);g.lineTo(220-i*30,130);g.fill();
 g.fillStyle='#fff';g.beginPath();g.arc(120+i*20,215,5,0,6.3);g.fill();
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;TX[k]=t;return t;}
+let decInit=false;
 function decorRoom(W,D,H){
 DEC=[];
+if(!decInit){decInit=true;[['v_a1','right','0','m'],['v_a2','right','1','m'],['v_a3','back','2','l']].forEach(a=>{$(a[0]).value=a[1];$(a[0]+'_img').value=a[2];$(a[0]+'_sz').value=a[3];});}
 const put=(tag,m)=>{grp.add(m);DEC.push({tag:tag,mesh:m});return m;};
 const bx=(tag,sx,sy,sz,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),std(c,{roughness:0.5}));m.position.set(x,y,z);m.receiveShadow=true;return put(tag,m);};
 const WT=0xf3f1ec;
-const acc=new T.Mesh(new T.PlaneGeometry(W,H),std(0x59606b,{roughness:0.95}));acc.position.set(W/2,H/2,0.006);acc.receiveShadow=true;put('zmin',acc);
+if($('v_acc').value==='on'){const acc=new T.Mesh(new T.PlaneGeometry(W,H),std(0x59606b,{roughness:0.95}));acc.position.set(W/2,H/2,0.006);acc.receiveShadow=true;put('zmin',acc);}
+if($('v_trim').value==='on'){
 bx('zmin',W,0.45,0.05,W/2,0.225,0.025,WT);bx('zmax',W,0.45,0.05,W/2,0.225,D-0.025,WT);
 bx('xmin',0.05,0.45,D,0.025,0.225,D/2,WT);bx('xmax',0.05,0.45,D,W-0.025,0.225,D/2,WT);
 bx('zmin',W,0.05,0.07,W/2,0.475,0.035,WT);bx('zmax',W,0.05,0.07,W/2,0.475,D-0.035,WT);
 bx('xmin',0.07,0.05,D,0.035,0.475,D/2,WT);bx('xmax',0.07,0.05,D,W-0.035,0.475,D/2,WT);
 bx('zmin',W,0.3,0.1,W/2,H-0.15,0.05,WT);bx('zmax',W,0.3,0.1,W/2,H-0.15,D-0.05,WT);
-bx('xmin',0.1,0.3,D,0.05,H-0.15,D/2,WT);bx('xmax',0.1,0.3,D,W-0.05,H-0.15,D/2,WT);
+bx('xmin',0.1,0.3,D,0.05,H-0.15,D/2,WT);bx('xmax',0.1,0.3,D,W-0.05,H-0.15,D/2,WT);}
 const frame=(tag,w,h,px,py,pz,ry,tex)=>{
 const g=new T.Group();g.position.set(px,py,pz);g.rotation.y=ry;
 const f=new T.Mesh(new T.BoxGeometry(w,h,0.07),std(0x1b1b1e,{roughness:0.5}));f.position.z=0.035;f.castShadow=true;g.add(f);
 const mt=new T.Mesh(new T.PlaneGeometry(w-0.14,h-0.14),std(0xf5f3ee,{roughness:0.9}));mt.position.z=0.0715;g.add(mt);
 const im=new T.Mesh(new T.PlaneGeometry(w-0.5,h-0.5),new T.MeshStandardMaterial({map:tex,roughness:0.6}));im.position.z=0.073;g.add(im);
 put(tag,g);};
-if(D>8&&H>7){
-frame('xmax',2.6,1.9,W,5.2,D*0.38,-Math.PI/2,artTex(0));
-frame('xmax',2.6,1.9,W,5.2,D*0.66,-Math.PI/2,artTex(1));
-frame('zmax',3.4,2.2,W/2,5.2,D,Math.PI,artTex(2));}}
+const SZ={s:[1.8,1.3],m:[2.6,1.9],l:[3.4,2.2]};
+['v_a1','v_a2','v_a3'].forEach((id,i)=>{
+const wl=$(id).value;if(wl==='off')return;
+const sz=SZ[$(id+'_sz').value]||SZ.m,w=sz[0],hh=sz[1];
+const len=wl==='back'?W:D;
+let p=v(id+'_pos');
+if(isNaN(p))p=wl==='back'?[0.3,0.7,0.5][i]*W:[0.38,0.66,0.52][i]*D;
+p=Math.max(w/2+0.2,Math.min(p,len-w/2-0.2));
+let ht=v(id+'_ht');if(isNaN(ht))ht=5.2;
+ht=Math.max(hh/2+0.6,Math.min(ht,H-0.5-hh/2));
+const tex=artTex(+$(id+'_img').value||0);
+if(wl==='back')frame('zmax',w,hh,p,ht,D,Math.PI,tex);
+else if(wl==='left')frame('xmin',w,hh,0,ht,p,Math.PI/2,tex);
+else frame('xmax',w,hh,W,ht,p,-Math.PI/2,tex);});}
 function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
