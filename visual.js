@@ -14,6 +14,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="vr">'
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select></details>'
++'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
 +'<details><summary>Projector</summary><div class="r2"><div><label>Drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Distance from screen (ft, blank = auto)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div></details>'
 +'<details><summary>Launch monitor and enclosure</summary><div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
 +'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
@@ -63,6 +64,25 @@ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getConte
 g.fillStyle='#2f7a38';g.fillRect(0,0,256,256);
 for(let i=0;i<7000;i++){const l=28+Math.random()*22;g.strokeStyle='hsl('+(105+Math.random()*25)+',55%,'+l+'%)';g.lineWidth=1;const x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-0.5)*3,y+2+Math.random()*4);g.stroke();}
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;TX.turf=t;return t;}
+function floorTex(k){
+if(k==='wood')return{t:woodTex(),s:6,r:0.65};
+const S={oak:6,walnut:6,concrete:8,polished:8,epoxy:6,rubber:6,carpet:6,foam:4},RR={oak:0.6,walnut:0.55,concrete:0.92,polished:0.25,epoxy:0.3,rubber:0.9,carpet:1,foam:0.85};
+const key='fl_'+k;
+if(!TX[key]){
+const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const R=Math.random;
+const noise=(n,cols,sz,a)=>{for(let i=0;i<n;i++){g.fillStyle=cols[(R()*cols.length)|0];g.globalAlpha=a;g.fillRect(R()*512,R()*512,sz*(0.5+R()),sz*(0.5+R()));}g.globalAlpha=1;};
+const plank=(hh,ss,l0,l1)=>{const n=8,ph=512/n;for(let i=0;i<n;i++){g.fillStyle='hsl('+hh+','+(ss+R()*8)+'%,'+(l0+R()*l1)+'%)';g.fillRect(0,i*ph,512,ph);for(let q=0;q<70;q++){g.fillStyle='rgba(40,25,10,'+(R()*0.09)+')';g.fillRect(R()*512,i*ph+R()*ph,40+R()*120,1);}g.fillStyle='rgba(20,12,5,0.5)';g.fillRect(0,i*ph,512,2);g.fillRect((i*173)%512,i*ph,2,ph);}};
+const joints=()=>{g.strokeStyle='rgba(30,30,30,0.55)';g.lineWidth=3;g.strokeRect(0,0,512,512);};
+if(k==='oak')plank(36,48,60,10);
+else if(k==='walnut')plank(22,34,24,9);
+else if(k==='concrete'){g.fillStyle='#8d8f92';g.fillRect(0,0,512,512);noise(900,['#85878a','#96989b','#7f8184','#9b9da0'],16,0.35);noise(1800,['#6f7174','#a4a6a9'],3,0.5);g.strokeStyle='rgba(50,50,50,0.35)';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();let x=R()*512,y=R()*512;g.moveTo(x,y);for(let j=0;j<6;j++){x+=(R()-0.5)*60;y+=(R()-0.2)*50;g.lineTo(x,y);}g.stroke();}joints();}
+else if(k==='polished'){g.fillStyle='#a9abaf';g.fillRect(0,0,512,512);noise(120,['#b6b8bc','#9ea0a4','#aeb0b4'],130,0.2);noise(500,['#9a9ca0','#b9bbbf'],4,0.25);joints();}
+else if(k==='epoxy'){g.fillStyle='#6c7076';g.fillRect(0,0,512,512);noise(6000,['#ffffff','#2a2d31','#9aa0a8','#4b4f55','#c9ccd0'],4,0.8);}
+else if(k==='rubber'){g.fillStyle='#26282b';g.fillRect(0,0,512,512);noise(3500,['#34373b','#1c1e20','#3f4347'],3,0.8);noise(160,['#b84a3a','#d9d9d9'],3,0.9);}
+else if(k==='carpet'){g.fillStyle='#5b5f68';g.fillRect(0,0,512,512);noise(16000,['#4f535b','#666a73','#575b63','#6d717a'],2,0.6);}
+else{g.fillStyle='#34373c';g.fillRect(0,0,512,512);noise(4000,['#2a2c30','#3d4046','#303338'],3,0.7);g.strokeStyle='rgba(10,10,12,0.9)';g.lineWidth=4;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*256,0);g.lineTo(i*256,512);g.stroke();g.beginPath();g.moveTo(0,i*256);g.lineTo(512,i*256);g.stroke();}}
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;TX[key]=t;}
+return{t:TX[key],s:S[k]||6,r:RR[k]||0.65};}
 function screenTex(){
 if(TX.scr)return TX.scr;
 const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
@@ -248,8 +268,8 @@ if(B3){
 clearGrp();
 pl.position.copy(P3(W/2,(off+D)/2,H-0.6));
 fill.position.copy(P3(W/2,off+1.2,zb+sh/2));
-const fl=woodTex();fl.repeat.set(W/6,D/6);
-const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fl,roughness:0.65}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
+const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
+const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
 const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4beb3,{roughness:0.95}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
