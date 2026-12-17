@@ -46,7 +46,7 @@ if(!B3)return null;
 const m=new T.Mesh(new T.BoxGeometry(Math.max(Math.abs(x1-x0),0.01),Math.max(Math.abs(z1-z0),0.01),Math.max(Math.abs(y1-y0),0.01)),std(c,o));
 m.position.copy(P3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));m.castShadow=true;m.receiveShadow=true;grp.add(m);return m;}
 function label(s,x,y,z){
-if(!B3)return;
+return;
 const cv=document.createElement('canvas');cv.width=512;cv.height=64;const g=cv.getContext('2d');
 g.font='bold 28px sans-serif';const tw=Math.min(g.measureText(s).width+28,500);
 g.fillStyle='rgba(20,22,26,0.72)';g.beginPath();g.roundRect?g.roundRect(256-tw/2,8,tw,48,12):g.rect(256-tw/2,8,tw,48);g.fill();
