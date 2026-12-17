@@ -96,6 +96,13 @@ g.fillStyle='#2f6a2c';for(let i=0;i<26;i++){const x=Math.random()*512,h=30+Math.
 gd=g.createLinearGradient(0,300,0,512);gd.addColorStop(0,'#5aa84a');gd.addColorStop(1,'#2f7a2c');g.fillStyle=gd;g.beginPath();g.moveTo(190,300);g.lineTo(330,300);g.lineTo(512,512);g.lineTo(0,512);g.fill();
 g.fillStyle='rgba(255,255,255,0.08)';for(let i=0;i<8;i++){g.fillRect(0,320+i*i*3.2,512,i*2);}
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;TX.scr=t;return t;}
+function netTex(){
+if(TX.net)return TX.net;
+const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+g.fillStyle='rgba(20,20,20,0.05)';g.fillRect(0,0,64,64);
+g.strokeStyle='rgba(25,25,25,0.9)';g.lineWidth=3;
+g.beginPath();g.moveTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.lineTo(0,32);g.lineTo(32,0);g.stroke();
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX.net=t;return t;}
 function curtain(a,b,z0){
 const A=P3(a[0],a[1],0),Bp=P3(b[0],b[1],0);
 const dx=Bp.x-A.x,dz=Bp.z-A.z,L=Math.max(Math.hypot(dx,dz),0.1),h=Math.max(WH-z0,0.1);
@@ -320,10 +327,19 @@ const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}))
 const mt=new T.Mesh(new T.PlaneGeometry(Math.max(mw-0.12,0.1),Math.max(md-0.12,0.1)),std(0x4c8a45,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(W/2,gy,0.131));mt.receiveShadow=true;grp.add(mt);}
 if(hasH){const m=new T.Mesh(new T.PlaneGeometry(hw,hd),new T.MeshBasicMaterial({color:hBad?0xd64545:0xe0a030,transparent:true,opacity:0.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(P3(W/2,(hy0+hy1)/2,0.025));grp.add(m);
 const o=new T.LineLoop(new T.BufferGeometry().setFromPoints([P3(hx0,hy0,0.03),P3(hx1,hy0,0.03),P3(hx1,hy1,0.03),P3(hx0,hy1,0.03)]),new T.LineBasicMaterial({color:hBad?0xd64545:0xc48a0a}));grp.add(o);label('Hitting area '+hw+' x '+hd+' ft',W/2,hy1+0.5,0.05);}
-if(hasS&&$('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,ny=Math.min(gy+3,D),nh=Math.min(eh,H-0.2);const fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
+if(hasS&&$('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
 addBox(ex0-0.1,ey-0.1,0,ex0+0.05,ey+0.05,eh,fc,fo);addBox(ex1-0.05,ey-0.1,0,ex1+0.1,ey+0.05,eh,fc,fo);addBox(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,fc,fo);
-[ex0,ex1].forEach(x=>{const m=new T.Mesh(new T.PlaneGeometry(ny-ey,nh),new T.MeshBasicMaterial({color:0x111111,transparent:true,opacity:0.22,side:T.DoubleSide,depthWrite:false}));m.rotation.y=Math.PI/2;m.position.copy(P3(x,(ey+ny)/2,nh/2));grp.add(m);});}
-const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
+const run=Math.max(0.5,Math.min(eh,D-0.2-ey)),zr=eh-run,nt=netTex(),cell=0.12;
+[ex0,ex1].forEach(x=>{
+const pts2=[[ey,0],[ey,eh],[ey+run,zr],[ey+run,0]];
+const gm=new T.BufferGeometry().setFromPoints(pts2.map(p=>P3(x,p[0],p[1])));
+gm.setAttribute('uv',new T.Float32BufferAttribute(pts2.flatMap(p=>[p[0]/cell,p[1]/cell]),2));
+gm.setIndex([0,1,2,0,2,3]);
+grp.add(new T.Mesh(gm,new T.MeshBasicMaterial({map:nt,transparent:true,side:T.DoubleSide,depthWrite:false,color:0xdddddd})));
+limb(grp,P3(x,ey,eh),P3(x,ey+run,zr),0.03,fc);
+limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc);
+if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc);
+});}const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
 if(hasS){
 const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(W/2,off+0.03,zb+sh/2));grp.add(scr);
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
