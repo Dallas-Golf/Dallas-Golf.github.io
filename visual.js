@@ -206,6 +206,7 @@ if(!S){ren.clear();return;}
 const W=S.W,D=S.D,H=S.H,R=Math.sqrt(W*W+D*D+H*H)/2,dist=2.7*R/zoom,tx=W/2,ty=H*0.4,tz=D/2;
 cam.position.set(tx+dist*Math.sin(yaw)*Math.cos(pitch),ty+dist*Math.sin(pitch),tz+dist*Math.cos(yaw)*Math.cos(pitch));
 cam.aspect=cw/ch;cam.updateProjectionMatrix();cam.lookAt(tx,ty,tz);
+DEC.forEach(d=>{const t=d.tag;d.mesh.visible=!((t==='zmin'&&cam.position.z<0)||(t==='zmax'&&cam.position.z>D)||(t==='xmin'&&cam.position.x<0)||(t==='xmax'&&cam.position.x>W));});
 ren.render(scene,cam);}
 function draw(){
 const out=$('v_out');
