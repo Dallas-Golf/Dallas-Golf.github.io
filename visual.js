@@ -24,7 +24,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<details><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_chair','Chair',true)+'<div class="r2"><div><label>Chair type</label><select id="v_chair_st"><option value="arm">Armchair</option><option value="desk">Office chair</option></select></div></div>'+gr('v_desk','Computer and desk',true)+'<div class="r2"><div><label>Computer setup</label><select id="v_desk_st"><option value="desk">Desk with monitor</option><option value="wall">Wall-mounted monitor and PC (saves floor space)</option></select></div></div>'+gr('v_fridge','Mini fridge',true)+gr('v_rack','Bag rack',true)+gr('v_crack','Golf club rack (wall mounted)',false)+gr('v_door','Door',false)+'</details>'
 +'<details><summary>Wall decor</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the picture\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). Height is the center of the picture above the floor.</p><div class="r2"><div><label>Baseboards and crown molding</label><select id="v_trim"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Dark screen wall</label><select id="v_acc"><option value="on">On</option><option value="off">Off</option></select></div></div>'+ar('v_a1','Picture 1')+ar('v_a2','Picture 2')+ar('v_a3','Picture 3')+'</details>'
-+'<details><summary>Foam protection panels</summary><p class="note">2 x 2 ft panels, starting at the screen wall and running back toward the golfer. Panels at the end of the zone, or at the edge of the room, are cut to fit and shown in a lighter shade. Wall panels start under the ceiling and run down.</p><div class="r2"><div><label>Ceiling panels</label><select id="v_fc"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Distance back from screen wall (ft)</label><input id="v_fd" type="number" step="0.5" value="8"></div></div><div class="r2"><div><label>Left wall panels</label><select id="v_fl"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Right wall panels</label><select id="v_fr"><option value="off">Off</option><option value="on">On</option></select></div></div><div class="r2"><div><label>Wall panel height from ceiling (ft, blank = full wall)</label><input id="v_fh" type="number" step="0.5" placeholder="full"></div><div><label>Panel thickness (in)</label><input id="v_ft" type="number" step="0.5" value="2"></div></div></details>'
++'<details><summary>Foam protection panels</summary><p class="note">2 x 2 ft panels. Ceiling and walls each start at the screen wall and run back toward the golfer, with their own distances. Wall panels start at the floor and stack up. Panels at the end of a zone, or at the edge of the room, are cut to fit and shown in a lighter shade.</p><div class="r2"><div><label>Ceiling panels</label><select id="v_fc"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Ceiling: distance back from screen wall (ft)</label><input id="v_fd" type="number" step="0.5" value="8"></div></div><div class="r2"><div><label>Left wall panels</label><select id="v_fl"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Right wall panels</label><select id="v_fr"><option value="off">Off</option><option value="on">On</option></select></div></div><div class="r2"><div><label>Walls: distance back from screen wall (ft)</label><input id="v_fdw" type="number" step="0.5" value="8"></div><div><label>Walls: height up from floor (ft, blank = full wall)</label><input id="v_fh" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Panel thickness (in)</label><input id="v_ft" type="number" step="0.5" value="2"></div></div></details>'
 +'<details><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
 +'</div></div>';
 $('sizes').insertAdjacentElement('afterend',card);
@@ -284,19 +284,20 @@ decorRoom(W,D,H);
 const lamp=new T.Mesh(new T.CylinderGeometry(0.55,0.55,0.08,24),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));lamp.position.copy(P3(W/2,(off+D)/2,H-0.04));grp.add(lamp);}
 {const fcOn=$('v_fc').value==='on',flOn=$('v_fl').value==='on',frOn=$('v_fr').value==='on';
 if(fcOn||flOn||frOn){
-const fdr=v('v_fd');const fd=(isNaN(fdr)||fdr<=0)?8:Math.min(fdr,D);
+const fdr=v('v_fd'),fdwr=v('v_fdw');
+const fdc=(isNaN(fdr)||fdr<=0)?8:Math.min(fdr,D),fdw=(isNaN(fdwr)||fdwr<=0)?8:Math.min(fdwr,D);
 let ftr=v('v_ft');ftr=(isNaN(ftr)||ftr<=0)?2:Math.min(ftr,6);const fth=ftr/12;
 const fhr=v('v_fh');
 let fN=0,fCut=0,fArea=0;const gg=0.012,fo={roughness:1};
 const tiles=(a0,a1,b0,b1,fn)=>{for(let a=a0;a<a1-0.001;a+=2){const aa=Math.min(a+2,a1);for(let b=b0;b<b1-0.001;b+=2){const bb=Math.min(b+2,b1);const full=(aa-a)>1.999&&(bb-b)>1.999;fN++;if(!full)fCut++;fArea+=(aa-a)*(bb-b);fn(a,aa,b,bb,full);}}};
 const fcol=full=>full?0x2e3136:0x4a4f57;
-if(fcOn)tiles(0,fd,0,W,(a,aa,b,bb,full)=>addBox(b+gg,a+gg,H-fth,bb-gg,aa-gg,H,fcol(full),fo));
+if(fcOn)tiles(0,fdc,0,W,(a,aa,b,bb,full)=>addBox(b+gg,a+gg,H-fth,bb-gg,aa-gg,H,fcol(full),fo));
 const top0=fcOn?H-fth:H,hh2=(isNaN(fhr)||fhr<=0)?top0:Math.min(fhr,top0);
-const wallT=(x0,x1)=>tiles(0,fd,0,hh2,(a,aa,b,bb,full)=>addBox(x0,a+gg,top0-bb+gg,x1,aa-gg,top0-b-gg,fcol(full),fo));
+const wallT=(x0,x1)=>tiles(0,fdw,0,hh2,(a,aa,b,bb,full)=>addBox(x0,a+gg,b+gg,x1,aa-gg,bb-gg,fcol(full),fo));
 if(flOn)wallT(W-fth,W);
 if(frOn)wallT(0,fth);
 notes.push('Foam panels (2 x 2 ft): '+fN+' needed, '+fCut+' of them cut to fit, covering about '+Math.round(fArea)+' sq ft');
-if(!isNaN(fdr)&&fdr>D)notes.push('Foam zone is longer than the room, so panels stop at the back wall');
+if((fcOn&&!isNaN(fdr)&&fdr>D)||((flOn||frOn)&&!isNaN(fdwr)&&fdwr>D))notes.push('A foam zone is longer than the room, so those panels stop at the back wall');
 }}
 [['v_cf','front'],['v_cl','left'],['v_cr','right'],['v_cb','back']].forEach(c=>{
 if($(c[0]).value!=='on')return;
