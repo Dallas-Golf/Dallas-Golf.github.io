@@ -26,3 +26,18 @@ th,td{padding:4px 5px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.grid>.card:first-child{position:static;max-height:none}}
 #lm button,#pj button,#pane_build button{padding:1px 8px;font-size:.72rem;line-height:1.4;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;font-weight:600}
 #lm button:hover,#pj button:hover,#pane_build button:hover{background:var(--acc);color:#fff}
+@media(max-width:600px){
+.wrap{padding:8px}
+h1{font-size:1.1rem}
+input,select{font-size:16px;padding:8px}
+button{padding:8px 12px;min-height:36px}
+#lm button,#pj button,#pane_build button{padding:5px 10px;font-size:.8rem}
+.grid>div:nth-child(2){grid-template-columns:1fr}
+.pick{grid-template-columns:1fr}
+#costcard{grid-template-columns:1fr}
+#lm,#pj,#sizes,#room,#costout,#pane_build{overflow-x:auto}
+table{font-size:.78rem}
+th,td{padding:4px 3px}
+#visual .vwrap{gap:8px}
+#v_out{font-size:.85rem}
+}
