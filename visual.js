@@ -42,7 +42,7 @@ cam=new T.PerspectiveCamera(40,1.5,0.5,500);
 grp=new T.Group();scene.add(grp);
 hemi=new T.HemisphereLight(0xffffff,0x8a8070,1.4);scene.add(hemi);
 pl=new T.PointLight(0xfff1dc,70,0,2);pl.castShadow=true;pl.shadow.mapSize.set(1024,1024);pl.shadow.bias=-0.003;pl.shadow.camera.near=0.3;pl.shadow.camera.far=80;scene.add(pl);
-fill=new T.PointLight(0xcfe0ff,10,0,2);scene.add(fill);
+fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
 }
 import(THREE_URL).then(m=>{T=m;try{init3();}catch(e){T=null;ren=null;err='Your browser could not start 3D graphics.';}draw();}).catch(()=>{err='The 3D engine could not load. Check your internet connection and refresh the page.';draw();});
 
