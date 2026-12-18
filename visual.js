@@ -15,6 +15,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas></div><div id="v_out"></div></div>'
 +'<div class="vr">'
++'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
 +'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
@@ -238,6 +239,19 @@ const tex=artTex(+$(id+'_img').value||0);
 if(wl==='back')frame('zmax',w,hh,p,ht,D,Math.PI,tex);
 else if(wl==='left')frame('xmin',w,hh,0,ht,p,Math.PI/2,tex);
 else frame('xmax',w,hh,W,ht,p,-Math.PI/2,tex);});}
+function garageShell(W,D,H){
+const g=$('v_gsz').value,ws=g==='1'?[9]:g==='2'?[16]:[16,9],cs=g==='3'?[W*0.28,W*0.75]:[W/2],dh=Math.min(7,H-0.6),WT=0xf3f1ec;
+const G=new T.Group();
+ws.forEach((w,i)=>{const cx=cs[i],pn=4,ph=dh/pn;
+const jam=x=>{const m=new T.Mesh(new T.BoxGeometry(0.2,dh+0.25,0.12),std(WT,{roughness:0.6}));m.position.set(x,(dh+0.25)/2,D-0.07);G.add(m);};
+jam(cx-w/2-0.1);jam(cx+w/2+0.1);
+const hd=new T.Mesh(new T.BoxGeometry(w+0.4,0.25,0.12),std(WT,{roughness:0.6}));hd.position.set(cx,dh+0.125,D-0.07);G.add(hd);
+for(let k=0;k<pn;k++){
+const p=new T.Mesh(new T.BoxGeometry(w,ph-0.03,0.08),std(0xe9e7e2,{roughness:0.55}));p.position.set(cx,ph*(k+0.5),D-0.08);p.castShadow=true;p.receiveShadow=true;G.add(p);
+if(k===2){const nw=Math.max(2,Math.round(w/3)),sp=(w-0.6)/nw;for(let j=0;j<nw;j++){const gl=new T.Mesh(new T.PlaneGeometry(sp-0.15,ph*0.45),std(0x1c2a38,{roughness:0.1,metalness:0.3}));gl.position.set(cx-w/2+0.3+(j+0.5)*sp,ph*(k+0.5),D-0.123);gl.rotation.y=Math.PI;G.add(gl);}}
+else{const rb=new T.Mesh(new T.BoxGeometry(w-0.4,ph*0.6,0.02),std(0xdcd9d3,{roughness:0.7}));rb.position.set(cx,ph*(k+0.5),D-0.125);G.add(rb);}
+}});
+grp.add(G);DEC.push({tag:'zmax',mesh:G});}
 function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
@@ -292,6 +306,7 @@ const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
 const edges=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W,H,D)),new T.LineBasicMaterial({color:0x6b7280,transparent:true,opacity:0.55}));edges.position.set(W/2,H/2,D/2);grp.add(edges);
 decorRoom(W,D,H);
+if($('v_space').value==='garage')garageShell(W,D,H);
 const lamp=new T.Mesh(new T.CylinderGeometry(0.55,0.55,0.08,24),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));lamp.position.copy(P3(W/2,(off+D)/2,H-0.04));grp.add(lamp);}
 {const fcOn=$('v_fc').value==='on',flOn=$('v_fl').value==='on',frOn=$('v_fr').value==='on';
 if(fcOn||flOn||frOn){
@@ -479,6 +494,12 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.6,Math.min(2.2,zoom*Math.exp(-e.deltaY*0.001)));render();},{passive:false});
 window.addEventListener('resize',render);
 document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',draw);e.addEventListener('change',draw);});
+const GAR={1:[12,24],2:[24,24],3:[36,24]};
+function setSpace(){
+if($('v_space').value==='garage'){const q=GAR[$('v_gsz').value];[['W',q[0]],['D',q[1]],['H',10]].forEach(a=>{$(a[0]).value=a[1];$(a[0]).dispatchEvent(new Event('input',{bubbles:true}));});$('v_floor').value='concrete';$('v_trim').value='off';}
+draw();}
+$('v_space').addEventListener('change',()=>{if($('v_space').value==='home'&&$('v_floor').value==='concrete')$('v_floor').value='wood';setSpace();});
+$('v_gsz').addEventListener('change',setSpace);
 const _u=useSize;useSize=function(k,w){_u(k,w);draw();};
 draw();
 })();
