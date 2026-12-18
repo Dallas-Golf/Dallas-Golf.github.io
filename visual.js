@@ -242,13 +242,14 @@ if(wl==='back')frame('zmax',w,hh,p,ht,D,Math.PI,tex);
 else if(wl==='left')frame('xmin',w,hh,0,ht,p,Math.PI/2,tex);
 else frame('xmax',w,hh,W,ht,p,-Math.PI/2,tex);});}
 
+
 const VIN=1/12;
 const VT={
 sc:{n:'Small car',k:'hatch',L:165,W:67,H:59,wb:100,fo:31,R:12.6,gc:5.5,hf:34,bl:36,nz:27,dk:36,tw:0.62},
 mc:{n:'Mid-size car',k:'sedan',L:190,W:73,H:57,wb:111,fo:36,R:13.2,gc:5.5,hf:35,bl:38,nz:28,dk:38,tw:0.68},
 ms:{n:'Mid-size SUV',k:'suv',L:190,W:76,H:69,wb:110,fo:36,R:14.8,gc:7.5,hf:43,bl:45,nz:34,dk:46,tw:0.75},
 fs:{n:'Full-size SUV',k:'suv',L:211,W:81,H:76,wb:121,fo:39,R:17,gc:8.5,hf:54,bl:56,nz:41,dk:56,tw:0.85},
-ct:{n:'Crew cab truck',k:'truck',L:232,W:80,H:77,wb:145,fo:38,R:17.5,gc:9,hf:56,bl:58,nz:42,dk:51,tw:0.88},
+ct:{n:'Crew cab truck',k:'truck',L:232,W:80,H:77,wb:145,fo:38,R:17.5,gc:9,hf:56,bl:58,nz:46,dk:51,tw:0.88},
 mb:{n:'Motorcycle',k:'moto',L:95,W:36,H:47},
 at:{n:'ATV',k:'atv',L:83,W:47,H:48},
 sx:{n:'Side-by-side',k:'sxs',L:120,W:64,H:75}
@@ -264,16 +265,23 @@ function vchaikin(p,n){for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length;i+
 function vext(g,pts,wd,mat,bev,sm,x,y,z){const p=sm?vchaikin(pts,sm):pts,sh=new T.Shape();p.forEach((q,i)=>{if(i)sh.lineTo(q[0],q[1]);else sh.moveTo(q[0],q[1]);});sh.closePath();const dp=Math.max(wd-2*bev,0.02);const ge=new T.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:6});ge.translate(0,0,-dp/2);const m=new T.Mesh(ge,mat);m.position.set(x||0,y||0,z||0);return vadd(g,m);}
 function vfender(g,x,y,r,w,z,a0,a1,mat){const m=new T.Mesh(new T.CylinderGeometry(r,r,w,24,1,true,a0,a1-a0),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return vadd(g,m);}
 function vcarwheel(g,x,R,z,tw){
-const s=z>=0?1:-1,tire=new T.Mesh(new T.CylinderGeometry(R,R,tw,36),std(0x131415,{roughness:0.95}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
-const rimM=vmat(0xc8ccd1,{roughness:0.22,metalness:0.5}),rim=new T.Mesh(new T.CylinderGeometry(R*0.66,R*0.66,tw*0.92,32),rimM);rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
-const dsk=new T.Mesh(new T.CylinderGeometry(R*0.47,R*0.47,tw*0.2,24),std(0x2a2c2f,{roughness:0.6}));dsk.rotation.x=Math.PI/2;dsk.position.set(x,R,z+s*tw*0.42);vadd(g,dsk,true);
-for(let i=0;i<5;i++){const a=i*Math.PI*2/5+0.3,sp=new T.Mesh(new T.BoxGeometry(R*0.5,R*0.13,tw*0.06),rimM);sp.position.set(x+Math.cos(a)*R*0.3,R+Math.sin(a)*R*0.3,z+s*tw*0.47);sp.rotation.z=a;vadd(g,sp,true);}
-const cap=new T.Mesh(new T.CylinderGeometry(R*0.14,R*0.14,tw*0.06,16),std(0x777b80,{roughness:0.3,metalness:0.5}));cap.rotation.x=Math.PI/2;cap.position.set(x,R,z+s*tw*0.5);vadd(g,cap,true);}
+const s=z>=0?1:-1,fz=s*(tw/2),tire=new T.Mesh(new T.CylinderGeometry(R,R,tw,40),std(0x161718,{roughness:0.92}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
+const rimM=vmat(0xcfd3d8,{roughness:0.2,metalness:0.6}),rr0=R*0.72;
+const sw=new T.Mesh(new T.TorusGeometry(R*0.9,tw*0.09,8,40),std(0x2a2b2d,{roughness:0.9}));sw.position.set(x,R,z+fz);vadd(g,sw,true);
+const rim=new T.Mesh(new T.CylinderGeometry(rr0,rr0,tw+0.05,36),rimM);rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
+const dsk=new T.Mesh(new T.CylinderGeometry(rr0*0.8,rr0*0.8,0.02,30),std(0x232527,{roughness:0.6,metalness:0.3}));dsk.rotation.x=Math.PI/2;dsk.position.set(x,R,z+s*(tw/2+0.03));vadd(g,dsk,true);
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5+0.3,sp=new T.Mesh(new T.BoxGeometry(rr0*0.78,rr0*0.2,0.03),rimM);sp.position.set(x+Math.cos(a)*rr0*0.42,R+Math.sin(a)*rr0*0.42,z+s*(tw/2+0.05));sp.rotation.z=a;vadd(g,sp,true);}
+const cap=new T.Mesh(new T.CylinderGeometry(rr0*0.2,rr0*0.2,0.03,18),std(0x8a8e93,{roughness:0.3,metalness:0.6}));cap.rotation.x=Math.PI/2;cap.position.set(x,R,z+s*(tw/2+0.06));vadd(g,cap,true);}
+function vflare(g,x,R,z,rr,tube,mat){const m=new T.Mesh(new T.TorusGeometry(rr,tube,8,28,Math.PI),mat);m.position.set(x,R,z);return vadd(g,m,true);}
 function vknob(g,x,R,z,tw,rimR,rimCol){
-const tire=new T.Mesh(new T.CylinderGeometry(R,R,tw,32),std(0x141516,{roughness:0.95}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
-for(let i=0;i<22;i++){const a=i*Math.PI*2/22,b=new T.Mesh(new T.BoxGeometry(0.1,0.09,tw*0.96),std(0x141516,{roughness:0.95}));b.position.set(x+Math.cos(a)*(R+0.03),R+Math.sin(a)*(R+0.03),z);b.rotation.z=a;vadd(g,b,true);}
-const rim=new T.Mesh(new T.CylinderGeometry(rimR,rimR,tw+0.03,24),vmat(rimCol,{roughness:0.4,metalness:0.4}));rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
-const hub=new T.Mesh(new T.CylinderGeometry(rimR*0.3,rimR*0.3,tw+0.06,14),std(0x303338,{roughness:0.4,metalness:0.4}));hub.rotation.x=Math.PI/2;hub.position.set(x,R,z);vadd(g,hub,true);}
+const s=z>=0?1:-1,tire=new T.Mesh(new T.CylinderGeometry(R-0.07,R-0.07,tw,32),std(0x17181a,{roughness:0.95}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
+const lm=std(0x26282b,{roughness:0.95});
+for(let i=0;i<20;i++){const a=i*Math.PI*2/20;[-1,1].forEach(h=>{const b=new T.Mesh(new T.BoxGeometry(0.1,0.14,tw*0.5),lm);b.position.set(x+Math.cos(a+h*0.08)*(R-0.03),R+Math.sin(a+h*0.08)*(R-0.03),z+h*tw*0.25);b.rotation.z=a+h*0.08;b.rotation.x=h*0.35;vadd(g,b,true);});}
+for(const h of [-1,1]){const w=new T.Mesh(new T.TorusGeometry(R*0.78,0.06,8,36),lm);w.position.set(x,R,z+h*tw/2);vadd(g,w,true);}
+const rim=new T.Mesh(new T.CylinderGeometry(rimR,rimR,tw+0.1,28),vmat(rimCol,{roughness:0.35,metalness:0.5}));rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
+const ring=new T.Mesh(new T.TorusGeometry(rimR*0.92,0.035,8,28),vmat(0xd2d6db,{roughness:0.2,metalness:0.7}));ring.position.set(x,R,z+s*(tw/2+0.05));vadd(g,ring,true);
+for(let i=0;i<6;i++){const a=i*Math.PI/3,bt=new T.Mesh(new T.CylinderGeometry(0.035,0.035,0.05,8),vmat(0xd2d6db,{metalness:0.7,roughness:0.2}));bt.rotation.x=Math.PI/2;bt.position.set(x+Math.cos(a)*rimR*0.55,R+Math.sin(a)*rimR*0.55,z+s*(tw/2+0.07));vadd(g,bt,true);}
+const hub=new T.Mesh(new T.CylinderGeometry(rimR*0.24,rimR*0.24,0.08,16),std(0x2e3135,{roughness:0.4,metalness:0.5}));hub.rotation.x=Math.PI/2;hub.position.set(x,R,z+s*(tw/2+0.06));vadd(g,hub,true);}
 function vCar(sp,col){
 const g=new T.Group(),k=sp.k,L=sp.L*VIN,Wd=sp.W*VIN,Ht=sp.H*VIN,wb=sp.wb*VIN,fo=sp.fo*VIN,R=sp.R*VIN,gc=sp.gc*VIN,hf=sp.hf*VIN,bl=sp.bl*VIN,nz=sp.nz*VIN,dk=sp.dk*VIN,tw=sp.tw;
 const x0=-L/2,x1=L/2,fa=x1-fo,ra=fa-wb,rr=R+0.13,bLow=gc;
@@ -309,7 +317,7 @@ vbox(g,Math.abs(cowl+0.2-(x0+0.3)),0.035,0.03,(cowl+0.2+x0+0.3)/2,bl-0.04,s*(Wd/
 vbox(g,0.14,0.2,0.3,cowl+0.12,bl+0.28,s*(Wd/2+0.2),paint);vbox(g,0.06,0.06,0.2,cowl+0.14,bl+0.12,s*(Wd/2+0.08),dark);
 vbox(g,L*0.48,0.14,0.06,(x0+x1)/2-0.1,gc+0.4,s*(Wd/2+0.01),dark);
 const wz=Wd/2-tw/2-0.08;
-vcarwheel(g,fa,R,s*wz,tw);vcarwheel(g,ra,R,s*wz,tw);
+vcarwheel(g,fa,R,s*wz,tw);vcarwheel(g,ra,R,s*wz,tw);{const ft=(k==='truck'||k==='suv')?0.08:0.045;vflare(g,fa,R,s*(Wd/2+0.012),rr+0.03,ft,dark);vflare(g,ra,R,s*(Wd/2+0.012),rr+0.03,ft,dark);}
 [fa,ra].forEach(ax=>vbox(g,rr*2+0.06,R+rr-gc,Wd-2*tw-0.22,ax,(gc+R+rr)/2,0,dark));
 vbox(g,0.05,0.2,0.55,x1-0.01,nz-0.18,s*(Wd/2-0.62),vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.45,roughness:0.15}));
 vbox(g,0.05,0.12,0.2,x1-0.01,bLow+0.2,s*(Wd/2-0.3),vmat(0xffffff,{emissive:0xfff0c0,emissiveIntensity:0.3}));
@@ -326,8 +334,13 @@ const bf=sp._bf,rail=sp.dk*VIN;
 vbox(g,0.17,rail-bf,Wd-0.3,x0+0.1,(rail+bf)/2,0,paint);vbox(g,0.18,0.12,Wd-0.3,x0+0.1,rail,0,chr);
 vbox(g,bedX-x0-0.35,0.05,Wd-0.5,(bedX+x0)/2+0.1,bf+0.03,0,dark);
 vbox(g,0.14,rail-bf+0.5,Wd-0.4,bedX-0.07,(rail+bf)/2+0.2,0,paint);
-vbox(g,0.06,0.9,Wd*0.62,x1-0.01,nz-0.1,0,chr);vbox(g,0.05,0.7,Wd*0.56,x1-0.005,nz-0.1,0,dark);
-[-1,1].forEach(s=>vbox(g,0.18,0.06,0.2,fa-0.2,gc+0.18,s*(Wd/2+0.1),dark));
+vbox(g,0.09,1.15,Wd*0.66,x1-0.02,nz-0.35,0,chr);vbox(g,0.07,0.95,Wd*0.58,x1-0.005,nz-0.35,0,dark);
+for(let i=0;i<3;i++)vbox(g,0.1,0.07,Wd*0.58,x1+0.02,nz-0.12-i*0.28,0,chr);
+vbox(g,0.35,0.34,Wd*0.92,x1-0.15,bLow+0.28,0,chr);vbox(g,0.3,0.25,Wd*0.9,x0+0.12,bLow+0.28,0,chr);
+vbox(g,1.8,0.1,Wd*0.3,cowl+1.9,hf+0.12,0,paint);
+[-1,1].forEach(s=>{vbox(g,0.1,0.32,0.95,x1-0.02,nz+0.12,s*(Wd/2-0.7),vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.5,roughness:0.15}));
+vbox(g,(cowl-rrx)*0.78,0.1,0.42,(cowl+rrx)/2-0.1,gc+0.35,s*(Wd/2+0.2),chr);vbox(g,(cowl-rrx)*0.78,0.05,0.4,(cowl+rrx)/2-0.1,gc+0.4,s*(Wd/2+0.2),dark);
+vbox(g,0.3,0.36,0.1,cowl+0.15,bl+0.4,s*(Wd/2+0.32),dark);vcyl(g,[cowl+0.1,bl+0.25,s*(Wd/2+0.04)],[cowl+0.1,bl+0.45,s*(Wd/2+0.3)],0.025,dark);});
 }
 return g;}
 function vMoto(col){
@@ -357,43 +370,51 @@ vbox(g,0.95,0.8,0.7,0.5,1.4,0,eng);vcyl(g,[0.5,1.5,0],[0.98,2.3,0],0.19,eng);vcy
 vsph(g,0.12,0.5,1.0,0.8,-3.7,2.45,0,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.6}));vbox(g,0.03,0.4,0.55,-3.62,1.9,0,vmat(0xf4f4ef));
 return g;}
 function vATV(col){
-const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),chr=vmat(0xb7bcc2,{metalness:0.5,roughness:0.3}),R=1.04,tw=0.82;
-[[2.1,1.55],[2.1,-1.55],[-2.1,1.55],[-2.1,-1.55]].forEach(q=>{vknob(g,q[0],R,q[1],tw,0.6,0x2d3035);const sg=q[1]>0?1:-1;vcyl(g,[q[0]*0.8,1.1,sg*0.55],[q[0],1.0,sg*1.2],0.05,blk);vcyl(g,[q[0]*0.8,1.45,sg*0.55],[q[0],1.5,sg*1.2],0.05,blk);vcyl(g,[q[0]*0.8,1.9,sg*0.7],[q[0],1.15,sg*1.25],0.06,chr);});
-vbox(g,5.0,0.35,1.7,0,1.15,0,blk);
-vext(g,[[1.0,1.55],[1.9,1.95],[2.55,1.85],[2.8,1.45],[2.55,1.2],[1.0,1.2]],2.05,paint,0.07,2,0,0,0);
-vext(g,[[-0.3,1.55],[0.1,1.95],[1.0,1.9],[1.1,1.5]],1.15,paint,0.07,1,0,0,0);
-vext(g,[[-1.9,1.78],[-1.0,2.02],[-0.1,1.95],[-0.1,1.6],[-1.9,1.6]],1.05,vmat(0x1b1a1a,{roughness:0.9,metalness:0}),0.07,1,0,0,0);
-vext(g,[[-3.0,1.95],[-2.0,2.1],[-1.0,1.9],[-1.0,1.4],[-2.9,1.4]],2.1,paint,0.07,1,0,0,0);
-vbox(g,1.3,0.05,1.9,-2.45,2.25,0,blk);vbox(g,1.1,0.05,1.9,2.0,2.15,0,blk);
-for(let i=0;i<3;i++){vcyl(g,[1.5+i*0.5,2.15,-0.95],[1.5+i*0.5,2.15,0.95],0.025,chr);vcyl(g,[-2.9+i*0.5,2.25,-0.95],[-2.9+i*0.5,2.25,0.95],0.025,chr);}
-[-1,1].forEach(s=>{vfender(g,2.1,R,R+0.13,1.0,s*1.55,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;vfender(g,-2.1,R,R+0.13,1.0,s*1.55,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;
-vbox(g,2.4,0.06,0.55,0,0.95,s*1.15,blk);vbox(g,0.08,0.12,0.12,0.2,1.05,s*1.45,chr);
-vbox(g,0.1,0.2,0.4,2.82,1.7,s*0.75,vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}));
-vcyl(g,[0.75,3.7,s*0.2],[0.75,3.7,s*1.5],0.045,blk);vcyl(g,[0.75,3.7,s*1.05],[0.75,3.7,s*1.55],0.065,blk);vcyl(g,[0.7,3.78,s*1.0],[0.45,3.78,s*0.95],0.02,chr);
-vcyl(g,[-2.95,1.9,s*0.5],[-3.05,1.9,s*0.5],0.08,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.5}));});
-vcyl(g,[1.1,1.9,0],[0.75,3.7,0],0.07,blk);
-vsph(g,0.28,1.0,0.9,1.3,1.0,3.85,0,blk);
+const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),chr=vmat(0xc0c5cb,{metalness:0.6,roughness:0.25}),eng=vmat(0x6f757c,{roughness:0.5,metalness:0.5}),spr=vmat(0xd9741a,{roughness:0.4,metalness:0.2}),lens=vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}),R=1.04,tw=0.82;
+[[2.1,1],[2.1,-1],[-2.1,1],[-2.1,-1]].forEach(q=>{const sg=q[1];vknob(g,q[0],R,sg*1.55,tw,0.62,0xb9bec4);
+vcyl(g,[q[0]*0.45,1.05,sg*0.5],[q[0],1.0,sg*1.2],0.055,blk);vcyl(g,[q[0]*0.45,1.5,sg*0.5],[q[0],1.45,sg*1.2],0.055,blk);vcyl(g,[q[0]*0.6,2.15,sg*0.65],[q[0],1.25,sg*1.22],0.1,spr);vcyl(g,[q[0]*0.6,2.15,sg*0.65],[q[0],1.25,sg*1.22],0.035,chr);});
+vbox(g,4.6,0.3,1.5,0,1.15,0,blk);vbox(g,1.3,0.85,1.0,0.1,1.4,0,eng);vbox(g,0.5,0.5,0.9,-1.0,1.35,0,blk);
+vcyl(g,[0.6,0.95,0.55],[-2.2,1.05,0.78],0.1,chr);vcyl(g,[-2.2,1.05,0.78],[-3.05,1.15,0.78],0.16,blk);
+vext(g,[[1.0,1.7],[1.7,2.1],[2.45,2.0],[2.9,1.6],[2.85,1.25],[1.0,1.25]],1.9,paint,0.08,2,0,0,0);
+vext(g,[[-0.5,1.7],[0.1,2.15],[1.1,2.1],[1.15,1.65]],1.2,paint,0.08,1,0,0,0);
+vext(g,[[-2.1,1.9],[-1.3,2.2],[-0.35,2.1],[-0.35,1.75],[-2.1,1.75]],1.0,vmat(0x1b1a1a,{roughness:0.92,metalness:0}),0.07,1,0,0,0);
+vext(g,[[-3.0,2.0],[-2.1,2.25],[-1.1,2.0],[-1.1,1.45],[-3.0,1.45]],2.1,paint,0.08,1,0,0,0);
+vbox(g,1.4,0.05,1.9,-2.4,2.32,0,blk);vbox(g,1.0,0.05,1.7,2.0,2.2,0,blk);
+for(let i=0;i<3;i++){vcyl(g,[1.6+i*0.4,2.2,-0.85],[1.6+i*0.4,2.2,0.85],0.03,chr);vcyl(g,[-2.9+i*0.4,2.33,-0.95],[-2.9+i*0.4,2.33,0.95],0.03,chr);}
+[-1,1].forEach(s=>{
+vfender(g,2.1,R,R+0.14,tw+0.1,s*1.55,Math.PI-1.25,Math.PI+1.25,paint).material.side=T.DoubleSide;vfender(g,-2.1,R,R+0.14,tw+0.1,s*1.55,Math.PI-1.25,Math.PI+1.25,paint).material.side=T.DoubleSide;
+vbox(g,2.6,0.07,0.55,-0.1,0.98,s*0.95,blk);for(let i=0;i<5;i++)vbox(g,0.04,0.05,0.5,-1.1+i*0.5,1.02,s*0.95,chr);
+vbox(g,0.12,0.22,0.5,2.88,1.75,s*0.62,lens);
+vcyl(g,[0.7,3.72,s*0.15],[0.65,3.78,s*1.1],0.05,blk);vcyl(g,[0.65,3.78,s*1.1],[0.6,3.8,s*1.55],0.05,blk);vcyl(g,[0.62,3.78,s*1.1],[0.62,3.78,s*1.62],0.07,blk);
+vcyl(g,[0.62,3.82,s*1.2],[0.95,3.82,s*1.1],0.022,chr);
+vbox(g,0.12,0.14,0.12,-3.0,1.95,s*0.8,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.55}));});
+vcyl(g,[1.15,2.0,0],[0.72,3.72,0],0.09,blk);vbox(g,0.5,0.35,0.9,0.72,3.55,0,paint);vbox(g,0.04,0.2,0.5,0.45,3.65,0,vmat(0x10243a,{emissive:0x1b3a5a,emissiveIntensity:0.6}));
 return g;}
 function vSxS(col){
-const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),cage=vmat(0x202225,{roughness:0.45,metalness:0.4}),chr=vmat(0xb7bcc2,{metalness:0.5,roughness:0.3}),seat=vmat(0x2a2b2e,{roughness:0.95,metalness:0}),R=1.25,tw=0.95,tz=2.17,xf=3.3,xr=-3.3;
-[[xf,1],[xf,-1],[xr,1],[xr,-1]].forEach(q=>{vknob(g,q[0],R,q[1]*tz,tw,0.72,0x25282c);vcyl(g,[q[0]*0.85,1.3,q[1]*0.9],[q[0],1.25,q[1]*(tz-0.35)],0.06,cage);vcyl(g,[q[0]*0.85,1.9,q[1]*0.9],[q[0],1.5,q[1]*(tz-0.35)],0.06,cage);});
-vbox(g,8.2,0.4,3.4,0,1.35,0,blk);
-vext(g,[[1.0,3.05],[3.4,2.9],[4.5,2.5],[4.65,1.9],[4.4,1.6],[1.0,1.6]],3.8,paint,0.09,2,0,0,0);
-[1,-1].forEach(s=>{vfender(g,xf,R,R+0.14,1.05,s*tz,Math.PI-1.1,Math.PI+1.2,paint).material.side=T.DoubleSide;vfender(g,xr,R,R+0.14,1.05,s*tz,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;
-vbox(g,0.12,0.3,0.55,4.62,2.25,s*1.2,vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}));
-vbox(g,3.6,0.5,0.2,-0.3,1.0,s*1.95,paint);
-vcyl(g,[1.0,1.75,s*1.95],[0.25,6.1,s*1.85],0.09,cage);vcyl(g,[0.25,6.1,s*1.85],[-2.3,6.1,s*1.85],0.09,cage);vcyl(g,[-2.3,6.1,s*1.85],[-2.5,2.0,s*1.95],0.09,cage);
-vcyl(g,[1.0,3.0,s*1.95],[-2.5,3.0,s*1.95],0.07,cage);vcyl(g,[1.0,4.2,s*1.92],[-2.4,4.4,s*1.9],0.06,cage);
-vcyl(g,[-0.7,2.0,s*1.95],[-0.7,6.1,s*1.85],0.07,cage);
-vbox(g,0.9,0.28,1.45,-0.15,2.0,s*0.92,seat);vbox(g,0.3,1.5,1.45,-0.75,2.9,s*0.92,seat);
-vcyl(g,[4.85,1.8,-2.0],[4.85,1.8,2.0],0.1,cage);vcyl(g,[4.85,1.8,-2.0],[4.2,1.5,-1.9],0.08,cage);vcyl(g,[4.85,1.8,2.0],[4.2,1.5,1.9],0.08,cage);
-});
-vcyl(g,[0.25,6.1,-1.85],[0.25,6.1,1.85],0.09,cage);vcyl(g,[-2.3,6.1,-1.85],[-2.3,6.1,1.85],0.09,cage);vcyl(g,[-0.7,6.1,-1.85],[-0.7,6.1,1.85],0.07,cage);
-vbox(g,0.45,0.9,3.7,1.1,2.35,0,blk);
-const sw=new T.Mesh(new T.TorusGeometry(0.4,0.05,8,22),blk);sw.rotation.y=Math.PI/2;sw.position.set(0.7,3.35,-0.92);vadd(g,sw);vcyl(g,[0.9,2.9,-0.92],[0.7,3.35,-0.92],0.05,blk);
-vbox(g,1.5,0.9,3.2,-1.7,2.4,0,paint);
-vbox(g,2.0,0.2,3.8,-4.1,2.0,0,blk);[-1,1].forEach(s=>{vbox(g,2.0,0.8,0.1,-4.1,2.4,s*1.9,paint);});vbox(g,0.1,0.8,3.8,-5.05,2.4,0,paint);
-vcyl(g,[-5.1,1.5,-1.7],[-5.1,1.5,1.7],0.08,cage);
+const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),cage=vmat(0x202225,{roughness:0.45,metalness:0.4}),chr=vmat(0xc0c5cb,{metalness:0.6,roughness:0.25}),seat=vmat(0x2a2b2e,{roughness:0.95,metalness:0}),lens=vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}),gl=std(0x16212b,{roughness:0.06,transparent:true,opacity:0.5}),net=std(0x0d0e10,{roughness:1,transparent:true,opacity:0.4}),spr=vmat(0xd9741a,{roughness:0.4}),R=1.25,tw=0.95,tz=2.17,xf=3.3,xr=-3.3;
+[[xf,1],[xf,-1],[xr,1],[xr,-1]].forEach(q=>{vknob(g,q[0],R,q[1]*tz,tw,0.74,0x8a9097);vcyl(g,[q[0]*0.8,1.3,q[1]*0.9],[q[0],1.25,q[1]*(tz-0.4)],0.07,blk);vcyl(g,[q[0]*0.8,1.95,q[1]*0.9],[q[0],1.5,q[1]*(tz-0.4)],0.07,blk);vcyl(g,[q[0]*0.7,2.4,q[1]*1.2],[q[0],1.35,q[1]*(tz-0.5)],0.12,spr);});
+vbox(g,8.2,0.4,3.0,0,1.35,0,blk);vbox(g,1.8,0.1,3.0,3.9,1.12,0,vmat(0x6f757c,{metalness:0.5}));
+vext(g,[[1.0,3.0],[3.3,2.9],[4.4,2.5],[4.6,1.95],[4.4,1.6],[1.0,1.6]],3.2,paint,0.09,2,0,0,0);
+for(let i=0;i<3;i++)vbox(g,0.5,0.03,2.0,2.6+i*0.4,2.95-i*0.03,0,blk);
+vbox(g,0.14,0.3,1.0,4.6,2.25,0,blk);
+[1,-1].forEach(s=>{vfender(g,xf,R,R+0.14,1.05,s*tz,Math.PI-1.05,Math.PI+1.25,paint).material.side=T.DoubleSide;vfender(g,xr,R,R+0.14,1.05,s*tz,Math.PI-1.25,Math.PI+1.25,paint).material.side=T.DoubleSide;
+vbox(g,0.14,0.26,0.9,4.52,2.3,s*1.1,lens);
+vbox(g,3.4,0.32,0.22,-0.2,1.55,s*1.9,blk);
+vext(g,[[-1.0,1.7],[0.85,1.7],[0.85,2.7],[-1.0,2.7]],0.12,paint,0.03,1,0,0,s*1.92);
+vbox(g,1.9,1.15,0.04,-0.1,3.3,s*1.93,net);
+vcyl(g,[1.0,1.75,s*1.95],[0.25,6.1,s*1.85],0.1,cage);vcyl(g,[0.25,6.1,s*1.85],[-2.3,6.1,s*1.85],0.1,cage);vcyl(g,[-2.3,6.1,s*1.85],[-2.5,2.0,s*1.95],0.1,cage);
+vcyl(g,[1.0,3.0,s*1.95],[-2.5,3.0,s*1.95],0.08,cage);vcyl(g,[1.0,4.3,s*1.92],[-2.4,4.5,s*1.9],0.07,cage);vcyl(g,[-0.8,2.0,s*1.95],[-0.8,6.1,s*1.85],0.08,cage);
+const sx=s*0.92;vbox(g,1.0,0.3,1.4,-0.1,2.0,sx,seat);vext(g,[[-0.9,2.1],[-0.55,4.0],[-0.95,4.1],[-1.25,2.1]],1.3,seat,0.06,1,0,0,sx);vext(g,[[-0.95,3.6],[-0.75,4.35],[-1.15,4.4],[-1.3,3.6]],0.8,seat,0.05,1,0,0,sx);
+vcyl(g,[4.85,1.8,s*2.0],[4.2,1.5,s*1.9],0.09,cage);vbox(g,0.1,0.25,0.35,-5.1,2.5,s*1.4,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.5}));});
+vcyl(g,[4.85,1.8,-2.0],[4.85,1.8,2.0],0.11,cage);vcyl(g,[4.85,2.4,-1.6],[4.85,2.4,1.6],0.08,cage);vcyl(g,[4.85,1.8,-1.6],[4.85,2.4,-1.6],0.08,cage);vcyl(g,[4.85,1.8,1.6],[4.85,2.4,1.6],0.08,cage);
+vcyl(g,[0.25,6.1,-1.85],[0.25,6.1,1.85],0.1,cage);vcyl(g,[-2.3,6.1,-1.85],[-2.3,6.1,1.85],0.1,cage);vcyl(g,[-0.8,6.1,-1.85],[-0.8,6.1,1.85],0.08,cage);
+vbox(g,2.6,0.1,3.9,-1.05,6.18,0,paint);
+vext(g,[[1.0,3.0],[0.3,6.05],[0.18,6.05],[0.85,3.0]],3.6,gl,0.02,0,0,0,0);
+vbox(g,0.5,0.9,3.2,1.1,2.4,0,blk);vbox(g,0.3,0.25,1.3,0.95,3.0,0,blk);
+const sw=new T.Mesh(new T.TorusGeometry(0.4,0.05,8,22),blk);sw.rotation.y=Math.PI/2;sw.rotation.x=0.35;sw.position.set(0.7,3.35,-0.92);vadd(g,sw);vcyl(g,[0.9,2.9,-0.92],[0.7,3.35,-0.92],0.05,blk);
+vext(g,[[-1.1,1.8],[-1.1,3.2],[-1.6,3.6],[-2.8,3.1],[-2.9,2.4],[-2.9,1.8]],3.0,paint,0.08,1,0,0,0);
+vbox(g,2.1,0.2,3.7,-4.05,2.0,0,blk);[-1,1].forEach(s=>{vbox(g,2.1,0.85,0.1,-4.05,2.45,s*1.85,paint);});vbox(g,0.1,0.85,3.7,-5.1,2.45,0,paint);vbox(g,0.1,0.85,3.7,-3.0,2.45,0,paint);
+vcyl(g,[-5.2,1.5,-1.7],[-5.2,1.5,1.7],0.1,cage);
 return g;}
 function vBuild(t,col){const sp=VT[t];if(sp.k==='moto'){const g=vMoto(col);return vFit(g,sp,7.65);}if(sp.k==='atv'){const g=vATV(col);return vFit(g,sp,6.9);}if(sp.k==='sxs'){const g=vSxS(col);return vFit(g,sp,10.0);}return vCar(sp,col);}
 function vFit(g,sp,nominal){const s=sp.L*VIN/nominal,o=new T.Group();o.add(g);o.scale.set(s,s,s);return o;}
