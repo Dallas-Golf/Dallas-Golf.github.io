@@ -7,6 +7,7 @@ document.head.appendChild(st);
 const gr=(id,l,gap)=>'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0"><div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto" style="width:90px"></div>'+(gap?'<div><label>From wall (ft)</label><input id="'+id+'_gap" type="number" step="0.5" placeholder="0" style="width:90px"></div>':'')+'</div>';
 const cg=(id,l,a1,a2)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Curtain</label><select id="'+id+'"><option value="off">None</option><option value="on">Hang curtain</option></select></div><div><label>Length (ft, blank = full wall)</label><input id="'+id+'_len" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Placed at</label><select id="'+id+'_al"><option value="c">Centered</option><option value="s">'+a1+'</option><option value="e">'+a2+'</option></select></div><div><label>Shift (ft)</label><input id="'+id+'_sh" type="number" step="0.5" placeholder="0"></div></div><div class="r2"><div><label>Drop from ceiling (ft, blank = full)</label><input id="'+id+'_dr" type="number" step="0.5" placeholder="full"></div></div></div>';
 const ar=(id,l)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Wall</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Picture</label><select id="'+id+'_img"><option value="0">Fairway sunset</option><option value="1">Blue sky</option><option value="2">Dusk</option></select></div></div><div class="r2"><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Height (ft)</label><input id="'+id+'_ht" type="number" step="0.5" placeholder="5.2"></div></div><div class="r2"><div><label>Size</label><select id="'+id+'_sz"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div></div></div>';
+const vh=i=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>Vehicle '+i+'</b><div class="r2"><div><label>Type</label><select id="v_vh'+i+'"><option value="off">Off</option><option value="sc">Small car</option><option value="mc">Mid-size car</option><option value="ms">Mid-size SUV</option><option value="fs">Full-size SUV</option><option value="ct">Crew cab truck</option><option value="mb">Motorcycle</option><option value="at">ATV</option><option value="sx">Side-by-side</option></select></div><div><label>Color</label><select id="v_vh'+i+'_col"><option value="white">White</option><option value="black">Black</option><option value="silver">Silver</option><option value="gray">Gray</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="orange">Orange</option></select></div></div><div class="r2"><div><label>Position (ft from left wall)</label><input id="v_vh'+i+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Gap from door wall (ft)</label><input id="v_vh'+i+'_gap" type="number" step="0.5" placeholder="auto"></div></div><div class="r2"><div><label>Facing</label><select id="v_vh'+i+'_face"><option value="screen">Nose toward screen wall</option><option value="door">Nose toward door wall</option></select></div></div></div>';
 const CAT_=typeof CATALOG!=='undefined'?CATALOG:{},CAT2_=typeof CAT2!=='undefined'?CAT2:{};
 const TURFS=(CAT_.turf||[]);
 const MATS=[].concat(CAT_.hit||[],CAT_.stance||[],CAT2_.insert||[]).map(x=>{const q=/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(ft|in)?/i.exec(x[0]);if(!q)return null;const f=(q[3]||'ft').toLowerCase()==='in'?1/12:1;return{n:x[0],p:x[1],r:x[2],w:+q[1]*f,d:+q[2]*f};}).filter(Boolean);
@@ -24,6 +25,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
 +'<details><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_chair','Chair',true)+'<div class="r2"><div><label>Chair type</label><select id="v_chair_st"><option value="arm">Armchair</option><option value="desk">Office chair</option></select></div></div>'+gr('v_desk','Computer and desk',true)+'<div class="r2"><div><label>Computer setup</label><select id="v_desk_st"><option value="desk">Desk with monitor</option><option value="wall">Wall-mounted monitor and PC (saves floor space)</option></select></div></div>'+gr('v_fridge','Mini fridge',true)+gr('v_rack','Bag rack',true)+gr('v_crack','Golf club rack (wall mounted)',false)+gr('v_door','Door',false)+'</details>'
++'<details><summary>Vehicles (garage or room)</summary><p class="note">Up to four vehicles. Position is the vehicle\'s center in ft from the left wall (blank = auto bay). Gap is the distance from the door (back) wall.</p>'+vh(1)+vh(2)+vh(3)+vh(4)+'</details>'
 +'<details><summary>Wall decor</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the picture\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). Height is the center of the picture above the floor.</p><div class="r2"><div><label>Baseboards and crown molding</label><select id="v_trim"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Dark screen wall</label><select id="v_acc"><option value="on">On</option><option value="off">Off</option></select></div></div>'+ar('v_a1','Picture 1')+ar('v_a2','Picture 2')+ar('v_a3','Picture 3')+'</details>'
 +'<details><summary>Foam protection panels</summary><p class="note">2 x 2 ft panels. Ceiling and walls each start at the screen wall and run back toward the golfer, with their own distances. Wall panels start at the floor and stack up. Panels at the end of a zone, or at the edge of the room, are cut to fit and shown in a lighter shade.</p><div class="r2"><div><label>Ceiling panels</label><select id="v_fc"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Ceiling: distance back from screen wall (ft)</label><input id="v_fd" type="number" step="0.5" value="8"></div></div><div class="r2"><div><label>Left wall panels</label><select id="v_fl"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Right wall panels</label><select id="v_fr"><option value="off">Off</option><option value="on">On</option></select></div></div><div class="r2"><div><label>Walls: distance back from screen wall (ft)</label><input id="v_fdw" type="number" step="0.5" value="8"></div><div><label>Walls: height up from floor (ft, blank = full wall)</label><input id="v_fh" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Panel thickness (in)</label><input id="v_ft" type="number" step="0.5" value="2"></div></div></details>'
 +'<details><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
@@ -239,6 +241,173 @@ const tex=artTex(+$(id+'_img').value||0);
 if(wl==='back')frame('zmax',w,hh,p,ht,D,Math.PI,tex);
 else if(wl==='left')frame('xmin',w,hh,0,ht,p,Math.PI/2,tex);
 else frame('xmax',w,hh,W,ht,p,-Math.PI/2,tex);});}
+
+const VIN=1/12;
+const VT={
+sc:{n:'Small car',k:'hatch',L:165,W:67,H:59,wb:100,fo:31,R:12.6,gc:5.5,hf:34,bl:36,nz:27,dk:36,tw:0.62},
+mc:{n:'Mid-size car',k:'sedan',L:190,W:73,H:57,wb:111,fo:36,R:13.2,gc:5.5,hf:35,bl:38,nz:28,dk:38,tw:0.68},
+ms:{n:'Mid-size SUV',k:'suv',L:190,W:76,H:69,wb:110,fo:36,R:14.8,gc:7.5,hf:43,bl:45,nz:34,dk:46,tw:0.75},
+fs:{n:'Full-size SUV',k:'suv',L:211,W:81,H:76,wb:121,fo:39,R:17,gc:8.5,hf:54,bl:56,nz:41,dk:56,tw:0.85},
+ct:{n:'Crew cab truck',k:'truck',L:232,W:80,H:77,wb:145,fo:38,R:17.5,gc:9,hf:56,bl:58,nz:42,dk:51,tw:0.88},
+mb:{n:'Motorcycle',k:'moto',L:95,W:36,H:47},
+at:{n:'ATV',k:'atv',L:83,W:47,H:48},
+sx:{n:'Side-by-side',k:'sxs',L:120,W:64,H:75}
+};
+const VCOL={white:0xf2f2f0,black:0x16181b,silver:0xaeb4ba,gray:0x50565d,red:0xa3192b,blue:0x1f4f9a,green:0x2f5d3a,orange:0xd9741a};
+function vmat(c,o){return std(c,Object.assign({roughness:0.36,metalness:0.2},o||{}));}
+function vglass(){return std(0x16212b,{roughness:0.06,metalness:0.1,transparent:true,opacity:0.9});}
+function vadd(g,m,noShadow){m.castShadow=!noShadow;m.receiveShadow=true;g.add(m);return m;}
+function vbox(g,sx,sy,sz,x,y,z,mat){const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);return vadd(g,m);}
+function vcyl(g,p0,p1,r,mat){const a=new T.Vector3(p0[0],p0[1],p0[2]),b=new T.Vector3(p1[0],p1[1],p1[2]),d=b.clone().sub(a),len=Math.max(d.length(),0.001);const m=new T.Mesh(new T.CylinderGeometry(r,r,len,10),mat);m.position.copy(a.clone().add(b).multiplyScalar(0.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());return vadd(g,m);}
+function vsph(g,r,sx,sy,sz,x,y,z,mat){const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);return vadd(g,m);}
+function vchaikin(p,n){for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([0.75*a[0]+0.25*b[0],0.75*a[1]+0.25*b[1]]);q.push([0.25*a[0]+0.75*b[0],0.25*a[1]+0.75*b[1]]);}p=q;}return p;}
+function vext(g,pts,wd,mat,bev,sm,x,y,z){const p=sm?vchaikin(pts,sm):pts,sh=new T.Shape();p.forEach((q,i)=>{if(i)sh.lineTo(q[0],q[1]);else sh.moveTo(q[0],q[1]);});sh.closePath();const dp=Math.max(wd-2*bev,0.02);const ge=new T.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:6});ge.translate(0,0,-dp/2);const m=new T.Mesh(ge,mat);m.position.set(x||0,y||0,z||0);return vadd(g,m);}
+function vfender(g,x,y,r,w,z,a0,a1,mat){const m=new T.Mesh(new T.CylinderGeometry(r,r,w,24,1,true,a0,a1-a0),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return vadd(g,m);}
+function vcarwheel(g,x,R,z,tw){
+const s=z>=0?1:-1,tire=new T.Mesh(new T.CylinderGeometry(R,R,tw,36),std(0x131415,{roughness:0.95}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
+const rimM=vmat(0xc8ccd1,{roughness:0.22,metalness:0.5}),rim=new T.Mesh(new T.CylinderGeometry(R*0.66,R*0.66,tw*0.92,32),rimM);rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
+const dsk=new T.Mesh(new T.CylinderGeometry(R*0.47,R*0.47,tw*0.2,24),std(0x2a2c2f,{roughness:0.6}));dsk.rotation.x=Math.PI/2;dsk.position.set(x,R,z+s*tw*0.42);vadd(g,dsk,true);
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5+0.3,sp=new T.Mesh(new T.BoxGeometry(R*0.5,R*0.13,tw*0.06),rimM);sp.position.set(x+Math.cos(a)*R*0.3,R+Math.sin(a)*R*0.3,z+s*tw*0.47);sp.rotation.z=a;vadd(g,sp,true);}
+const cap=new T.Mesh(new T.CylinderGeometry(R*0.14,R*0.14,tw*0.06,16),std(0x777b80,{roughness:0.3,metalness:0.5}));cap.rotation.x=Math.PI/2;cap.position.set(x,R,z+s*tw*0.5);vadd(g,cap,true);}
+function vknob(g,x,R,z,tw,rimR,rimCol){
+const tire=new T.Mesh(new T.CylinderGeometry(R,R,tw,32),std(0x141516,{roughness:0.95}));tire.rotation.x=Math.PI/2;tire.position.set(x,R,z);vadd(g,tire);
+for(let i=0;i<22;i++){const a=i*Math.PI*2/22,b=new T.Mesh(new T.BoxGeometry(0.1,0.09,tw*0.96),std(0x141516,{roughness:0.95}));b.position.set(x+Math.cos(a)*(R+0.03),R+Math.sin(a)*(R+0.03),z);b.rotation.z=a;vadd(g,b,true);}
+const rim=new T.Mesh(new T.CylinderGeometry(rimR,rimR,tw+0.03,24),vmat(rimCol,{roughness:0.4,metalness:0.4}));rim.rotation.x=Math.PI/2;rim.position.set(x,R,z);vadd(g,rim,true);
+const hub=new T.Mesh(new T.CylinderGeometry(rimR*0.3,rimR*0.3,tw+0.06,14),std(0x303338,{roughness:0.4,metalness:0.4}));hub.rotation.x=Math.PI/2;hub.position.set(x,R,z);vadd(g,hub,true);}
+function vCar(sp,col){
+const g=new T.Group(),k=sp.k,L=sp.L*VIN,Wd=sp.W*VIN,Ht=sp.H*VIN,wb=sp.wb*VIN,fo=sp.fo*VIN,R=sp.R*VIN,gc=sp.gc*VIN,hf=sp.hf*VIN,bl=sp.bl*VIN,nz=sp.nz*VIN,dk=sp.dk*VIN,tw=sp.tw;
+const x0=-L/2,x1=L/2,fa=x1-fo,ra=fa-wb,rr=R+0.13,bLow=gc;
+const paint=vmat(col,{roughness:0.3,metalness:0.25}),dark=vmat(0x1b1d20,{roughness:0.75,metalness:0.1}),chr=vmat(0xcfd4d9,{roughness:0.2,metalness:0.6}),glass=vglass();
+let cowl,rfx,rrx,dkx,bedX=0;
+if(k==='sedan'){cowl=x1-0.30*L;rfx=cowl-0.13*L;rrx=x0+0.34*L;dkx=x0+0.21*L;}
+else if(k==='hatch'){cowl=x1-0.29*L;rfx=cowl-0.13*L;rrx=x0+0.13*L;dkx=x0+0.05*L;}
+else if(k==='suv'){cowl=x1-0.27*L;rfx=cowl-0.12*L;rrx=x0+0.075*L;dkx=x0+0.03*L;}
+else{cowl=x1-0.285*L;rfx=cowl-0.085*L;rrx=x0+0.37*L;dkx=rrx;bedX=x0+0.345*L;}
+const pts=[[x0+0.05,bLow]];
+const arch=cx=>{const sn=(gc-R)/rr,b=Math.abs(Math.asin(Math.max(-1,Math.min(1,sn)))),t0=Math.PI+b,t1=-b;for(let i=0;i<=16;i++){const t=t0+(t1-t0)*i/16;pts.push([cx+rr*Math.cos(t),R+rr*Math.sin(t)]);}};
+arch(ra);arch(fa);
+pts.push([x1-0.05,bLow]);pts.push([x1,bLow+0.5]);pts.push([x1,nz]);pts.push([x1-0.7,nz+0.2]);pts.push([cowl,hf]);pts.push([cowl+0.2,bl]);
+if(k==='sedan'){pts.push([dkx,bl]);pts.push([x0+0.45,dk]);pts.push([x0,dk-0.12]);pts.push([x0,bLow+0.6]);}
+else if(k==='truck'){const bf=sp.dk*VIN*0.78;sp._bf=bf;pts.push([bedX,bl]);pts.push([bedX,bf]);pts.push([x0+0.25,bf]);pts.push([x0,bf-0.15]);pts.push([x0,bLow+0.6]);}
+else{pts.push([x0+0.15,bl]);pts.push([x0,bl-0.3]);pts.push([x0,bLow+0.6]);}
+vext(g,pts,Wd,paint,0.09,1,0,0,0);
+const gw=Wd*0.9,roofT=Ht-0.12,dTop=(k==='sedan'?dk+0.02:bl);
+const gb=hf-0.08,gp=[[cowl,gb],[rfx,roofT],[rrx,roofT],[dkx,dTop],[dkx,gb]];
+vext(g,gp,gw,glass,0.02,0,0,0,0);
+vext(g,[[rfx-0.16,roofT-0.04],[rfx+0.02,Ht],[rrx-0.02,Ht],[rrx-0.12,roofT-0.04]],Wd*0.88,paint,0.04,1,0,0,0);
+const pz=gw/2-0.04;
+[-1,1].forEach(s=>{
+vext(g,[[cowl-0.04,hf-0.1],[cowl+0.16,hf-0.1],[rfx+0.1,Ht-0.08],[rfx-0.14,Ht-0.08]],0.13,paint,0.02,0,0,0,s*pz);
+vext(g,[[rrx+0.2,Ht-0.08],[rrx-0.22,Ht-0.08],[dkx-0.3,dTop-0.04],[dkx+0.12,dTop-0.04]],0.13,paint,0.02,0,0,0,s*pz);
+const bx=(cowl+rrx)/2+0.05;
+vbox(g,0.26,Ht-0.12-(bl-0.12),0.1,bx,(Ht-0.12+bl-0.12)/2,s*(pz+0.015),dark);
+[cowl+0.55,bx,bx-(bx-rrx)*0.0-0.0].forEach((lx,ii)=>{if(ii<2)vbox(g,0.02,bl-gc-0.55,0.02,lx+(ii?0.13:0),(bl+gc+0.55)/2-0.05,s*(Wd/2+0.004),dark);});
+const rdx=(k==='truck')?(bx-(bx-rrx)*0.7):(k==='sedan'?bx-1.55:bx-1.25);
+vbox(g,0.02,bl-gc-0.55,0.02,rdx,(bl+gc+0.55)/2-0.05,s*(Wd/2+0.004),dark);
+vbox(g,0.28,0.05,0.04,bx+0.55,bl-0.28,s*(Wd/2+0.02),chr);vbox(g,0.28,0.05,0.04,rdx+0.5,bl-0.28,s*(Wd/2+0.02),chr);
+vbox(g,Math.abs(cowl+0.2-(x0+0.3)),0.035,0.03,(cowl+0.2+x0+0.3)/2,bl-0.04,s*(Wd/2+0.012),chr);
+vbox(g,0.14,0.2,0.3,cowl+0.12,bl+0.28,s*(Wd/2+0.2),paint);vbox(g,0.06,0.06,0.2,cowl+0.14,bl+0.12,s*(Wd/2+0.08),dark);
+vbox(g,L*0.48,0.14,0.06,(x0+x1)/2-0.1,gc+0.4,s*(Wd/2+0.01),dark);
+const wz=Wd/2-tw/2-0.08;
+vcarwheel(g,fa,R,s*wz,tw);vcarwheel(g,ra,R,s*wz,tw);
+[fa,ra].forEach(ax=>vbox(g,rr*2+0.06,R+rr-gc,Wd-2*tw-0.22,ax,(gc+R+rr)/2,0,dark));
+vbox(g,0.05,0.2,0.55,x1-0.01,nz-0.18,s*(Wd/2-0.62),vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.45,roughness:0.15}));
+vbox(g,0.05,0.12,0.2,x1-0.01,bLow+0.2,s*(Wd/2-0.3),vmat(0xffffff,{emissive:0xfff0c0,emissiveIntensity:0.3}));
+});
+vbox(g,fa-ra,gc-0.2,Wd-0.5,(fa+ra)/2,(0.3+gc+0.1)/2,0,dark);
+vbox(g,0.05,0.34,Wd*0.42,x1-0.005,nz-0.32,0,dark);vbox(g,0.05,0.2,Wd*0.58,x1-0.005,bLow+0.28,0,dark);vbox(g,0.07,0.1,Wd*0.88,x1-0.02,bLow+0.05,0,dark);vbox(g,0.07,0.1,Wd*0.88,x0+0.02,bLow+0.05,0,dark);
+const tlY=k==='sedan'?dk-0.2:(k==='truck'?sp.dk*VIN-0.55:bl-0.55),tlH=(k==='sedan'||k==='hatch')?0.22:0.55;
+[-1,1].forEach(s=>vbox(g,0.05,tlH,0.4,x0+0.005,tlY,s*(Wd/2-0.28),vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.5,roughness:0.2})));
+vbox(g,0.03,0.5,1.0,x0-0.005,bLow+0.85,0,vmat(0xf4f4ef,{roughness:0.6}));
+if(k==='suv'){[-1,1].forEach(s=>vbox(g,L*0.36,0.06,0.07,(rfx+rrx)/2,Ht+0.05,s*(Wd*0.36),chr));}
+if(k==='truck'){
+const bf=sp._bf,rail=sp.dk*VIN;
+[-1,1].forEach(s=>{vext(g,[[x0+0.02,bf-0.02],[bedX,bf-0.02],[bedX,rail],[x0+0.02,rail]],0.17,paint,0.03,0,0,0,s*(Wd/2-0.09));vbox(g,bedX-x0,0.06,0.2,(bedX+x0)/2,rail+0.02,s*(Wd/2-0.09),chr);});
+vbox(g,0.17,rail-bf,Wd-0.3,x0+0.1,(rail+bf)/2,0,paint);vbox(g,0.18,0.12,Wd-0.3,x0+0.1,rail,0,chr);
+vbox(g,bedX-x0-0.35,0.05,Wd-0.5,(bedX+x0)/2+0.1,bf+0.03,0,dark);
+vbox(g,0.14,rail-bf+0.5,Wd-0.4,bedX-0.07,(rail+bf)/2+0.2,0,paint);
+vbox(g,0.06,0.9,Wd*0.62,x1-0.01,nz-0.1,0,chr);vbox(g,0.05,0.7,Wd*0.56,x1-0.005,nz-0.1,0,dark);
+[-1,1].forEach(s=>vbox(g,0.18,0.06,0.2,fa-0.2,gc+0.18,s*(Wd/2+0.1),dark));
+}
+return g;}
+function vMoto(col){
+const g=new T.Group(),paint=vmat(col,{roughness:0.28,metalness:0.3}),chr=vmat(0xd6dade,{roughness:0.15,metalness:0.7}),blk=vmat(0x17181a,{roughness:0.7,metalness:0.2}),eng=vmat(0x7e848b,{roughness:0.45,metalness:0.5}),R=1.1,tb=0.27,xr=-2.55,xf=2.8;
+[xr,xf].forEach((xc,ii)=>{
+const t=new T.Mesh(new T.TorusGeometry(R-tb,ii?tb*0.85:tb,14,40),std(0x121314,{roughness:0.95}));t.position.set(xc,R,0);vadd(g,t);
+const rim=new T.Mesh(new T.CylinderGeometry(R-tb-0.02,R-tb-0.02,0.1,32),vmat(0xc6cacf,{metalness:0.6,roughness:0.25}));rim.rotation.x=Math.PI/2;rim.position.set(xc,R,0);vadd(g,rim,true);
+for(let i=0;i<18;i++){const a=i*Math.PI*2/18;vcyl(g,[xc,R,(i%2?0.07:-0.07)],[xc+Math.cos(a)*(R-tb-0.04),R+Math.sin(a)*(R-tb-0.04),0],0.007,chr);}
+const dsc=new T.Mesh(new T.CylinderGeometry(0.42,0.42,0.02,28),vmat(0x9a9ea3,{metalness:0.6,roughness:0.35}));dsc.rotation.x=Math.PI/2;dsc.position.set(xc,R,0.09);vadd(g,dsc,true);
+const hub=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.3,14),chr);hub.rotation.x=Math.PI/2;hub.position.set(xc,R,0);vadd(g,hub,true);});
+vfender(g,xf,R,R+0.1,0.48,0,Math.PI-1.0,Math.PI+1.0,paint).material.side=T.DoubleSide;
+vfender(g,xr,R,R+0.12,0.8,0,Math.PI-1.25,Math.PI+1.35,paint).material.side=T.DoubleSide;
+[-1,1].forEach(s=>{
+vcyl(g,[1.5,3.15,s*0.27],[xf-0.05,R+0.2,s*0.27],0.055,chr);vcyl(g,[1.62,3.2,s*0.27],[1.45,2.95,s*0.27],0.075,blk);vcyl(g,[xf-0.18,R+0.55,s*0.27],[xf,R,s*0.27],0.075,chr);
+vcyl(g,[1.45,3.2,s*0.2],[1.25,3.5,s*0.85],0.04,chr);vcyl(g,[1.25,3.5,s*0.85],[1.12,3.55,s*1.42],0.04,chr);vcyl(g,[1.12,3.55,s*1.0],[1.12,3.55,s*1.5],0.065,blk);
+vcyl(g,[-0.9,1.15,s*0.34],[xr,R,s*0.32],0.06,blk);vcyl(g,[-2.35,1.2,s*0.42],[-1.7,2.4,s*0.42],0.04,chr);vcyl(g,[-2.38,1.2,s*0.42],[-2.38,1.0,s*0.42],0.07,blk);
+vcyl(g,[1.0,1.05,s*0.34],[-0.9,0.9,s*0.64],0.08,chr);vcyl(g,[-0.9,0.9,s*0.64],[-2.55,1.25,s*0.64],0.14,chr);vcyl(g,[-2.55,1.25,s*0.64],[-2.7,1.28,s*0.64],0.15,blk);
+vbox(g,1.0,0.05,0.28,0.35,0.78,s*0.72,blk);vcyl(g,[0.2,0.78,s*0.5],[0.2,1.3,s*0.3],0.04,blk);
+vcyl(g,[1.1,3.55,s*1.2],[0.95,3.8,s*1.28],0.025,chr);vsph(g,0.12,0.5,1.0,1.2,0.88,3.88,s*1.28,chr);
+});
+vcyl(g,[1.55,3.05,0],[0.6,2.1,0],0.07,blk);vcyl(g,[0.6,2.1,0],[-0.9,1.15,0],0.07,blk);vcyl(g,[-0.9,1.15,0],[-1.7,2.2,0],0.06,blk);
+vbox(g,0.1,0.06,0.7,1.5,3.22,0,chr);
+vsph(g,0.34,1.1,1.0,1.0,1.95,2.95,0,chr);vsph(g,0.27,0.5,0.85,0.85,2.14,2.95,0,vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.6,roughness:0.1}));
+vsph(g,1,1.05,0.52,0.6,0.35,3.12,0,paint);
+vext(g,[[-2.2,2.5],[-1.3,2.3],[-0.1,2.0],[0.35,2.12],[0.1,2.4],[-1.0,2.7],[-1.9,2.8]],0.95,vmat(0x1c1a19,{roughness:0.9,metalness:0}),0.08,2,0,0,0);
+vbox(g,0.95,0.8,0.7,0.5,1.4,0,eng);vcyl(g,[0.5,1.5,0],[0.98,2.3,0],0.19,eng);vcyl(g,[0.5,1.5,0],[0.05,2.4,0],0.19,eng);vcyl(g,[0.98,2.3,0],[1.02,2.4,0],0.24,blk);vcyl(g,[0.05,2.4,0],[0.0,2.5,0],0.24,blk);
+vsph(g,0.12,0.5,1.0,0.8,-3.7,2.45,0,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.6}));vbox(g,0.03,0.4,0.55,-3.62,1.9,0,vmat(0xf4f4ef));
+return g;}
+function vATV(col){
+const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),chr=vmat(0xb7bcc2,{metalness:0.5,roughness:0.3}),R=1.04,tw=0.82;
+[[2.1,1.55],[2.1,-1.55],[-2.1,1.55],[-2.1,-1.55]].forEach(q=>{vknob(g,q[0],R,q[1],tw,0.6,0x2d3035);const sg=q[1]>0?1:-1;vcyl(g,[q[0]*0.8,1.1,sg*0.55],[q[0],1.0,sg*1.2],0.05,blk);vcyl(g,[q[0]*0.8,1.45,sg*0.55],[q[0],1.5,sg*1.2],0.05,blk);vcyl(g,[q[0]*0.8,1.9,sg*0.7],[q[0],1.15,sg*1.25],0.06,chr);});
+vbox(g,5.0,0.35,1.7,0,1.15,0,blk);
+vext(g,[[1.0,1.55],[1.9,1.95],[2.55,1.85],[2.8,1.45],[2.55,1.2],[1.0,1.2]],2.05,paint,0.07,2,0,0,0);
+vext(g,[[-0.3,1.55],[0.1,1.95],[1.0,1.9],[1.1,1.5]],1.15,paint,0.07,1,0,0,0);
+vext(g,[[-1.9,1.78],[-1.0,2.02],[-0.1,1.95],[-0.1,1.6],[-1.9,1.6]],1.05,vmat(0x1b1a1a,{roughness:0.9,metalness:0}),0.07,1,0,0,0);
+vext(g,[[-3.0,1.95],[-2.0,2.1],[-1.0,1.9],[-1.0,1.4],[-2.9,1.4]],2.1,paint,0.07,1,0,0,0);
+vbox(g,1.3,0.05,1.9,-2.45,2.25,0,blk);vbox(g,1.1,0.05,1.9,2.0,2.15,0,blk);
+for(let i=0;i<3;i++){vcyl(g,[1.5+i*0.5,2.15,-0.95],[1.5+i*0.5,2.15,0.95],0.025,chr);vcyl(g,[-2.9+i*0.5,2.25,-0.95],[-2.9+i*0.5,2.25,0.95],0.025,chr);}
+[-1,1].forEach(s=>{vfender(g,2.1,R,R+0.13,1.0,s*1.55,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;vfender(g,-2.1,R,R+0.13,1.0,s*1.55,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;
+vbox(g,2.4,0.06,0.55,0,0.95,s*1.15,blk);vbox(g,0.08,0.12,0.12,0.2,1.05,s*1.45,chr);
+vbox(g,0.1,0.2,0.4,2.82,1.7,s*0.75,vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}));
+vcyl(g,[0.75,3.7,s*0.2],[0.75,3.7,s*1.5],0.045,blk);vcyl(g,[0.75,3.7,s*1.05],[0.75,3.7,s*1.55],0.065,blk);vcyl(g,[0.7,3.78,s*1.0],[0.45,3.78,s*0.95],0.02,chr);
+vcyl(g,[-2.95,1.9,s*0.5],[-3.05,1.9,s*0.5],0.08,vmat(0xb01020,{emissive:0xc01020,emissiveIntensity:0.5}));});
+vcyl(g,[1.1,1.9,0],[0.75,3.7,0],0.07,blk);
+vsph(g,0.28,1.0,0.9,1.3,1.0,3.85,0,blk);
+return g;}
+function vSxS(col){
+const g=new T.Group(),paint=vmat(col,{roughness:0.35,metalness:0.2}),blk=vmat(0x1a1c1f,{roughness:0.75,metalness:0.15}),cage=vmat(0x202225,{roughness:0.45,metalness:0.4}),chr=vmat(0xb7bcc2,{metalness:0.5,roughness:0.3}),seat=vmat(0x2a2b2e,{roughness:0.95,metalness:0}),R=1.25,tw=0.95,tz=2.17,xf=3.3,xr=-3.3;
+[[xf,1],[xf,-1],[xr,1],[xr,-1]].forEach(q=>{vknob(g,q[0],R,q[1]*tz,tw,0.72,0x25282c);vcyl(g,[q[0]*0.85,1.3,q[1]*0.9],[q[0],1.25,q[1]*(tz-0.35)],0.06,cage);vcyl(g,[q[0]*0.85,1.9,q[1]*0.9],[q[0],1.5,q[1]*(tz-0.35)],0.06,cage);});
+vbox(g,8.2,0.4,3.4,0,1.35,0,blk);
+vext(g,[[1.0,3.05],[3.4,2.9],[4.5,2.5],[4.65,1.9],[4.4,1.6],[1.0,1.6]],3.8,paint,0.09,2,0,0,0);
+[1,-1].forEach(s=>{vfender(g,xf,R,R+0.14,1.05,s*tz,Math.PI-1.1,Math.PI+1.2,paint).material.side=T.DoubleSide;vfender(g,xr,R,R+0.14,1.05,s*tz,Math.PI-1.2,Math.PI+1.2,paint).material.side=T.DoubleSide;
+vbox(g,0.12,0.3,0.55,4.62,2.25,s*1.2,vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.55,roughness:0.15}));
+vbox(g,3.6,0.5,0.2,-0.3,1.0,s*1.95,paint);
+vcyl(g,[1.0,1.75,s*1.95],[0.25,6.1,s*1.85],0.09,cage);vcyl(g,[0.25,6.1,s*1.85],[-2.3,6.1,s*1.85],0.09,cage);vcyl(g,[-2.3,6.1,s*1.85],[-2.5,2.0,s*1.95],0.09,cage);
+vcyl(g,[1.0,3.0,s*1.95],[-2.5,3.0,s*1.95],0.07,cage);vcyl(g,[1.0,4.2,s*1.92],[-2.4,4.4,s*1.9],0.06,cage);
+vcyl(g,[-0.7,2.0,s*1.95],[-0.7,6.1,s*1.85],0.07,cage);
+vbox(g,0.9,0.28,1.45,-0.15,2.0,s*0.92,seat);vbox(g,0.3,1.5,1.45,-0.75,2.9,s*0.92,seat);
+vcyl(g,[4.85,1.8,-2.0],[4.85,1.8,2.0],0.1,cage);vcyl(g,[4.85,1.8,-2.0],[4.2,1.5,-1.9],0.08,cage);vcyl(g,[4.85,1.8,2.0],[4.2,1.5,1.9],0.08,cage);
+});
+vcyl(g,[0.25,6.1,-1.85],[0.25,6.1,1.85],0.09,cage);vcyl(g,[-2.3,6.1,-1.85],[-2.3,6.1,1.85],0.09,cage);vcyl(g,[-0.7,6.1,-1.85],[-0.7,6.1,1.85],0.07,cage);
+vbox(g,0.45,0.9,3.7,1.1,2.35,0,blk);
+const sw=new T.Mesh(new T.TorusGeometry(0.4,0.05,8,22),blk);sw.rotation.y=Math.PI/2;sw.position.set(0.7,3.35,-0.92);vadd(g,sw);vcyl(g,[0.9,2.9,-0.92],[0.7,3.35,-0.92],0.05,blk);
+vbox(g,1.5,0.9,3.2,-1.7,2.4,0,paint);
+vbox(g,2.0,0.2,3.8,-4.1,2.0,0,blk);[-1,1].forEach(s=>{vbox(g,2.0,0.8,0.1,-4.1,2.4,s*1.9,paint);});vbox(g,0.1,0.8,3.8,-5.05,2.4,0,paint);
+vcyl(g,[-5.1,1.5,-1.7],[-5.1,1.5,1.7],0.08,cage);
+return g;}
+function vBuild(t,col){const sp=VT[t];if(sp.k==='moto'){const g=vMoto(col);return vFit(g,sp,7.65);}if(sp.k==='atv'){const g=vATV(col);return vFit(g,sp,6.9);}if(sp.k==='sxs'){const g=vSxS(col);return vFit(g,sp,10.0);}return vCar(sp,col);}
+function vFit(g,sp,nominal){const s=sp.L*VIN/nominal,o=new T.Group();o.add(g);o.scale.set(s,s,s);return o;}
+function vehiclesBuild(W,D,warns,hasH,hx0,hx1,hy0,hy1){
+const gar=$('v_space').value==='garage',n=gar?Math.max(1,+$('v_gsz').value||1):Math.max(1,Math.min(3,Math.round(W/10)));
+for(let i=1;i<=4;i++){
+const t=$('v_vh'+i).value;if(t==='off'||!VT[t])continue;
+const sp=VT[t],col=VCOL[$('v_vh'+i+'_col').value]||VCOL.white,g=vBuild(t,col),Lf=sp.L*VIN,Wf=sp.W*VIN;
+const pp=v('v_vh'+i+'_pos'),gq=v('v_vh'+i+'_gap'),row=Math.floor((i-1)/n);
+const cx=isNaN(pp)?W*(((i-1)%n)+0.5)/n:pp,gap=isNaN(gq)?(row?9:1.5):Math.max(0,gq),cz=D-gap-Lf/2,door=$('v_vh'+i+'_face').value==='door';
+g.position.set(cx,0,cz);g.rotation.y=door?-Math.PI/2:Math.PI/2;grp.add(g);
+const ex0=cx-Wf/2,ex1=cx+Wf/2,ez0=cz-Lf/2,ez1=cz+Lf/2;
+if(ex0<-0.01||ex1>W+0.01||ez0<-0.01||ez1>D+0.01)warns.push('Vehicle '+i+' ('+sp.n+') does not fit inside the room');
+else if(hasH&&ex0<hx1&&ex1>hx0&&ez0<hy1&&ez1>hy0)warns.push('Vehicle '+i+' ('+sp.n+') overlaps the hitting area');}}
 function garageShell(W,D,H){
 const g=$('v_gsz').value,ws=g==='1'?[9]:g==='2'?[16]:[16,9],cs=g==='3'?[W*0.28,W*0.75]:[W/2],dh=Math.min(7,H-0.6),WT=0xf3f1ec;
 const G=new T.Group();
@@ -307,6 +476,7 @@ wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H
 const edges=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W,H,D)),new T.LineBasicMaterial({color:0x6b7280,transparent:true,opacity:0.55}));edges.position.set(W/2,H/2,D/2);grp.add(edges);
 decorRoom(W,D,H);
 if($('v_space').value==='garage')garageShell(W,D,H);
+vehiclesBuild(W,D,warns,hasH,hx0,hx1,hy0,hy1);
 const lamp=new T.Mesh(new T.CylinderGeometry(0.55,0.55,0.08,24),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));lamp.position.copy(P3(W/2,(off+D)/2,H-0.04));grp.add(lamp);}
 {const fcOn=$('v_fc').value==='on',flOn=$('v_fl').value==='on',frOn=$('v_fr').value==='on';
 if(fcOn||flOn||frOn){
@@ -503,8 +673,9 @@ $('v_gszw').style.display=g?'':'none';
 if(g){
 if(!HOME)HOME={W:$('W').value,D:$('D').value,H:$('H').value,fl:$('v_floor').value,tr:$('v_trim').value};
 const q=GAR[$('v_gsz').value];setVal('W',q[0]);setVal('D',q[1]);setVal('H',10);$('v_floor').value='concrete';$('v_trim').value='off';
+if([1,2,3,4].every(i=>$('v_vh'+i).value==='off')){['mc','ms','ct'].slice(0,+$('v_gsz').value).forEach((t,i)=>{$('v_vh'+(i+1)).value=t;});}
 }else if(HOME){
-setVal('W',HOME.W);setVal('D',HOME.D);setVal('H',HOME.H);$('v_floor').value=HOME.fl;$('v_trim').value=HOME.tr;HOME=null;
+setVal('W',HOME.W);setVal('D',HOME.D);setVal('H',HOME.H);$('v_floor').value=HOME.fl;$('v_trim').value=HOME.tr;HOME=null;[1,2,3,4].forEach(i=>{$('v_vh'+i).value='off';});
 }
 draw();}
 $('v_space').addEventListener('change',setSpace);
