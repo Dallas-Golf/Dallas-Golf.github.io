@@ -175,7 +175,7 @@ const logo=new T.Mesh(new T.SphereGeometry(1,12,8),std(capN));logo.scale.set(0.0
 const brim=new T.Mesh(new T.CylinderGeometry(0.075*h,0.075*h,0.007*h,28,1,false,0,Math.PI),std(capN,{roughness:0.7}));brim.position.set(0,0.001*h,0);brim.rotation.z=-0.2;brim.scale.set(1.9,1,1);brim.castShadow=true;HG.add(brim);
 const grip=V(0.19*h,0.44*h,0);
 const lead=hs===1?-1:1;
-const HEADP=V(2.2,0.06,0.2),hdir=new T.Vector3().subVectors(grip,HEADP).normalize();
+const HEADP=V(2.45,0.075,0.11),hdir=new T.Vector3().subVectors(grip,HEADP).normalize();
 [-1,1].forEach(s=>{
 const isL=s===lead;
 const sp=V(chest.x+0.035*h,chest.y+(isL?0.035:0.012)*h,s*0.098*h),hand=isL?V(grip.x,grip.y,s*0.012*h):grip.clone().addScaledVector(hdir,-0.26).add(V(0,0,s*0.012*h));
@@ -652,7 +652,7 @@ wl=$('v_door').value;
 if(wl!=='off'){const uc=posOf('v_door',wl,3,3),dh=Math.min(6.7,H-0.2),bad=chk(wl,uc,3);
 mk(wl,uc,3.3,0,0.08,0,dh+0.15,0xf0ede6);const c=mk(wl,uc,3,0.08,0.2,0,dh,bad?RD:0x7a5a3a,{roughness:0.6});mk(wl,uc+1.1,0.12,0.2,0.4,3.0,3.15,0xc8b068,{metalness:0.8,roughness:0.3});
 label('Door',c[0],c[1],dh+0.3);if(bad)warns.push('Door runs past the end of the wall');}
-const gxb=W/2+2.2*hs;
+const gxb=W/2+2.45*hs;
 if(B3){
 buildGolfer(gxb,gy,hs,gh);
 const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(W/2,gy,0.08));bm.castShadow=true;grp.add(bm);
