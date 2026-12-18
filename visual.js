@@ -249,7 +249,7 @@ sc:{n:'Small car',k:'hatch',L:165,W:67,H:59,wb:100,fo:31,R:12.6,gc:5.5,hf:34,bl:
 mc:{n:'Mid-size car',k:'sedan',L:190,W:73,H:57,wb:111,fo:36,R:13.2,gc:5.5,hf:35,bl:38,nz:28,dk:38,tw:0.68},
 ms:{n:'Mid-size SUV',k:'suv',L:190,W:76,H:69,wb:110,fo:36,R:14.8,gc:7.5,hf:43,bl:45,nz:34,dk:46,tw:0.75},
 fs:{n:'Full-size SUV',k:'suv',L:211,W:81,H:76,wb:121,fo:39,R:17,gc:8.5,hf:54,bl:56,nz:41,dk:56,tw:0.85},
-ct:{n:'Crew cab truck',k:'truck',L:232,W:80,H:77,wb:145,fo:38,R:17.5,gc:9,hf:56,bl:58,nz:46,dk:51,tw:0.88},
+ct:{n:'Crew cab truck',k:'truck',L:232,W:80,H:77,wb:145,fo:38,R:17.5,gc:9,hf:53,bl:54,nz:50,dk:51,tw:0.88},
 mb:{n:'Motorcycle',k:'moto',L:95,W:36,H:47},
 at:{n:'ATV',k:'atv',L:83,W:47,H:48},
 sx:{n:'Side-by-side',k:'sxs',L:120,W:64,H:75}
@@ -290,7 +290,7 @@ let cowl,rfx,rrx,dkx,bedX=0;
 if(k==='sedan'){cowl=x1-0.30*L;rfx=cowl-0.13*L;rrx=x0+0.34*L;dkx=x0+0.21*L;}
 else if(k==='hatch'){cowl=x1-0.29*L;rfx=cowl-0.13*L;rrx=x0+0.13*L;dkx=x0+0.05*L;}
 else if(k==='suv'){cowl=x1-0.27*L;rfx=cowl-0.12*L;rrx=x0+0.075*L;dkx=x0+0.03*L;}
-else{cowl=x1-0.285*L;rfx=cowl-0.085*L;rrx=x0+0.37*L;dkx=rrx;bedX=x0+0.345*L;}
+else{cowl=x1-0.285*L;rfx=cowl-0.115*L;rrx=x0+0.37*L;dkx=rrx;bedX=x0+0.345*L;}
 const pts=[[x0+0.05,bLow]];
 const arch=cx=>{const sn=(gc-R)/rr,b=Math.abs(Math.asin(Math.max(-1,Math.min(1,sn)))),t0=Math.PI+b,t1=-b;for(let i=0;i<=16;i++){const t=t0+(t1-t0)*i/16;pts.push([cx+rr*Math.cos(t),R+rr*Math.sin(t)]);}};
 arch(ra);arch(fa);
@@ -334,11 +334,11 @@ const bf=sp._bf,rail=sp.dk*VIN;
 vbox(g,0.17,rail-bf,Wd-0.3,x0+0.1,(rail+bf)/2,0,paint);vbox(g,0.18,0.12,Wd-0.3,x0+0.1,rail,0,chr);
 vbox(g,bedX-x0-0.35,0.05,Wd-0.5,(bedX+x0)/2+0.1,bf+0.03,0,dark);
 vbox(g,0.14,rail-bf+0.5,Wd-0.4,bedX-0.07,(rail+bf)/2+0.2,0,paint);
-vbox(g,0.09,1.15,Wd*0.66,x1-0.02,nz-0.35,0,chr);vbox(g,0.07,0.95,Wd*0.58,x1-0.005,nz-0.35,0,dark);
-for(let i=0;i<3;i++)vbox(g,0.1,0.07,Wd*0.58,x1+0.02,nz-0.12-i*0.28,0,chr);
+vbox(g,0.09,1.15,Wd*0.66,x1-0.02,nz-0.55,0,chr);vbox(g,0.07,0.95,Wd*0.58,x1-0.005,nz-0.55,0,dark);
+for(let i=0;i<3;i++)vbox(g,0.1,0.07,Wd*0.58,x1+0.02,nz-0.22-i*0.28,0,chr);
 vbox(g,0.35,0.34,Wd*0.92,x1-0.15,bLow+0.28,0,chr);vbox(g,0.3,0.25,Wd*0.9,x0+0.12,bLow+0.28,0,chr);
 vbox(g,1.8,0.1,Wd*0.3,cowl+1.9,hf+0.12,0,paint);
-[-1,1].forEach(s=>{vbox(g,0.1,0.32,0.95,x1-0.02,nz+0.12,s*(Wd/2-0.7),vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.5,roughness:0.15}));
+[-1,1].forEach(s=>{vbox(g,0.1,0.3,0.95,x1-0.02,nz-0.2,s*(Wd/2-0.7),vmat(0xfff6dc,{emissive:0xfff0c0,emissiveIntensity:0.5,roughness:0.15}));
 vbox(g,(cowl-rrx)*0.78,0.1,0.42,(cowl+rrx)/2-0.1,gc+0.35,s*(Wd/2+0.2),chr);vbox(g,(cowl-rrx)*0.78,0.05,0.4,(cowl+rrx)/2-0.1,gc+0.4,s*(Wd/2+0.2),dark);
 vbox(g,0.3,0.36,0.1,cowl+0.15,bl+0.4,s*(Wd/2+0.32),dark);vcyl(g,[cowl+0.1,bl+0.25,s*(Wd/2+0.04)],[cowl+0.1,bl+0.45,s*(Wd/2+0.3)],0.025,dark);});
 }
