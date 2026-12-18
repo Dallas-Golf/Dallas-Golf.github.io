@@ -673,7 +673,6 @@ $('v_gszw').style.display=g?'':'none';
 if(g){
 if(!HOME)HOME={W:$('W').value,D:$('D').value,H:$('H').value,fl:$('v_floor').value,tr:$('v_trim').value};
 const q=GAR[$('v_gsz').value];setVal('W',q[0]);setVal('D',q[1]);setVal('H',10);$('v_floor').value='concrete';$('v_trim').value='off';
-if([1,2,3,4].every(i=>$('v_vh'+i).value==='off')){['mc','ms','ct'].slice(0,+$('v_gsz').value).forEach((t,i)=>{$('v_vh'+(i+1)).value=t;});}
 }else if(HOME){
 setVal('W',HOME.W);setVal('D',HOME.D);setVal('H',HOME.H);$('v_floor').value=HOME.fl;$('v_trim').value=HOME.tr;HOME=null;[1,2,3,4].forEach(i=>{$('v_vh'+i).value='off';});
 }
