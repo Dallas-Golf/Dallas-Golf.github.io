@@ -15,7 +15,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas></div><div id="v_out"></div></div>'
 +'<div class="vr">'
-+'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
++'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div id="v_gszw" style="display:none"><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
 +'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
@@ -495,10 +495,19 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.6,Math.min(2.
 window.addEventListener('resize',render);
 document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',draw);e.addEventListener('change',draw);});
 const GAR={1:[12,24],2:[24,24],3:[36,24]};
+let HOME=null;
+function setVal(id,v){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
 function setSpace(){
-if($('v_space').value==='garage'){const q=GAR[$('v_gsz').value];[['W',q[0]],['D',q[1]],['H',10]].forEach(a=>{$(a[0]).value=a[1];$(a[0]).dispatchEvent(new Event('input',{bubbles:true}));});$('v_floor').value='concrete';$('v_trim').value='off';}
+const g=$('v_space').value==='garage';
+$('v_gszw').style.display=g?'':'none';
+if(g){
+if(!HOME)HOME={W:$('W').value,D:$('D').value,H:$('H').value,fl:$('v_floor').value,tr:$('v_trim').value};
+const q=GAR[$('v_gsz').value];setVal('W',q[0]);setVal('D',q[1]);setVal('H',10);$('v_floor').value='concrete';$('v_trim').value='off';
+}else if(HOME){
+setVal('W',HOME.W);setVal('D',HOME.D);setVal('H',HOME.H);$('v_floor').value=HOME.fl;$('v_trim').value=HOME.tr;HOME=null;
+}
 draw();}
-$('v_space').addEventListener('change',()=>{if($('v_space').value==='home'&&$('v_floor').value==='concrete')$('v_floor').value='wood';setSpace();});
+$('v_space').addEventListener('change',setSpace);
 $('v_gsz').addEventListener('change',setSpace);
 const _u=useSize;useSize=function(k,w){_u(k,w);draw();};
 draw();
