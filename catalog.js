@@ -31,7 +31,10 @@ screen:[
 emt:[["EMT conduit 1 in x 10 ft",24.98,"Lowe's"]],
 ply:[["OSB sheathing 1/2 in, 4x8 ft sheet",13.59,"Lowe's"]],
 foam:[
-["EVA foam tiles 24x24 in, 0.47 in thick, per sq ft",1.22,"Home Depot"],
+["Amazon EVA foam tiles 24x24, 1/2 in, per sq ft (12-pack $39.95)",0.83,"Amazon"],
+["Amazon EVA foam tiles 24x24, 3/4 in, per sq ft (ProsourceFit 12-pack $94.99)",1.98,"Amazon"],
+["Amazon EVA foam tiles 24x24, 1 in, per sq ft (12-pack $104.95)",2.19,"Amazon"],
+["Home Depot EVA foam tiles 24x24, 0.47 in, per sq ft",1.22,"Home Depot"],
 ["TrafficMaster foam tiles 0.5 in, per sq ft (older listing)",0.96,"Home Depot"]],
 hit:[
 ["Fiberbuilt Flight Deck hitting insert 21x13 in",99,"Fiberbuilt"],
@@ -78,11 +81,18 @@ mount:[
 ["ProMounts universal overhead mount, 44 lb",39.99,"Home Depot"],
 ["SCREEN PRO ceiling mount, 33 lb",69.99,"Amazon"]]};
 const CMAP={enc_0:'emt',enc_2:'screen',flr_0:'ply',flr_1:'foam',mat_0:'hit',mat_1:'stance',trf_0:'turf',msc_0:'mount'};
-Object.keys(CMAP).forEach(k=>{
-const q=$('b_'+k+'_q'),td=q.closest('tr').firstElementChild,list=CATALOG[CMAP[k]],cid=k.split('_')[0];
+const attach=(k,list)=>{
+const q=$('b_'+k+'_q');if(!q)return;
+const td=q.closest('tr').firstElementChild;if(td.querySelector('select'))return;
+const cid=k.split('_')[0];
 const s=document.createElement('select');s.style.cssText='margin-top:4px;font-size:.78rem';
 s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list.map((x,i)=>'<option value="'+i+'">'+x[0]+' - '+$$(x[1])+' ('+x[2]+')</option>').join('');
-s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];$('b_'+cid+'_m').value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
-td.appendChild(s);});
+s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];const m=$('b_'+cid+'_m');if(m)m.value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
+td.appendChild(s);};
+Object.keys(CMAP).forEach(k=>attach(k,CATALOG[CMAP[k]]));
+document.querySelectorAll('[id^="b_"][id$="_q"]').forEach(q=>{
+const k=q.id.slice(2,-2);if(CMAP[k])return;
+const tr=q.closest('tr'),td=tr&&tr.firstElementChild;
+if(td&&/foam|pad/i.test(td.textContent))attach(k,CATALOG.foam);});
 pb.querySelector('.card .note').insertAdjacentHTML('afterend','<p class="note"><b>Guide only.</b> Product prices were collected from retailer and buying-guide pages in December 2026. They may be out of date or inaccurate, so check the retailer before buying.</p>');
 bcalc();
