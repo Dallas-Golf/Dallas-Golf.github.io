@@ -158,11 +158,11 @@ const bc=lerp(hip,waist,0.29);
 el(V(bc.x+0.866*0.089*h,bc.y-0.5*0.089*h,0),0.01,0.017,0.022,gold,0,{metalness:0.8,roughness:0.3});
 el(V(chest.x+0.005*h,chest.y+0.01*h,0),0.09,0.075,0.125,shirt);
 el(V(chest.x+0.02*h,chest.y+0.045*h,0),0.06,0.04,0.115,shirt);
-const nb=V(chest.x+0.025*h,chest.y+0.06*h,0),nt=V(nb.x+0.035*h,nb.y+0.065*h,0);
+const nb=V(chest.x+0.025*h,chest.y+0.06*h,0),nt=V(nb.x+0.025*h,nb.y+0.07*h,0);
 tp(nb,nt,0.036,0.03,skin);
 el(V(nb.x+0.005*h,nb.y+0.004*h,0),0.045,0.018,0.06,collar);
 [-1,1].forEach(s=>el(V(nb.x+0.04*h,nb.y-0.012*h,s*0.028*h),0.03,0.012,0.022,collar,s*0.5));
-const hd=V(nt.x+0.03*h,nt.y+0.045*h,0);
+const hd=V(nt.x+0.02*h,nt.y+0.047*h,0);
 el(hd,0.07,0.076,0.058,skin);
 el(V(hd.x+0.068*h,hd.y-0.012*h,0),0.012,0.015,0.011,skin);
 [-1,1].forEach(s=>el(V(hd.x-0.004*h,hd.y-0.006*h,s*0.06*h),0.012,0.02,0.01,skin));
@@ -175,24 +175,34 @@ const logo=new T.Mesh(new T.SphereGeometry(1,12,8),std(capN));logo.scale.set(0.0
 const brim=new T.Mesh(new T.CylinderGeometry(0.075*h,0.075*h,0.007*h,28,1,false,0,Math.PI),std(capN,{roughness:0.7}));brim.position.set(0,0.001*h,0);brim.rotation.z=-0.2;brim.scale.set(1.9,1,1);brim.castShadow=true;HG.add(brim);
 const grip=V(0.235*h,0.4*h,0);
 const lead=hs===1?-1:1;
+const HEADP=V(2.2,0.06,0.2),hdir=new T.Vector3().subVectors(grip,HEADP).normalize();
 [-1,1].forEach(s=>{
 const isL=s===lead;
-const sp=V(chest.x+0.035*h,chest.y+0.045*h,s*0.098*h),hand=V(grip.x,grip.y,s*0.016*h);
+const sp=V(chest.x+0.035*h,chest.y+(isL?0.058:0.028)*h,s*0.098*h),hand=isL?V(grip.x,grip.y,s*0.012*h):grip.clone().addScaledVector(hdir,-0.26).add(V(0,0,s*0.012*h));
 const mid=lerp(sp,hand,0.5),elb=V(mid.x-0.015*h,mid.y-0.012*h,mid.z+s*0.02*h);
 const sl=lerp(sp,elb,0.62);
 tp(sp,sl,0.036,0.033,shirt);tp(sl,elb,0.031,0.028,skin);tp(elb,hand,0.027,0.02,skin);
 if(isL){tp(lerp(elb,hand,0.84),hand,0.024,0.021,glove);el(hand,0.033,0.04,0.03,glove);}
 else el(hand,0.03,0.037,0.027,skin);
-const hp=V(hip.x,hip.y,s*0.055*h),kn=V(0.085*h,0.275*h,s*0.095*h),ank=V(0.005*h,0.06*h,s*0.1*h);
+const hp=V(hip.x,hip.y,s*0.055*h),kn=V(0.055*h,0.275*h,s*0.105*h),ank=V(0.005*h,0.06*h,s*0.1*h);
 tp(hp,kn,0.066,0.046,pants);tp(kn,ank,0.045,0.032,pants);
 el(lerp(kn,ank,0.3),0.04,0.075,0.04,pants);
 el(V(0.045*h,0.032*h,s*0.105*h),0.095,0.032,0.042,0xf2f2f2,s*-0.14);
 el(V(0.05*h,0.012*h,s*0.105*h),0.1,0.012,0.044,0x2a2a2a,s*-0.14);
 });
-const hands=grip.clone(),head=V(2.2,0.06,0.2);
-const dir=new T.Vector3().subVectors(hands,head).normalize();
-limb(G,hands.clone().addScaledVector(dir,0.35),head,0.012,0xa3a9b0);
-const ch=new T.Mesh(new T.SphereGeometry(1,20,14),std(0x30343a,{metalness:0.5,roughness:0.4}));ch.scale.set(0.2,0.075,0.17);ch.position.set(2.2,0.09,0.28);ch.castShadow=true;G.add(ch);
+const hands=grip.clone(),cp=HEADP,hosel=cp.clone().add(V(-0.115,0.1,0.02)),dc=new T.Vector3().subVectors(hands,hosel).normalize(),butt=hands.clone().addScaledVector(dc,0.32),gl2=butt.clone().addScaledVector(dc,-0.88);
+const ccyl=(a,b,rt,rb,c,o)=>{const d=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(rt,rb,d.length(),14),std(c,Object.assign({roughness:0.5},o||{})));m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());m.castShadow=true;G.add(m);return m;};
+ccyl(hosel,gl2,0.0075,0.0075,0xc9ced4,{metalness:0.8,roughness:0.25});
+ccyl(gl2,butt,0.0185,0.0145,0x17181a,{roughness:0.9});
+ccyl(gl2.clone().addScaledVector(dc,0.05),gl2.clone().addScaledVector(dc,0.08),0.0155,0.0155,0xb01020,{roughness:0.7});
+const bcap=new T.Mesh(new T.SphereGeometry(0.0185,12,8),std(0x17181a,{roughness:0.9}));bcap.position.copy(butt);G.add(bcap);
+const CH=new T.Group();CH.position.copy(cp);CH.rotation.x=0.6;G.add(CH);
+const csh=new T.Shape();[[-0.14,0],[0.14,0.005],[0.15,0.045],[0.13,0.1],[-0.08,0.105],[-0.14,0.07]].forEach((q,i2)=>{if(i2)csh.lineTo(q[0],q[1]);else csh.moveTo(q[0],q[1]);});csh.closePath();
+const ceg=new T.ExtrudeGeometry(csh,{depth:0.03,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.008,bevelSegments:2});ceg.translate(0,-0.05,-0.015);
+const blade=new T.Mesh(ceg,std(0xc3c8ce,{metalness:0.85,roughness:0.28}));blade.castShadow=true;CH.add(blade);
+for(let i3=0;i3<6;i3++){const gv=new T.Mesh(new T.BoxGeometry(0.22,0.004,0.003),std(0x4a4f55,{roughness:0.6}));gv.position.set(0.02,-0.03+i3*0.014,-0.0275);CH.add(gv);}
+const cav=new T.Mesh(new T.BoxGeometry(0.18,0.05,0.004),std(0x8d939a,{metalness:0.7,roughness:0.4}));cav.position.set(0.02,0.0,0.0275);CH.add(cav);
+ccyl(cp.clone().add(V(-0.11,0.03,0.0)),hosel,0.011,0.011,0xc9ced4,{metalness:0.8,roughness:0.25});
 grp.add(G);}
 let DEC=[];
 function artTex(i){
