@@ -5,6 +5,19 @@ const st=document.createElement('style');
 st.textContent='#visual .vwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;align-items:start}#visual .vl{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}#visual .vr{max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}#visual details{border:1px solid #ddd;border-radius:8px;padding:6px 10px;margin:0 0 8px}#visual summary{cursor:pointer;font-weight:600}@media(max-width:900px){#visual .vwrap{grid-template-columns:1fr}#visual .vl{display:contents}#visual .vcv{position:sticky;top:0;z-index:5;background:var(--card,var(--bg,#fff));padding-bottom:4px}#visual .vr{max-height:none;overflow:visible}}';
 document.head.appendChild(st);
 const gr=(id,l,gap)=>'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0"><div><label>'+l+'</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto" style="width:90px"></div>'+(gap?'<div><label>From wall (ft)</label><input id="'+id+'_gap" type="number" step="0.5" placeholder="0" style="width:90px"></div>':'')+'</div>';
+const STI={
+shelf:{n:'Shelving unit',o:'Shelving unit (4 ft wide, 18 in deep, 6 ft tall)',l:4,d:1.5,h:6},
+shallow:{n:'Shallow shelving',o:'Shallow shelving (4 ft wide, 12 in deep)',l:4,d:1,h:6},
+basecab:{n:'Base cabinets',o:'Base cabinets with countertop (24 in deep)',l:6,d:2,h:3.1},
+tallcab:{n:'Tall cabinet',o:'Tall cabinet (30 in wide, 24 in deep, 6.7 ft tall)',l:2.5,d:2,h:6.7},
+wallcab:{n:'Wall cabinets',o:'Wall cabinets (13 in deep, mounted high)',l:6,d:1.1,h:2.5,mt:true,zb:4.8},
+bench:{n:'Workbench',o:'Workbench (6 ft long, 24 in deep)',l:6,d:2,h:3.2},
+slat:{n:'Slatwall panels',o:'Slatwall panels with hooks (3 rows, 45 in tall)',l:6,d:0.15,h:3.75,mt:true,zb:1.25},
+tchest:{n:'Rolling tool chest',o:'Rolling tool chest (41 in wide)',l:3.4,d:1.9,h:4.2},
+bins:{n:'Trash and recycling bins',o:'Trash and recycling bins (two)',l:5,d:2.5,h:3.6},
+rack:{n:'Overhead rack',o:'Overhead ceiling rack (4 x 8 ft)',l:8,d:4,h:1.2,mt:true}};
+const STUI=()=>'<p class="note">For the garage you already have. Walls are from the golfer\'s view facing the screen. Use the slider to slide each item along its wall: ft from the screen wall on side walls, or ft from the left wall on the back wall. Length changes how long the item is. Mount height is the bottom edge above the floor, for wall cabinets, slatwall and overhead racks. Items turn red when they run past the wall, overlap each other, a vehicle or the hitting area, or block the garage door.</p>'+[['L','Left wall'],['R','Right wall'],['B','Back wall (garage door side)']].map(w=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+w[1]+'</b>'+[1,2,3].map(n=>{const id='v_s'+w[0]+n;return '<div style="margin:6px 0"><label>Item '+n+'</label><select id="'+id+'"><option value="off">Off</option>'+Object.keys(STI).map(k=>'<option value="'+k+'">'+STI[k].o+'</option>').join('')+'</select><div class="r2"><div><label>Position along wall (ft)</label><input id="'+id+'_sl" type="range" min="0" max="24" step="0.5" value="0" style="width:100%" oninput="document.getElementById(\''+id+'_pos\').value=this.value"><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Length (ft)</label><input id="'+id+'_len" type="number" step="0.5" placeholder="default"></div></div><div class="r2"><div><label>Mount height (ft)</label><input id="'+id+'_mt" type="number" step="0.25" placeholder="default"></div></div></div>';}).join('')+'</div>').join('');
+let VFOOT=[];
 const cg=(id,l,a1,a2)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Curtain</label><select id="'+id+'"><option value="off">None</option><option value="on">Hang curtain</option></select></div><div><label>Length (ft, blank = full wall)</label><input id="'+id+'_len" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Placed at</label><select id="'+id+'_al"><option value="c">Centered</option><option value="s">'+a1+'</option><option value="e">'+a2+'</option></select></div><div><label>Shift (ft)</label><input id="'+id+'_sh" type="number" step="0.5" placeholder="0"></div></div><div class="r2"><div><label>Drop from ceiling (ft, blank = full)</label><input id="'+id+'_dr" type="number" step="0.5" placeholder="full"></div></div></div>';
 const ar=(id,l)=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>'+l+'</b><div class="r2"><div><label>Wall</label><select id="'+id+'"><option value="off">Off</option><option value="left">Left wall</option><option value="right">Right wall</option><option value="back">Back wall</option></select></div><div><label>Picture</label><select id="'+id+'_img"><option value="0">Fairway sunset</option><option value="1">Blue sky</option><option value="2">Dusk</option></select></div></div><div class="r2"><div><label>Position (ft)</label><input id="'+id+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Height (ft)</label><input id="'+id+'_ht" type="number" step="0.5" placeholder="5.2"></div></div><div class="r2"><div><label>Size</label><select id="'+id+'_sz"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div></div></div>';
 const vh=i=>'<div style="border-top:1px solid #ddd;margin-top:6px;padding-top:4px"><b>Vehicle '+i+'</b><div class="r2"><div><label>Type</label><select id="v_vh'+i+'"><option value="off">Off</option><option value="sc">Small car</option><option value="mc">Mid-size car</option><option value="ms">Mid-size SUV</option><option value="fs">Full-size SUV</option><option value="ct">Crew cab truck</option><option value="mb">Motorcycle</option><option value="at">ATV</option><option value="sx">Side-by-side</option></select></div><div><label>Color</label><select id="v_vh'+i+'_col"><option value="white">White</option><option value="black">Black</option><option value="silver">Silver</option><option value="gray">Gray</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="orange">Orange</option></select></div></div><div class="r2"><div><label>Position (ft from left wall)</label><input id="v_vh'+i+'_pos" type="number" step="0.5" placeholder="auto"></div><div><label>Gap from door wall (ft)</label><input id="v_vh'+i+'_gap" type="number" step="0.5" placeholder="auto"></div></div><div class="r2"><div><label>Facing</label><select id="v_vh'+i+'_face"><option value="screen">Nose toward screen wall</option><option value="door">Nose toward door wall</option></select></div></div></div>';
@@ -26,6 +39,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<details><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_chair','Chair',true)+'<div class="r2"><div><label>Chair type</label><select id="v_chair_st"><option value="arm">Armchair</option><option value="desk">Office chair</option></select></div></div>'+gr('v_desk','Computer and desk',true)+'<div class="r2"><div><label>Computer setup</label><select id="v_desk_st"><option value="desk">Desk with monitor</option><option value="wall">Wall-mounted monitor and PC (saves floor space)</option></select></div></div>'+gr('v_fridge','Mini fridge',true)+gr('v_rack','Bag rack',true)+gr('v_crack','Golf club rack (wall mounted)',false)+gr('v_door','Door',false)+'</details>'
 +'<details><summary>Vehicles (garage or room)</summary><p class="note">Up to four vehicles. Position is the vehicle\'s center in ft from the left wall (blank = auto bay). Gap is the distance from the door (back) wall.</p>'+vh(1)+vh(2)+vh(3)+vh(4)+'</details>'
++'<details><summary>Garage storage</summary>'+STUI()+'</details>'
 +'<details><summary>Wall decor</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the picture\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). Height is the center of the picture above the floor.</p><div class="r2"><div><label>Baseboards and crown molding</label><select id="v_trim"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Dark screen wall</label><select id="v_acc"><option value="on">On</option><option value="off">Off</option></select></div></div>'+ar('v_a1','Picture 1')+ar('v_a2','Picture 2')+ar('v_a3','Picture 3')+'</details>'
 +'<details><summary>Foam protection panels</summary><p class="note">2 x 2 ft panels. Ceiling and walls each start at the screen wall and run back toward the golfer, with their own distances. Wall panels start at the floor and stack up. Panels at the end of a zone, or at the edge of the room, are cut to fit and shown in a lighter shade.</p><div class="r2"><div><label>Ceiling panels</label><select id="v_fc"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Ceiling: distance back from screen wall (ft)</label><input id="v_fd" type="number" step="0.5" value="8"></div></div><div class="r2"><div><label>Left wall panels</label><select id="v_fl"><option value="off">Off</option><option value="on">On</option></select></div><div><label>Right wall panels</label><select id="v_fr"><option value="off">Off</option><option value="on">On</option></select></div></div><div class="r2"><div><label>Walls: distance back from screen wall (ft)</label><input id="v_fdw" type="number" step="0.5" value="8"></div><div><label>Walls: height up from floor (ft, blank = full wall)</label><input id="v_fh" type="number" step="0.5" placeholder="full"></div></div><div class="r2"><div><label>Panel thickness (in)</label><input id="v_ft" type="number" step="0.5" value="2"></div></div></details>'
 +'<details><summary>Blackout curtains</summary><p class="note">Walls are from the golfer view facing the screen. Shift moves a curtain toward the back wall on side walls, or toward the right on the front and back walls. 118 in is 9.8 ft.</p>'+cg('v_cf','Behind the screen','Left end','Right end')+cg('v_cl','Left wall','Screen end','Back end')+cg('v_cr','Right wall','Screen end','Back end')+cg('v_cb','Back wall','Left end','Right end')+'</details>'
@@ -429,6 +443,7 @@ return g;}
 function vBuild(t,col){const sp=VT[t];if(sp.k==='moto'){const g=vMoto(col);return vFit(g,sp,7.65);}if(sp.k==='atv'){const g=vATV(col);return vFit(g,sp,6.9);}if(sp.k==='sxs'){const g=vSxS(col);return vFit(g,sp,10.0);}return vCar(sp,col);}
 function vFit(g,sp,nominal){const s=sp.L*VIN/nominal,o=new T.Group();o.add(g);o.scale.set(s,s,s);return o;}
 function vehiclesBuild(W,D,warns,hasH,hx0,hx1,hy0,hy1){
+VFOOT=[];
 const gar=$('v_space').value==='garage',n=gar?Math.max(1,+$('v_gsz').value||1):Math.max(1,Math.min(3,Math.round(W/10)));
 for(let i=1;i<=4;i++){
 const t=$('v_vh'+i).value;if(t==='off'||!VT[t])continue;
@@ -437,6 +452,7 @@ const pp=v('v_vh'+i+'_pos'),gq=v('v_vh'+i+'_gap'),row=Math.floor((i-1)/n);
 const cx=isNaN(pp)?W*(((i-1)%n)+0.5)/n:pp,gap=isNaN(gq)?(row?9:1.5):Math.max(0,gq),cz=D-gap-Lf/2,door=$('v_vh'+i+'_face').value==='door';
 g.position.set(cx,0,cz);g.rotation.y=door?-Math.PI/2:Math.PI/2;grp.add(g);
 const ex0=cx-Wf/2,ex1=cx+Wf/2,ez0=cz-Lf/2,ez1=cz+Lf/2;
+VFOOT.push({nm:'Vehicle '+i+' ('+sp.n+')',x0:W-ex1,x1:W-ex0,y0:ez0,y1:ez1,h:sp.H*VIN});
 if(ex0<-0.01||ex1>W+0.01||ez0<-0.01||ez1>D+0.01)warns.push('Vehicle '+i+' ('+sp.n+') does not fit inside the room');
 else if(hasH&&ex0<hx1&&ex1>hx0&&ez0<hy1&&ez1>hy0)warns.push('Vehicle '+i+' ('+sp.n+') overlaps the hitting area');}}
 function garageShell(W,D,H){
@@ -652,6 +668,89 @@ wl=$('v_door').value;
 if(wl!=='off'){const uc=posOf('v_door',wl,3,3),dh=Math.min(6.7,H-0.2),bad=chk(wl,uc,3);
 mk(wl,uc,3.3,0,0.08,0,dh+0.15,0xf0ede6);const c=mk(wl,uc,3,0.08,0.2,0,dh,bad?RD:0x7a5a3a,{roughness:0.6});mk(wl,uc+1.1,0.12,0.2,0.4,3.0,3.15,0xc8b068,{metalness:0.8,roughness:0.3});
 label('Door',c[0],c[1],dh+0.3);if(bad)warns.push('Door runs past the end of the wall');}
+{
+gp=0;
+const WN={left:'left wall',right:'right wall',back:'back wall'};
+const TOTE=[0x2f5d9a,0xb23a30,0x8f959c,0x2e7d4f,0xd49a1c];
+const SIL=0xc3c7cc,DK=0x15181b;
+const ovl=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0);
+const stg=[];
+[['L','left'],['R','right'],['B','back']].forEach(cw=>{const wl=cw[1];
+for(let n=1;n<=3;n++){
+const id='v_s'+cw[0]+n,key=$(id).value;if(key==='off'||!STI[key])continue;
+const it=STI[key],lg=v(id+'_len'),w=(isNaN(lg)||lg<=0)?it.l:Math.min(lg,60),d=it.d,mz=v(id+'_mt');
+let zb=0,z0=0,z1=it.h;
+if(it.mt){zb=isNaN(mz)?(key==='rack'?H-2:it.zb):Math.max(0,mz);zb=Math.max(0,Math.min(zb,H-(key==='rack'?0.3:it.h)-0.05));z0=zb;z1=zb+it.h;}
+const lo=wl==='back'?0:off,hi=wl==='back'?W:D,pa=lo+(hi-lo)*(n-0.5)/3,pp=v(id+'_pos'),p=isNaN(pp)?Math.max(lo+w/2,Math.min(pa,hi-w/2)):pp,uc=wl==='back'?W-p:p;
+const sl=$(id+'_sl');if(sl){sl.max=wl==='back'?W:D;sl.value=p;}
+const r=wl==='left'?{x0:W-d,x1:W,y0:uc-w/2,y1:uc+w/2}:wl==='right'?{x0:0,x1:d,y0:uc-w/2,y1:uc+w/2}:{x0:uc-w/2,x1:uc+w/2,y0:D-d,y1:D};
+stg.push({key:key,wl:wl,it:it,w:w,d:d,uc:uc,zb:zb,z0:z0,z1:z1,r:r,bad:false,nm:it.n+' ('+WN[wl]+', item '+n+')'});}});
+stg.forEach(a=>{if(chk(a.wl,a.uc,a.w)){a.bad=true;warns.push(a.nm+' runs past the end of the wall');}
+if(a.key==='rack'&&a.zb<7){a.bad=true;warns.push(a.nm+' hangs only '+(Math.round(a.zb*10)/10)+' ft off the floor. Overhead racks need about 7 ft of clearance underneath.');}});
+for(let i=0;i<stg.length;i++)for(let j=i+1;j<stg.length;j++){const a=stg[i],b=stg[j];
+if(ovl(a.r.x0,a.r.x1,b.r.x0,b.r.x1)>0.05&&ovl(a.r.y0,a.r.y1,b.r.y0,b.r.y1)>0.05&&ovl(a.z0,a.z1,b.z0,b.z1)>0.05){a.bad=b.bad=true;warns.push(a.nm+' and '+b.nm+' overlap');}}
+VFOOT.forEach(f=>{stg.forEach(a=>{
+const ox=ovl(a.r.x0,a.r.x1,f.x0,f.x1),oy=ovl(a.r.y0,a.r.y1,f.y0,f.y1);
+if(a.key==='rack'){if(ox>0.05&&oy>0.05&&a.zb<f.h+1){a.bad=true;warns.push(a.nm+' is less than 1 ft above '+f.nm);}return;}
+if(a.z0>=f.h)return;
+if(ox>0.05&&oy>0.05&&ovl(a.z0,a.z1,0,f.h)>0.05){a.bad=true;warns.push(a.nm+' overlaps '+f.nm);return;}
+if(a.z0<3){let gap=null;
+if(oy>0.05)gap=Math.max(f.x0-a.r.x1,a.r.x0-f.x1);
+else if(ox>0.05)gap=Math.max(f.y0-a.r.y1,a.r.y0-f.y1);
+if(gap!==null&&gap>=0&&gap<2.5)notes.push('Only '+Math.round(gap*12)+' in between '+a.nm+' and '+f.nm+'. Doors may not open fully (about 30 in is comfortable).');}});});
+if(hasH)stg.forEach(a=>{if(a.key!=='rack'&&a.z0<6&&ovl(a.r.x0,a.r.x1,hx0,hx1)>0.05&&ovl(a.r.y0,a.r.y1,hy0,hy1)>0.05){a.bad=true;warns.push(a.nm+' overlaps the hitting area');}});
+if($('v_space').value==='garage'){const g=$('v_gsz').value,ws=g==='1'?[9]:g==='2'?[16]:[16,9],cs=g==='3'?[W*0.28,W*0.75]:[W/2],dh=Math.min(7,H-0.6);
+ws.forEach((dw,i)=>{const x0=W-(cs[i]+dw/2+0.2),x1=W-(cs[i]-dw/2-0.2);
+stg.forEach(a=>{if(a.wl==='back'&&a.z0<dh&&ovl(a.r.x0,a.r.x1,x0,x1)>0.05){a.bad=true;warns.push(a.nm+' blocks a garage door opening');}});});}
+const stB=a=>{const wl=a.wl,uc=a.uc,w=a.w,d=a.d,key=a.key,bad=a.bad,col=c=>bad?RD:c;
+const seg=(len,sz)=>Math.max(1,Math.round(len/sz));
+if(key==='shelf'||key==='shallow'){const pc=col(0x7d848c),sc=col(0xb4bac1),ht=a.it.h,zs=[0.3,1.7,3.1,4.5,5.9];
+[uc-w/2+0.04,uc+w/2-0.04].forEach(x=>{[0.04,d-0.04].forEach(vd=>{mk(wl,x,0.07,vd-0.035,vd+0.035,0,ht,pc,{metalness:0.5,roughness:0.5});});});
+zs.forEach((z,i)=>{mk(wl,uc,w,0,d,z,z+0.04,sc,{metalness:0.4,roughness:0.5});
+if(i<4){const cn=Math.max(1,Math.floor(w/1.3)),bw=(w-0.2)/cn;for(let k=0;k<cn;k++){if((i+k)%4===3)continue;const bx=uc-w/2+0.1+(k+0.5)*bw,bh=0.8+((i+k)%3)*0.12;mk(wl,bx,bw-0.08,0.08,d-0.08,z+0.04,z+0.04+bh,bad?RD:TOTE[(i*3+k)%TOTE.length],{roughness:0.7});}}});return;}
+if(key==='basecab'){const cb=col(0x4a5663),ns=seg(w,2.5);
+mk(wl,uc,w-0.1,0.15,d-0.15,0,0.3,0x1d2024);
+mk(wl,uc,w,0,d,0.3,2.95,cb,{metalness:0.3,roughness:0.5});
+mk(wl,uc,w+0.02,0,d+0.06,2.95,3.1,bad?RD:0x8a6a45,{roughness:0.6});
+for(let k=0;k<=ns;k++)mk(wl,uc-w/2+k*w/ns,0.03,d,d+0.012,0.35,2.9,DK);
+mk(wl,uc,w,d,d+0.012,2.3,2.32,DK);
+for(let k=0;k<ns;k++){const x=uc-w/2+(k+0.5)*w/ns;mk(wl,x,0.35,d+0.012,d+0.05,2.55,2.6,SIL,{metalness:0.8,roughness:0.3});mk(wl,x,0.05,d+0.012,d+0.05,1.5,2.0,SIL,{metalness:0.8,roughness:0.3});}return;}
+if(key==='tallcab'){const cb=col(0x4a5663);
+mk(wl,uc,w-0.1,0.15,d-0.15,0,0.3,0x1d2024);
+mk(wl,uc,w,0,d,0.3,6.7,cb,{metalness:0.3,roughness:0.5});
+mk(wl,uc,0.03,d,d+0.012,0.35,6.65,DK);
+[-1,1].forEach(sg=>{mk(wl,uc+sg*0.2,0.05,d+0.012,d+0.05,3.0,3.8,SIL,{metalness:0.8,roughness:0.3});});return;}
+if(key==='wallcab'){const cb=col(0x5a6672),ns=seg(w,2);
+mk(wl,uc,w,0,d,a.z0,a.z1,cb,{metalness:0.3,roughness:0.5});
+for(let k=0;k<=ns;k++)mk(wl,uc-w/2+k*w/ns,0.03,d,d+0.012,a.z0+0.05,a.z1-0.05,DK);
+for(let k=0;k<ns;k++){const x=uc-w/2+(k+0.5)*w/ns;mk(wl,x+0.35,0.05,d+0.012,d+0.04,a.z0+0.2,a.z0+0.8,SIL,{metalness:0.8,roughness:0.3});}return;}
+if(key==='bench'){const lg=col(0x3d4047);
+[uc-w/2+0.15,uc+w/2-0.15].forEach(x=>{[0.15,d-0.15].forEach(vd=>{mk(wl,x,0.2,vd-0.1,vd+0.1,0,3.0,lg,{metalness:0.4,roughness:0.5});});});
+mk(wl,uc,w,0,d,0.5,0.58,col(0x6e747b),{metalness:0.4,roughness:0.5});
+mk(wl,uc+w/5,Math.min(1.6,w/3),0.25,d-0.25,0.58,1.3,bad?RD:TOTE[1],{roughness:0.7});
+mk(wl,uc,w+0.04,0,d+0.05,3.0,3.18,bad?RD:0x9a7448,{roughness:0.6});
+mk(wl,uc-w/4,1.2,0.5,1.2,3.18,3.7,bad?RD:0xb8322a,{roughness:0.5});
+mk(wl,uc+w/2-0.5,0.5,0.1,0.55,3.18,3.55,0x5d6269,{metalness:0.6,roughness:0.4});return;}
+if(key==='slat'){mk(wl,uc,w,0,0.1,a.z0,a.z0+3.75,col(0xcfd3d8),{roughness:0.6});
+for(let k=0;k<=3;k++)mk(wl,uc,w,0.1,0.112,a.z0+k*1.25,a.z0+k*1.25+0.03,0x6c7279);
+const cn=Math.max(1,Math.min(3,Math.floor(w/2)));
+for(let k=0;k<cn;k++){const x=uc-w/2+(k+0.5)*w/cn;mk(wl,x,0.07,0.1,0.2,a.z0+0.25,a.z0+3.2,0x8b6b43);mk(wl,x,0.8,0.1,0.22,a.z0+3.1,a.z0+3.3,0x54595f);}return;}
+if(key==='tchest'){
+[uc-w/2+0.2,uc+w/2-0.2].forEach(x=>{[0.3,d-0.2].forEach(vd=>{mk(wl,x,0.15,vd-0.075,vd+0.075,0,0.35,0x111111);});});
+mk(wl,uc,w,0.1,d,0.35,4.1,col(0xb3261e),{metalness:0.3,roughness:0.45});
+mk(wl,uc,w+0.02,0.05,d+0.03,4.1,4.2,0x2a2d31);
+for(let k=0;k<6;k++){const z=0.9+k*0.6;mk(wl,uc,w,d,d+0.012,z,z+0.02,DK);mk(wl,uc,w*0.5,d+0.012,d+0.05,z+0.3,z+0.35,SIL,{metalness:0.8,roughness:0.3});}return;}
+if(key==='bins'){const bw=Math.min(2.2,(w-0.2)/2);
+[[-1,0x2e5d3a],[1,0x2b4f86]].forEach(b=>{const x=uc+b[0]*(bw/2+0.05);mk(wl,x,bw,0.1,d,0,3.4,bad?RD:b[1],{roughness:0.7});mk(wl,x,bw+0.04,0.06,d+0.04,3.4,3.6,bad?RD:0x2a2d31,{roughness:0.7});});return;}
+if(key==='rack'){const zb=a.zb,fr=col(0x3d4249);
+mk(wl,uc,w,0,d,zb,zb+0.1,col(0x7d838b),{metalness:0.5,roughness:0.5});
+mk(wl,uc,w,0,0.1,zb,zb+0.25,fr);mk(wl,uc,w,d-0.1,d,zb,zb+0.25,fr);mk(wl,uc-w/2+0.05,0.1,0,d,zb,zb+0.25,fr);mk(wl,uc+w/2-0.05,0.1,0,d,zb,zb+0.25,fr);
+[uc-w/2+0.05,uc+w/2-0.05].forEach(x=>{[0.05,d-0.05].forEach(vd=>{mk(wl,x,0.1,vd-0.05,vd+0.05,zb+0.25,H,fr);});});
+if(H-zb>1.4){const cn=Math.max(1,Math.min(4,Math.floor((w-0.4)/2))),tw=(w-0.4)/cn;for(let k=0;k<cn;k++){mk(wl,uc-w/2+0.2+(k+0.5)*tw,tw-0.2,0.5,Math.min(d-0.3,1.9),zb+0.1,zb+1.1,bad?RD:TOTE[(k+1)%5],{roughness:0.7});}}return;}
+};
+stg.forEach(stB);
+gp=0;
+}
 const gxb=W/2+2.45*hs;
 if(B3){
 buildGolfer(gxb,gy,hs,gh);
