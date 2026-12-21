@@ -26,3 +26,24 @@ const PJ=[
 ["BenQ AK700ST",4000,.69,.83,3840,"4K",2884,2999,"16:9",["16:10","4:3"]],
 ["Optoma GT3900UHD",4000,.496,.496,3840,"4K",1425,1499,"16:9",["16:10","4:3"]],
 ["BenQ LK936ST",5000,.81,.89,3840,"4K",4899,4899,"16:9",["16:10","4:3"]]];
+// TIERS: used by the Hardware guide. First value is the tier (main, budget, premium, more), second is the short label.
+const TIER={
+"Garmin Approach R10":["budget","Budget pick"],
+"Square Golf Home Edition":["budget","Budget camera unit"],
+"Rapsodo MLM2PRO":["main","Best budget accuracy"],
+"FlightScope Mevo Gen2":["main","No subscription"],
+"SkyTrak ST MAX":["main","Best fit for tight rooms"],
+"Uneekor EYE MINI LITE":["main","Best for a dedicated sim room"],
+"Foresight GC3":["premium","Premium pick"],
+"Garmin Approach R50":["premium","Camera unit with screen"],
+"ProTee VX":["premium","Overhead, permanent"],
+"Uneekor EYE XR":["premium","Overhead, permanent"],
+"TruGolf APOGEE":["premium","Overhead, permanent"],
+"Foresight Falcon":["premium","Overhead, permanent"],
+"Uneekor EYE XO2":["premium","Overhead, permanent"],
+"TrackMan iO":["premium","Overhead, permanent"],
+"BenQ TH671ST":["budget","Budget pick"],
+"Optoma GT2400HDR":["main","Common 1080p pick"],
+"BenQ AK700ST":["main","Common 4K pick"],
+"BenQ LK936ST":["premium","Premium 4K laser"]
+};
