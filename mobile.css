@@ -16,11 +16,15 @@
 button{min-height:40px}
 #visual .nz button{min-width:44px !important;min-height:40px}
 #visual .vr summary{padding:12px 0}
-#v_cv{touch-action:pan-y !important}
+#v_cv{touch-action:none !important}
 }
 
 /* Short screens: do not pin the 3D view, it would cover the controls */
 @media(max-width:900px) and (max-height:599px){#visual .vcv{position:static !important}}
+
+/* Links inside our generated notes and the Bill of materials: readable on dark and light themes */
+#pane_bom a,.pnote a,#lmnote a{color:var(--acc);text-decoration:underline}
+#pane_bom input[type=checkbox]{accent-color:var(--acc)}
 
 /* Phones */
 @media(max-width:600px){
@@ -58,4 +62,19 @@ select{max-width:100%}
 #pane_bom td:nth-child(4)::before{content:"Line"}
 #pane_bom td:nth-child(5)::before{content:"Own"}
 #pane_bom td:nth-child(5) input{width:22px;height:22px}
+
+/* Costs people miss: each row becomes a card instead of a four-column table */
+#pane_costs table,#pane_costs tbody{display:block}
+#pane_costs thead,#pane_costs tr:has(th){display:none}
+#pane_costs tr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+#pane_costs td{display:block;border:0;padding:0 !important;width:auto !important;min-width:0}
+#pane_costs td:nth-child(1){grid-column:1;grid-row:1}
+#pane_costs td:nth-child(2){grid-column:2/4;grid-row:1;font-weight:600}
+#pane_costs td:nth-child(3){grid-column:2;grid-row:2;color:var(--mute)}
+#pane_costs td:nth-child(4){grid-column:3;grid-row:2}
+#pane_costs td:nth-child(5){grid-column:2/4;grid-row:3;color:var(--mute);font-size:.78rem;margin-top:4px}
+#pane_costs td:nth-child(3)::before{content:"Typical range";display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#pane_costs td:nth-child(4)::before{content:"Your price ($)";display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+#pane_costs input[type=number]{max-width:none !important;width:100%}
+#pane_costs input[type=checkbox]{width:22px;height:22px}
 }
