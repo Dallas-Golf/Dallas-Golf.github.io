@@ -15,18 +15,24 @@ var CAT={'Screen / enclosure':'enc','Turf / putting green':'trf','Hitting mat':'
 
 function buildLines(cid,label,amount){
 var out=[],mEl=g('b_'+cid+'_m');
+if(mEl&&mEl.value==='one'&&window.DIY&&window.DIY.auto){
+var dst={enc:'scr',flr:'floor',wal:'wall'}[cid];
+if(dst){var dl=window.DIY.rows.filter(function(r){return r.dest===dst&&r.total>0;}).map(function(r){return{name:r.item,qty:r.qty,unit:r.unit,price:r.price,line:r.total};});
+var ds=0;dl.forEach(function(l){ds+=l.line;});
+if(dl.length&&Math.abs(ds-amount)<=2)return dl;}}
 if(!mEl||mEl.value!=='item')return null;
 var k=0;
 for(var i=0;g('b_'+cid+'_'+i+'_q');i++){
 var p='b_'+cid+'_'+i,row=g(p+'_q').closest('tr'),q=val(p+'_q'),pr=val(p+'_p');
 if(g(p+'_q').disabled||q*pr<=0)continue;
 var cells=row.children;
-out.push({name:cells[0].textContent.trim(),qty:q,unit:cells[2]?cells[2].textContent.trim():'',price:pr,line:q*pr});}
+var lc=cells[0].cloneNode(true);Array.prototype.forEach.call(lc.querySelectorAll('select,button,.pnote,.pnote-wrap'),function(x){x.remove();});
+out.push({name:lc.textContent.trim(),qty:q,unit:cells[2]?cells[2].textContent.trim():'',price:pr,line:q*pr,info:window.PMGS_PRICES?window.PMGS_PRICES.row(cid+'_'+i):null});}
 for(var j=0;j<2;j++){var c='b_'+cid+'_c'+j;if(!g(c+'_q'))continue;var q2=val(c+'_q'),p2=val(c+'_p');
 if(q2*p2<=0)continue;var nm=g(c+'_n')?g(c+'_n').value.trim():'';out.push({name:nm||'Your own item',qty:q2,unit:'',price:p2,line:q2*p2});}
 if(cid==='enc'&&g('b_mode')&&g('b_mode').value==='kit'&&val('b_kitp')>0){
 var ks=g('b_kitsel'),kn=ks&&ks.value!==''?ks.options[ks.selectedIndex].text.replace(/\s+-\s+\$[\d,\.]+.*$/,''):'Sim-in-a-box kit';
-out.unshift({name:'Kit: '+kn,qty:1,unit:'each',price:val('b_kitp'),line:val('b_kitp')});}
+out.unshift({name:'Kit: '+kn,qty:1,unit:'each',price:val('b_kitp'),line:val('b_kitp'),info:window.PMGS_PRICES?window.PMGS_PRICES.kit():null});}
 var s=0;out.forEach(function(l){s+=l.line;});
 if(!out.length||Math.abs(s-amount)>1)return null;
 return out;}
@@ -44,7 +50,7 @@ var lab=r[0],amt=r[1];
 if(/^Subtotal/i.test(lab))return;
 if(/^Small items/i.test(lab)){if(amt>0)soft.lines.push({name:lab,qty:1,unit:'',price:amt,line:amt});return;}
 if(/^(Launch monitor|Projector|PC)/i.test(lab)){
-if(amt>0||/included/i.test(lab))gear.lines.push({name:lab,qty:1,unit:'each',price:amt,line:amt,note:amt>0?'':'in kit'});return;}
+if(amt>0||/included/i.test(lab)){var gi=null;if(window.PMGS_PRICES&&!/your price/i.test(lab)&&amt>0){gi=/^Launch/i.test(lab)?window.PMGS_PRICES.lm():(/^Projector/i.test(lab)?window.PMGS_PRICES.pj():null);}gear.lines.push({name:lab,qty:1,unit:'each',price:amt,line:amt,note:amt>0?'':'in kit',info:gi});}return;}
 if(/^Software/i.test(lab)){if(amt>0)soft.lines.push({name:lab,qty:1,unit:'',price:amt,line:amt});return;}
 if(amt<=0)return;
 var cid=CAT[lab],ex=cid&&g('b_push')&&g('b_push').checked?buildLines(cid,lab,amt):null;
@@ -74,13 +80,14 @@ var sub=gp.lines.reduce(function(s,l){return s+l.line;},0);
 h+='<div class="card bomg" style="overflow-x:auto"><h2>'+esc(gp.name)+' <span class="note" style="font-weight:400">'+money(sub)+'</span></h2><table><tr><th>Item</th><th>Qty</th><th style="text-align:right">Each</th><th style="text-align:right">Line</th><th>I own this</th></tr>';
 gp.lines.forEach(function(l){
 var own=!!owned[l.key];
-h+='<tr'+(own?' style="opacity:.5"':'')+'><td>'+esc(l.name)+'</td><td>'+(l.qty%1?l.qty.toFixed(1):l.qty)+(l.unit&&l.unit!=='each'?' '+esc(l.unit):'')+'</td><td style="text-align:right">'+(l.note||money2(l.price))+'</td><td style="text-align:right">'+(l.note||money2(l.line))+'</td><td><input type="checkbox" data-bk="'+esc(l.key)+'"'+(own?' checked':'')+' style="width:auto"></td></tr>';});
+var inf=l.info?'<br><span style="font-size:.74rem;opacity:.8">'+esc(l.info.product)+(l.info.retailer?' ('+esc(l.info.retailer)+')':'')+', '+esc(l.info.checked)+(l.info.maker?' &middot; <a href="'+esc(l.info.maker)+'" target="_blank" rel="noopener">Manufacturer</a>':'')+' &middot; <a href="'+esc(l.info.url)+'" target="_blank" rel="noopener">Search</a></span>':'';
+h+='<tr'+(own?' style="opacity:.5"':'')+'><td>'+esc(l.name)+inf+'</td><td>'+(l.qty%1?l.qty.toFixed(1):l.qty)+(l.unit&&l.unit!=='each'?' '+esc(l.unit):'')+'</td><td style="text-align:right">'+(l.note||money2(l.price))+'</td><td style="text-align:right">'+(l.note||money2(l.line))+'</td><td><input type="checkbox" data-bk="'+esc(l.key)+'"'+(own?' checked':'')+' style="width:auto"></td></tr>';});
 h+='</table></div>';});
 pane.innerHTML=h;}
 
 function csv(){
-var d=last||collect(),rows=[['Group','Item','Qty','Unit','Price each','Line total','Own already']];
-d.groups.forEach(function(gp){gp.lines.forEach(function(l){rows.push([gp.name,l.name,l.qty,l.unit,(Math.round(l.price*100)/100),(Math.round(l.line*100)/100),owned[gp.name+'|'+l.name]?'Yes':'No']);});});
+var d=last||collect(),rows=[['Group','Item','Qty','Unit','Price each','Line total','Own already','Product','Retailer','Price checked','Manufacturer link','Search link']];
+d.groups.forEach(function(gp){gp.lines.forEach(function(l){rows.push([gp.name,l.name,l.qty,l.unit,(Math.round(l.price*100)/100),(Math.round(l.line*100)/100),owned[gp.name+'|'+l.name]?'Yes':'No',l.info?l.info.product:'',l.info?l.info.retailer:'',l.info?l.info.checked:'',l.info?l.info.maker:'',l.info?l.info.url:'']);});});
 rows.push([]);rows.push(['','Build total','','','',d.buildTotal]);rows.push(['','Often-missed costs','','','',d.missedTotal]);rows.push(['','Grand total','','','',d.buildTotal+d.missedTotal]);
 var t=rows.map(function(r){return r.map(function(x){x=String(x==null?'':x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(',');}).join('\r\n');
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='planmygolfsim-bill-of-materials.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
