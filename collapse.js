@@ -17,8 +17,7 @@ var box=first.parentElement;box.classList.add('cgrid');first.classList.add('cfir
 Array.prototype.forEach.call(box.children,function(c,i){
 if(!c.classList||!c.classList.contains('card')||c===first)return;
 var h=c.firstElementChild;if(!h||h.tagName!=='H2')return;
-Array.prototype.forEach.call(c.querySelectorAll('*'),function(e){
-if(!e.children.length&&/^\s*Section total/i.test(e.textContent)){var t=e;while(t.parentElement&&t.parentElement!==c)t=t.parentElement;t.classList.add('sect-total');}});
+Array.prototype.forEach.call(c.querySelectorAll('[id^="cm_s"]'),function(e){var t=e;while(t.parentElement&&t.parentElement!==c)t=t.parentElement;t.classList.add('sect-total');});
 wire(c,'costs:'+h.textContent.trim());});}
 function run(){
 wire(document.getElementById('costcard'),'cost');
