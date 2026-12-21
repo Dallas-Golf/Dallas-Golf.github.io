@@ -31,6 +31,7 @@ const PJ=[
 const TIER={
 "Garmin Approach R10":["budget","Budget pick"],
 "Square Golf Home Edition":["budget","Budget camera unit"],
+"Square Golf Omni":["main","No-subscription camera unit"],
 "Rapsodo MLM2PRO":["main","Best budget accuracy"],
 "FlightScope Mevo Gen2":["main","No subscription"],
 "SkyTrak ST MAX":["main","Best fit for tight rooms"],
