@@ -72,8 +72,101 @@ cons:['Full club data needs a subscription ($494 a year, per the planner data).'
 vs:['Versus the SkyTrak ST MAX or EYE MINI LITE: about $2,300 more at sale prices for higher accuracy and portability.','Versus overhead units (EYE XR, ProTee VX): the GC3 costs $1,500 to $2,500 less, and works outdoors, but needs a side clearance and a lefty/righty move.','Versus the Mevo Gen2: more accurate and 3 ft less depth, but about $2,500 more.'],
 src:[['PlayBetter review','https://www.playbetter.com/blogs/golf-simulator-reviews/foresight-sports-gc3-review'],['Golf Simulator Advisor review','https://golfsimulatoradvisor.com/foresight-sports-gc3-launch-monitor-review/'],['Breaking Eighty review','https://breakingeighty.com/foresight-gc3-review'],['SimBay Verdict review','https://simbayverdict.com/reviews/foresight-gc3-review/']]}
 ]};
-HW.pj={title:'Projectors',intro:'Projector write-ups are next. The cards below show each model\'s specs from the planner.',guide:['Short-throw projectors (throw ratio about 0.5 to 0.9) fit in a typical garage or spare room.','Higher lumens help in rooms with light, and 4K shows sharper detail on a large screen.'],items:[]};
+HW.pj={title:'Projectors',intro:'The projector decides how sharp and bright the course looks, and where it can be mounted.',guide:['Throw distance is the screen width times the throw ratio. A 12 ft wide screen needs a projector about 6 ft away at a 0.5 ratio, 8.3 to 10 ft away at 0.69 to 0.83, and 9.7 to 10.7 ft away at 0.81 to 0.89.','Short-throw projectors let you mount behind the golfer and keep the swing and shadows clear. Fixed-lens units need an exact mounting spot, while zoom and lens shift forgive small errors.','Brightness matters more than resolution in rooms with light. Dark rooms can use 3,000 lumens, while lit rooms or big screens call for 4,000 or more.','Laser units last 20,000 to 30,000 hours with no lamp changes, and lamp units need a replacement lamp. 4K is sharper, but several owners say the step up from 1080p is small on a typical sim screen.'],items:[]};
 HW.tf={title:'Turf and mats',intro:'Turf and hitting mat write-ups are coming after projectors.',guide:[],items:[]};
+
+HW.pj.items=[
+{id:'benq-th671st',pj:'BenQ TH671ST',tier:'budget',tag:'Budget pick',
+short:'Low-cost 1080p lamp projector with zoom, best in a dark room.',
+overview:'A 1080p lamp-based short-throw projector rated at 3,000 lumens, with a 0.69 to 0.83 throw ratio, a 1.2x optical zoom, and 16.67 ms input lag.',
+best:'A first sim build in a room you can darken, where the projector hangs on the screen centerline and the screen is not very large.',
+skip:'Lit rooms, very large screens, or anyone who does not want to deal with lamp life.',
+pros:['Lowest price of the projectors listed, at about $830 to $850.','The zoom makes ceiling mounting more forgiving, and one builder found it much easier to mount than a fixed-lens rival.','Lamp life is rated up to 10,000 hours in eco modes.','Owners with 100 to 118 in screens report it works well.'],
+cons:['A lamp, not a laser, so brightness fades over time and the lamp eventually needs replacing.','Edges can look soft on very large screens. The data sheet gives clear focus only up to about 120 in, and one owner on a roughly 210 in screen had to choose between a sharp center and sharp edges.','3,000 lumens is the dimmest projector in the list, so ambient light washes it out.'],
+vs:['Versus the Optoma GT2400HDR: about $450 to $750 less, but 1,200 fewer lumens and a lamp instead of a laser.','Versus the Optoma ZW350ST: a similar price with true 1080p instead of WXGA, but a lamp instead of a laser.','Move up to a laser projector if you cannot fully darken the room or want no lamp upkeep.'],
+src:[['ProjectorCentral review','https://www.projectorcentral.com/BenQ-TH671ST-Review.htm'],['Golf Simulator Forum comparison','https://golfsimulatorforum.com/forum/build-your-own/projectors/201552-infocus-in138hdst-vs-benq-th671st-part-3-of-3-benq-th671st-review-the-winner'],['Reddit owner thread','https://www.reddit.com/r/Golfsimulator/comments/1950dum/benq_th671st/'],['Carl\u2019s Place listing','https://shop.carlofet.com/benq-th671st-golf-simulator-projector']]},
+{id:'optoma-gt2400hdr',pj:'Optoma GT2400HDR',tier:'main',tag:'Common 1080p pick',
+short:'Bright 1080p laser with very low lag at about $1,300.',
+overview:'A 1080p laser short-throw projector rated at 4,200 lumens with a 0.496 throw ratio and a 30,000-hour light source. It is rated for continuous operation and weighs just under 7 lb.',
+best:'Garages and spare rooms that need a bright, low-maintenance picture on a budget, with the projector mounted close to the screen.',
+skip:'Anyone who also wants a movie-quality home theater, since reviewers found video quality ordinary, or anyone who wants a built-in smart TV system.',
+pros:['WIRED rated it great for golf simulation, noting the large bright picture and accurate greens and blues.','8.4 ms input lag at 1080p and 120 Hz, so ball flight appears right after impact.','Laser light source means no lamp changes, and owners say it holds up well in a garage with some ambient light.','Costs far less than 4K models.'],
+cons:['Fixed lens with no optical zoom or lens shift, so placement has to be exact.','Movies and TV looked bland and gray in WIRED testing, and it has no smart TV platform and older HDMI ports.','It does not handle direct sunlight, and BenQ points out the higher offset is a disadvantage for golf sim mounting and that Optoma gives no color accuracy rating.'],
+vs:['Versus the BenQ TH671ST: brighter, laser, and about $450 to $750 more.','Versus the BenQ AH500ST: the BenQ costs about $400 to $700 more and is built around golf sim features, but both have a 0.5 throw ratio and 1080p.','Versus the BenQ AK700ST: about half the price, but 1080p instead of 4K, with no zoom.'],
+src:[['WIRED review','https://www.wired.com/review/optoma-gt2400hdr/'],['Rain or Shine listing','https://rainorshinegolf.com/products/optoma-gt2400hdr-laser-short-throw-projector'],['BenQ comparison (competitor view)','https://www.benq.com/en-us/golf-simulator-projector/knowledge/benq-ah500st-vs-optoma-gt2400hdr-review.html'],['Reddit owner thread','https://www.reddit.com/r/Golfsimulator/comments/1vdpnfj/optoma_gt2400hdr/']]},
+{id:'benq-ak700st',pj:'BenQ AK700ST',tier:'main',tag:'Common 4K pick',
+short:'4K laser with zoom and a golf mode, mounted about 12 to 13 ft back.',
+overview:'A 4K UHD laser short-throw projector with 4,000 lumens, a 0.69 to 0.83 throw ratio, motorized zoom and focus, a golf picture mode, and 95% Rec.709 color. It has a 20,000-hour laser.',
+best:'A dedicated sim room where you want 4K detail, accurate colors for grass and water, and an easy ceiling mount about 12 to 13 ft from the screen.',
+skip:'Tight rooms where the projector must sit very close to the screen, or buyers who expect auto screen fit to do all the work.',
+pros:['One owner on a 4 m wide screen found the image quality outstanding.','Motorized zoom and focus make setup easier, and one owner called the zoom very satisfactory.','BenQ publishes a 95% Rec.709 rating, which Optoma does not.','Multi-purpose: works for movies and sports as well.'],
+cons:['Owners say the auto screen fit does not work well and is not worth the extra cost, though manual edge adjustment works.','No optical lens shift, per BenQ\u2019s own comparison.','About $2,900, roughly double the cost of 1080p laser options.'],
+vs:['Versus the Optoma GT2400HDR: 4K and zoom for roughly $1,300 to $1,700 more.','Versus the BenQ AH700ST: the same throw and brightness, but 4K instead of 1080p.','Versus the BenQ LK936ST: about $1,900 less and 1,000 lumens dimmer, with no lens shift.'],
+src:[['BenQ guide for aboutGOLF','https://www.benq.com/en-us/golf-simulator-projector/knowledge/best-4k-projector-for-an-aboutgolf-simulator.html'],['Reddit owner thread','https://www.reddit.com/r/Golfsimulator/comments/1pgkii6/projector_recommendation/'],['Elite Sim Golf guide','https://elitesimgolf.com/blogs/new-writings/the-benq-ak700st-4k-laser-projector-a-beginner-s-guide-to-the-ultimate-golf-simulation']]},
+{id:'benq-lk936st',pj:'BenQ LK936ST',tier:'premium',tag:'Premium 4K laser',
+short:'5,100-lumen 4K laser for big screens and rooms you cannot darken.',
+overview:'A 4K UHD short-throw laser with 5,100 lumens, optical lens shift, a 0.81 to 0.89 throw ratio, 93% Rec.709 coverage and a 20,000-hour laser.',
+best:'Large screens and rooms with uncontrolled light, where brightness matters more than anything else and the budget allows about $4,900.',
+skip:'Anyone who is mainly paying for 4K. One owner upgraded from a budget 1080p projector and said the picture improvement was minimal, and that guests did not notice.',
+pros:['The brightest projector in the list, and the usual pick for bright rooms.','Optical lens shift gives more placement flexibility.','The short-throw lens helps avoid shadows from the golfer.','Doubles as a home theater projector.'],
+cons:['About $4,900.','Fan noise is noticeable in high-brightness modes and black levels are average.','Some owners prefer user picture settings to the golf mode, which can look dark.'],
+vs:['Versus the BenQ AK700ST: about $1,900 more for 1,000 more lumens and lens shift.','Versus 1080p lasers like the GT2400HDR: about $3,500 more, so pay for it only if you need the brightness or lens shift.','If you can mount farther back, one owner suggests a cheaper 1080p laser from Optoma or Panasonic instead.'],
+src:[['Simple Home Cinema review','https://simplehomecinema.com/2025/03/27/benq-lk936st-4k-hdr-short-throw-laser-projector-review-does-it-deliver-on-performance-and-versatility/'],['Golf Simulator Forum owner thread','https://golfsimulatorforum.com/forum/build-your-own/projectors/384163-benq-lk936st-not-worth-the-hype'],['Golf Simulator Blog guide','https://golfsim.blog/best-golf-simulator-projectors/'],['Carl\u2019s Place listing','https://shop.carlofet.com/benq-lk936st-golf-simulator-projector']]},
+{id:'optoma-zw350st',pj:'Optoma ZW350ST',tier:'more',tag:'Entry laser, WXGA',
+short:'The cheapest laser in the list, but only 1280 x 800.',
+overview:'A WXGA (1280 x 800) laser short-throw projector with 3,600 lumens, a fixed 0.521 throw ratio, a 115% offset and a 30,000-hour laser. A 100 in 16:10 image sits about 3.7 ft from the screen.',
+best:'Budget or secondary builds on screens up to roughly 120 in wide, where you want a laser without a big price.',
+skip:'Large premium screens, or anyone who wants crisp course detail. Resolution is about half of 1080p.',
+pros:['Lowest-priced laser, at about $815 to $910.','Laser means no lamp to replace.','ProjectorCentral lists golf simulation as a best use.'],
+cons:['Ball flight and course detail look visibly softer than on 1080p units.','No HDR or gaming mode.','For a few hundred dollars more, 1080p models like the GT2000HDR are the better value on a large screen.'],
+vs:['Versus the BenQ TH671ST: a laser and a similar price, but lower resolution.','Versus the Optoma GT2400HDR: about $400 to $800 less, with lower resolution and 600 fewer lumens.'],
+src:[['ProjectorCentral specs','https://www.projectorcentral.com/optoma-zw350st.htm'],['Northcourse listing','https://northcourse.golf/products/optoma-zw350st'],['Cubical Golfer guide','https://www.cubicalgolfer.com/best-golf-simulator-projectors/'],['Elite Sim Golf Optoma lineup','https://elitesimgolf.com/pages/optoma-1080p-short-throw-projectors']]},
+{id:'optoma-uhd35stx',pj:'Optoma UHD35STx',tier:'more',tag:'4K lamp projector',
+short:'4K on a lamp, with weak color but a very short throw.',
+overview:'A 4K DLP short-throw projector with a 0.5 throw ratio. It uses a lamp instead of a laser, rated at about 4,000 hours.',
+best:'Golf sim and gaming setups where 4K sharpness and a very short throw matter more than exact color.',
+skip:'Rooms with ambient light, or anyone who wants a laser and low upkeep.',
+pros:['True 4K at about $1,300 to $1,400.','Very short throw, with a 100 in image from about 44 in away.','Low input lag and a sharp image, per reviewers.'],
+cons:['Reviewers found the color performance poor, and bright greens lacking.','Rated at 3,600 lumens, but one test measured about 2,680 lumens in its brightest mode.','A lamp that lasts only about 4,000 hours, versus 20,000 to 30,000 for lasers.'],
+vs:['Versus the Optoma GT3900UHD: both are 0.5 throw 4K units, but the GT3900UHD uses a laser.','Versus a 1080p laser like the GT2400HDR: sharper, but dimmer and with a lamp.'],
+src:[['HomeTheaterReview','https://hometheaterreview.com/optoma-uhd35stx-short-throw-projector-review-4k-at-a-cost/'],['AVS Forum thread','https://www.avsforum.com/threads/golf-simulator-projector-optoma-gt1090hdrx-1080p-or-uhd35stx-4k.3269581/'],['BenQ comparison (competitor view)','https://www.benq.com/en-us/golf-simulator-projector/knowledge/4k-golfsim-projector-shootout-benqlk830st-vs-optomauhd35stx.html']]},
+{id:'viewsonic-ls711hd',pj:'ViewSonic LS711HD',tier:'more',tag:'Check availability',
+short:'4,200-lumen 1080p laser that may be discontinued.',
+overview:'A 1080p laser short-throw projector rated at 4,200 lumens with a 0.5 throw ratio. It has no optical zoom or lens shift.',
+best:'Builders who find one at a good price and can place the projector exactly.',
+skip:'Buyers who need dependable stock. ViewSonic\u2019s US page has shown it out of stock and at least one retailer treats it as discontinued.',
+pros:['Bright laser with 1080p at around $1,360.','One Reddit user paid about $800 after taxes.'],
+cons:['Availability is uncertain.','No zoom or lens shift, so placement has to be exact.'],
+vs:['Versus the Optoma GT2400HDR: very similar specs, and the Optoma is easier to find.'],
+src:[['Golf Simulator Blog guide','https://golfsim.blog/best-golf-simulator-projectors/'],['Reddit thread','https://www.reddit.com/r/SquareGolfUSA/comments/1k2v5jy/so_confused_on_what_to_get/']]},
+{id:'benq-ah500st',pj:'BenQ AH500ST',tier:'more',tag:'0.5 throw, golf-focused',
+short:'BenQ 1080p laser for small rooms, with golf-focused setup tools.',
+overview:'A 1080p laser with 4,000 lumens and a 0.5 throw ratio, built for small golf sim spaces. It has one-press quick focus, native aspect switching and a golf remote.',
+best:'Small rooms where the projector has to sit close to the screen and you want an easier install than a plain Optoma.',
+skip:'Budget builds, since it costs about $400 to $700 more than the similar GT2400HDR.',
+pros:['0.5 throw fits tight spaces.','One-press quick focus and a golf-optimized remote.','Screen fill allows switching between native aspect ratios.','BenQ says it makes a larger image without tilting the projector (BenQ\u2019s own comparison).'],
+cons:['Costs more than 1080p rivals with similar throw and brightness.','No optical zoom.'],
+vs:['Versus the Optoma GT2400HDR: more golf-specific setup tools for about $400 to $700 more.','Versus the BenQ AH700ST: shorter throw for tighter rooms, but no zoom and no auto screen fit.'],
+src:[['BenQ AH500ST page','https://www.benq.com/en-us/projector/golf/ah500st.html'],['BenQ comparison (competitor view)','https://www.benq.com/en-us/golf-simulator-projector/knowledge/benq-ah500st-vs-optoma-gt2400hdr-review.html'],['Shop Indoor Golf listing','https://shopindoorgolf.com/products/benq-ah500st-golf-simulator-projector']]},
+{id:'benq-ah700st',pj:'BenQ AH700ST',tier:'more',tag:'Auto screen fit',
+short:'1080p laser with zoom and auto screen fit, for easier installs.',
+overview:'A 1080p laser with 4,000 lumens, a 0.69 to 0.83 throw ratio, 1.2x optical zoom, a motorized lens and 95% Rec.709 color. It has Auto Screen Fit for 16:9, 16:10, 4:3 and 1:1 screens, and a 20,000-hour laser.',
+best:'Builders who want an easy, flexible ceiling install behind the golfer with a golf-focused feature set.',
+skip:'Tight rooms where the projector must sit very close to the screen, and anyone wanting 4K.',
+pros:['Auto Screen Fit, a golf remote and a 3D planner from BenQ to find the mounting position.','Input lag is 16.7 ms at 1080p and 120 Hz.','Retailers list it around $2,300.'],
+cons:['Owners of the related AK700ST report that auto fit does not always work well.','Costs about $700 to $1,000 more than 1080p lasers like the GT2400HDR.'],
+vs:['Versus the BenQ AK700ST: same throw and brightness, but 1080p instead of 4K, for about $600 less.','Versus the Optoma GT2400HDR: zoom, easier setup and color specs for about $700 to $1,000 more.'],
+src:[['BenQ AH700ST page','https://www.benq.com/en-us/projector/golf/ah700st.html'],['Carl\u2019s Place listing','https://shop.carlofet.com/benq-ah700st-golf-simulator-projector']]},
+{id:'optoma-gt3900uhd',pj:'Optoma GT3900UHD',tier:'more',tag:'4K laser, 0.5 throw',
+short:'4K laser with a 0.5 throw ratio at about $1,450.',
+overview:'A true 4K UHD short-throw laser with 4,000 lumens (ISO), a 0.49 throw ratio, a 30,000-hour laser, HDR, and a golf sim picture mode. Input lag is 4.2 ms at 1080p and 240 Hz and 16.9 ms at 4K and 60 Hz.',
+best:'Builders who want 4K from a laser in a tight space, at a much lower price than BenQ 4K models.',
+skip:'Anyone who wants a long track record. BenQ noted no third-party reviews when it wrote its comparison, and the Amazon listing is 3.8 out of 5 on 10 ratings.',
+pros:['4K laser at about $1,425 to $1,500, about half the price of the AK700ST.','Fast response for gaming.','Brightness stated on the more generous ISO scale.'],
+cons:['Only 15% keystone correction, per BenQ, and no published color accuracy figure.','Few independent reviews so far.'],
+vs:['Versus the Optoma UHD35STx: also 4K at 0.5 throw, but a laser instead of a lamp.','Versus the BenQ AK700ST: much cheaper, but a shorter throw with no zoom and no published color accuracy.'],
+src:[['ProjectorCentral specs','https://www.projectorcentral.com/optoma-gt3900uhd.htm'],['Amazon listing','https://www.amazon.com/Optoma-GT3900UHD-Projector-Simulator-Compatible/dp/B0H8WW98GV'],['BenQ comparison (competitor view)','https://www.benq.com/en-us/golf-simulator-projector/knowledge/4k-short-throw-golf-simulator-projector-tight-spaces.html']]}
+];
 var g=function(i){return document.getElementById(i);};
 var money=function(n){return '$'+Math.round(n).toLocaleString();};
 function tierOf(name,def){return(typeof TIER!=='undefined'&&TIER[name])?TIER[name][0]:def;}
@@ -102,32 +195,40 @@ function img(id){return '<img src="images/hardware/'+id+'.jpg" alt="" onerror="t
 var pane=document.createElement('div');pane.id='pane_hw';pane.style.cssText='display:none;max-width:980px';
 var wrap=document.querySelector('.wrap');if(!wrap)return;wrap.appendChild(pane);
 var state={sec:'lm',id:null};
-function cardHTML(x,sec){return '<div class="card" style="cursor:pointer;margin:0" data-open="'+x.id+'">'+img(x.id)+'<b>'+(x.name||x.lm)+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0">'+x.short+'</p><span class="note">Open details</span></div>';}
-function pjCards(){
-if(typeof PJ==='undefined')return '';
-var out='';
-[['main','Most common picks'],['budget','Budget picks'],['premium','Premium units'],['more','More options']].forEach(function(gp){
-var arr=PJ.filter(function(p){return tierOf(p[0],'more')===gp[0];});if(!arr.length)return;
-out+='<h2 style="margin-top:12px">'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(p){return '<div class="card" style="margin:0"><b>'+p[0]+'</b><br><span class="note">'+tagOf(p[0],'')+'</span><br><span class="note">'+p[1]+' lumens, '+p[5]+', throw ratio '+(p[2]===p[3]?p[2]:p[2]+' to '+p[3])+'</span><p style="margin:6px 0">'+(p[6]==null?'Price not listed':range(p[6],p[7]))+'</p></div>';}).join('')+'</div>';});
+function cardHTML(x,sec){return '<div class="card" style="cursor:pointer;margin:0" data-open="'+x.id+'">'+img(x.id)+'<b>'+(x.name||x.lm||x.pj)+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0">'+x.short+'</p><span class="note">Open details</span></div>';}
+function pjData(name){if(typeof PJ==='undefined')return null;for(var i=0;i<PJ.length;i++){if(PJ[i][0]===name)return PJ[i];}return null;}
+function pjItems(){
+var out=HW.pj.items.map(function(x){x.tier=tierOf(x.pj,x.tier);x.tag=tagOf(x.pj,x.tag);return x;}),have={};
+out.forEach(function(x){have[x.pj]=1;});
+if(typeof PJ!=='undefined')PJ.forEach(function(p){if(have[p[0]])return;
+out.push({id:p[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pj:p[0],tier:tierOf(p[0],'more'),tag:tagOf(p[0],'More options'),short:p[1]+' lumens, '+p[5]+'. '+(p[6]==null?'Price not listed.':range(p[6],p[7])+'.'),overview:p[0]+' is a '+p[5]+' short-throw projector rated at '+p[1]+' lumens.',best:'',skip:'',pros:[],cons:[],vs:[],src:[],auto:true});});
 return out;}
+function pjSpec(p){
+if(!p)return '';
+var sw=(g('sw')&&parseFloat(g('sw').value)>0)?parseFloat(g('sw').value):12,usedPlan=(g('sw')&&parseFloat(g('sw').value)>0);
+var d0=sw*p[2],d1=sw*p[3];
+var rows=[['Brightness',p[1].toLocaleString()+' lumens'],['Resolution',p[5]+' ('+p[4]+' px wide)'],['Throw ratio',p[2]===p[3]?String(p[2]):p[2]+' to '+p[3]],['Price',p[6]==null?'Not listed':range(p[6],p[7])],['Native shape',p[8]],['Also supports',p[9]?p[9].join(', '):'']
+,['Distance for a '+sw+' ft wide screen'+(usedPlan?' (your Plan screen)':''),(d0===d1?d0.toFixed(1):d0.toFixed(1)+' to '+d1.toFixed(1))+' ft from the screen']];
+return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+rows.filter(function(r){return r[1];}).map(function(r){return '<tr style="border-top:1px solid #ddd"><td style="padding:4px 8px 4px 0;opacity:.7;white-space:nowrap">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';}
 function render(){
 var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
 [['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'"'+(s===t[0]?' class="on"':'')+'>'+t[1]+'</button>';});
 h+='</div></div>';
-if(s==='lm'&&state.id){var x=lmItems().filter(function(q){return q.id===state.id;})[0];
-if(x){var m=lmData(x.lm);
-h+='<div class="card"><button data-back="1">Back to launch monitors</button><h2 style="margin-top:10px">'+x.lm+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+specTable(m)+'</div>';
-h+='<div class="card"><h2>Best suited for</h2><p>'+x.best+'</p>'+(x.skip?'<h2>Skip it if</h2><p>'+x.skip+'</p>':'')+'</div>';
+var it=s==='lm'?lmItems():s==='pj'?pjItems():[];
+var nm=function(q){return q.lm||q.pj;};
+if(state.id&&it.length){var x=it.filter(function(q){return q.id===state.id;})[0];
+if(x){var spec=s==='lm'?specTable(lmData(x.lm)):pjSpec(pjData(x.pj));
+h+='<div class="card"><button data-back="1">Back to '+(s==='lm'?'launch monitors':'projectors')+'</button><h2 style="margin-top:10px">'+nm(x)+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+spec+'</div>';
+if(x.best)h+='<div class="card"><h2>Best suited for</h2><p>'+x.best+'</p>'+(x.skip?'<h2>Skip it if</h2><p>'+x.skip+'</p>':'')+'</div>';
 if(x.pros.length)h+='<div class="card"><h2>Strengths</h2>'+list(x.pros)+'<h2>Limits</h2>'+list(x.cons)+'</div>';
 if(x.vs.length)h+='<div class="card"><h2>When to choose it over others</h2>'+list(x.vs)+'</div>';
 if(x.auto)h+='<div class="card"><p class="note">A detailed write-up for this model is not done yet. The specs above come from the planner.</p></div>';
 if(x.src.length)h+='<div class="card"><h2>Sources</h2>'+list(x.src.map(function(r){return '<a href="'+r[1]+'" target="_blank" rel="noopener">'+r[0]+'</a>';}))+'</div>';
 pane.innerHTML=h;return;}}
-if(s==='lm'){var it=lmItems();
-h+='<div class="card"><h2>How to choose</h2>'+list(HW.lm.guide)+'</div>';
-[['main','Most common picks'],['budget','Budget picks'],['premium','Premium and overhead units'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
+if(s==='lm'||s==='pj'){
+h+='<div class="card"><h2>How to choose</h2>'+list(HW[s].guide)+'</div>';
+[['main','Most common picks'],['budget','Budget picks'],['premium',s==='lm'?'Premium and overhead units':'Premium units'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
 h+='<div class="card"><h2>'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(q){return cardHTML(q);}).join('')+'</div></div>';});}
-else if(s==='pj'){h+='<div class="card"><h2>Projectors</h2><p class="note">'+HW.pj.intro+'</p>'+list(HW.pj.guide)+pjCards()+'</div>';}
 else{h+='<div class="card"><h2>Turf and mats</h2><p class="note">'+HW.tf.intro+'</p></div>';}
 pane.innerHTML=h;}
 pane.addEventListener('click',function(e){
@@ -146,5 +247,5 @@ tabs.forEach(function(x){x.className='tab';});tab.className='tab on';
 pane.style.display='';render();}
 tab.addEventListener('click',function(){state.id=null;show();});
 tabs.forEach(function(x){x.addEventListener('click',function(){pane.style.display='none';tab.className='tab';});});
-if(/^#hw\//.test(location.hash)){state.id=location.hash.slice(4);show();}
+if(/^#hw\//.test(location.hash)){state.id=location.hash.slice(4);if(pjItems().some(function(q){return q.id===state.id;}))state.sec='pj';show();}
 })();
