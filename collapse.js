@@ -19,11 +19,13 @@ if(!c.classList||!c.classList.contains('card')||c===first)return;
 var h=c.firstElementChild;if(!h||h.tagName!=='H2')return;
 Array.prototype.forEach.call(c.querySelectorAll('[id^="cm_s"]'),function(e){var t=e;while(t.parentElement&&t.parentElement!==c)t=t.parentElement;t.classList.add('sect-total');});
 wire(c,'costs:'+h.textContent.trim());});}
+function logo(){
+var nav=document.getElementById('sidenav'),h=document.querySelector('.wrap>h1');
+if(!nav||!h||h.parentNode===nav)return;
+nav.insertBefore(h,nav.firstChild);}
 function run(){
 wire(document.getElementById('costcard'),'cost');
-var lm=document.getElementById('lm'),pj=document.getElementById('pj');
-wire(lm&&lm.parentNode,'lm');wire(pj&&pj.parentNode,'pj');
-costs();}
+costs();logo();}
 run();setTimeout(run,300);setTimeout(run,1200);
 var tm=null;
 function watch(){var p=document.getElementById('pane_costs');if(!p){setTimeout(watch,500);return;}
