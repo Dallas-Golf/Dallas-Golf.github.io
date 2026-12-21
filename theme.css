@@ -61,3 +61,15 @@ td:first-child,th:first-child{padding-left:6px}
 .card{padding:10px}
 #room,#sizes{height:auto}
 }
+
+/* Costs tab: two columns, tighter rows, folded sections still show their total */
+.cgrid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;max-width:none !important}
+.cgrid>.card{margin:0 !important;min-width:0}
+.cgrid>.cfirst{grid-column:1/-1}
+#pane_costs th,#pane_costs td{padding:3px 5px}
+#pane_costs td:first-child,#pane_costs th:first-child{width:1%;padding-left:2px;padding-right:2px}
+#pane_costs input[type=number]{max-width:96px;padding:3px 6px}
+#pane_costs input[type=checkbox]{width:auto;accent-color:var(--acc)}
+#pane_costs .note{margin:2px 0}
+.card.cc.closed>.sect-total.sect-total{display:block !important}
+@media(max-width:1100px){.cgrid{grid-template-columns:1fr}}
