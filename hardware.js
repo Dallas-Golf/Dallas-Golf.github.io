@@ -67,14 +67,16 @@ HW.pj={title:'Projectors',intro:'Projector write-ups are next. The cards below s
 HW.tf={title:'Turf and mats',intro:'Turf and hitting mat write-ups are coming after projectors.',guide:[],items:[]};
 var g=function(i){return document.getElementById(i);};
 var money=function(n){return '$'+Math.round(n).toLocaleString();};
+function tierOf(name,def){return(typeof TIER!=='undefined'&&TIER[name])?TIER[name][0]:def;}
+function tagOf(name,def){return(typeof TIER!=='undefined'&&TIER[name]&&TIER[name][1])?TIER[name][1]:def;}
 function lmData(name){if(typeof LM==='undefined')return null;for(var i=0;i<LM.length;i++){if(LM[i][0]===name)return LM[i];}return null;}
 function range(a,b,u){if(a==null)return 'Not listed';if(a===b)return money(a)+(u||'');return money(a)+' to '+money(b)+(u||'');}
 function lmItems(){
-var out=HW.lm.items.slice(),have={};
+var out=HW.lm.items.map(function(x){x.tier=tierOf(x.lm,x.tier);x.tag=tagOf(x.lm,x.tag);return x;}),have={};
 out.forEach(function(x){have[x.lm]=1;});
 if(typeof LM!=='undefined')LM.forEach(function(m){if(have[m[0]])return;
 var over=m[9]==='overhead';
-out.push({id:m[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),lm:m[0],tier:'more',tag:over?'Overhead, permanent':m[4]>=3000?'Premium':'More options',
+out.push({id:m[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),lm:m[0],tier:tierOf(m[0],'more'),tag:tagOf(m[0],over?'Overhead, permanent':m[4]>=3000?'Premium':'More options'),
 short:m[1]+'. '+range(m[4],m[5])+'.',
 overview:m[0]+' is a '+m[1].toLowerCase()+' launch monitor.'+(m[8]?' Notes: '+m[8]+'.':''),
 best:over?'A permanent sim room with about '+(m[12]||9)+' ft of ceiling, where you want the unit out of the way.':'Builders who want this style of unit in the '+range(m[4],m[5])+' range.',
@@ -94,7 +96,11 @@ var state={sec:'lm',id:null};
 function cardHTML(x,sec){return '<div class="card" style="cursor:pointer;margin:0" data-open="'+x.id+'">'+img(x.id)+'<b>'+(x.name||x.lm)+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0">'+x.short+'</p><span class="note">Open details</span></div>';}
 function pjCards(){
 if(typeof PJ==='undefined')return '';
-return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+PJ.map(function(p){return '<div class="card" style="margin:0"><b>'+p[0]+'</b><br><span class="note">'+p[1]+' lumens, '+p[5]+', throw ratio '+(p[2]===p[3]?p[2]:p[2]+' to '+p[3])+'</span><p style="margin:6px 0">'+(p[6]==null?'Price not listed':range(p[6],p[7]))+'</p></div>';}).join('')+'</div>';}
+var out='';
+[['main','Most common picks'],['budget','Budget picks'],['premium','Premium units'],['more','More options']].forEach(function(gp){
+var arr=PJ.filter(function(p){return tierOf(p[0],'more')===gp[0];});if(!arr.length)return;
+out+='<h2 style="margin-top:12px">'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(p){return '<div class="card" style="margin:0"><b>'+p[0]+'</b><br><span class="note">'+tagOf(p[0],'')+'</span><br><span class="note">'+p[1]+' lumens, '+p[5]+', throw ratio '+(p[2]===p[3]?p[2]:p[2]+' to '+p[3])+'</span><p style="margin:6px 0">'+(p[6]==null?'Price not listed':range(p[6],p[7]))+'</p></div>';}).join('')+'</div>';});
+return out;}
 function render(){
 var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
 [['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'" style="padding:6px 12px;cursor:pointer;'+(s===t[0]?'font-weight:700;border:2px solid #1f8a3d':'')+'">'+t[1]+'</button>';});
@@ -108,10 +114,10 @@ if(x.vs.length)h+='<div class="card"><h2>When to choose it over others</h2>'+lis
 if(x.auto)h+='<div class="card"><p class="note">A detailed write-up for this model is not done yet. The specs above come from the planner.</p></div>';
 if(x.src.length)h+='<div class="card"><h2>Sources</h2>'+list(x.src.map(function(r){return '<a href="'+r[1]+'" target="_blank" rel="noopener">'+r[0]+'</a>';}))+'</div>';
 pane.innerHTML=h;return;}}
-if(s==='lm'){var it=lmItems(),mn=it.filter(function(q){return q.tier==='main';}),mo=it.filter(function(q){return q.tier!=='main';});
+if(s==='lm'){var it=lmItems();
 h+='<div class="card"><h2>How to choose</h2>'+list(HW.lm.guide)+'</div>';
-h+='<div class="card"><h2>Most common picks</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+mn.map(function(q){return cardHTML(q);}).join('')+'</div></div>';
-h+='<div class="card"><h2>More options and premium units</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+mo.map(function(q){return cardHTML(q);}).join('')+'</div></div>';}
+[['main','Most common picks'],['budget','Budget picks'],['premium','Premium and overhead units'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
+h+='<div class="card"><h2>'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(q){return cardHTML(q);}).join('')+'</div></div>';});}
 else if(s==='pj'){h+='<div class="card"><h2>Projectors</h2><p class="note">'+HW.pj.intro+'</p>'+list(HW.pj.guide)+pjCards()+'</div>';}
 else{h+='<div class="card"><h2>Turf and mats</h2><p class="note">'+HW.tf.intro+'</p></div>';}
 pane.innerHTML=h;}
