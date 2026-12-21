@@ -1,0 +1,63 @@
+/* theme.css - load LAST (after buttons.css). Look and density only; no layout logic changes. */
+:root{--bg:#f1f3ef;--card:#ffffff;--ink:#1b2a20;--mute:#5b6a60;--line:#dce1d9;--acc:#2e7d46;--acc2:#e8f3ea;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#18211b;--ink:#e8efe9;--mute:#9db0a1;--line:#2c3a31;--acc:#5fbf7c;--acc2:#1f3326;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25)}}
+html{scroll-behavior:smooth;scroll-padding-top:58px}
+body{font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1600px;padding:0 12px 24px}
+
+/* Header and navigation: tab bar stays visible while you scroll */
+h1{margin:0 !important;padding:8px 0 4px}
+.tabs{position:sticky;top:0;z-index:40;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px !important;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;white-space:nowrap;padding:6px 14px;border-radius:999px;font-size:.86rem;font-weight:600;cursor:pointer;user-select:none;transition:background .12s,color .12s,border-color .12s}
+.tab.off{opacity:1;color:var(--mute)}
+.tab.off:hover{background:var(--acc2);color:var(--ink);border-color:var(--acc)}
+.tab.on{box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* Cards and type */
+.card{border-radius:12px;box-shadow:var(--shadow);padding:12px 14px}
+h2{font-size:.98rem;font-weight:700;letter-spacing:.01em}
+.grid>.card:first-child{top:58px !important;max-height:calc(100vh - 70px) !important;scrollbar-width:thin}
+.grid>.card:first-child h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+.grid>.card:first-child h2:first-child{border-top:0;padding-top:0;margin-top:0}
+label{font-size:.74rem;font-weight:600;letter-spacing:.01em}
+input,select{border-radius:8px;transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.note{line-height:1.35}
+
+/* Tables */
+table{font-size:.82rem}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tbody tr:hover td,table tr:hover>td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+td:first-child,th:first-child{padding-left:6px}
+
+/* Results row: equal-height cards instead of one short card next to a tall one */
+.grid>div:nth-child(2){align-items:stretch !important}
+#room,#sizes{height:100%}
+#pj,#lm{overflow-x:auto}
+
+/* Collapsible cards (collapse.js adds the chevron and the .closed class) */
+.card.cc>h2:first-child{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+.card.cc>h2:first-child::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+.card.cc.closed>h2:first-child::after{transform:rotate(-45deg)}
+.card.cc.closed>*:not(h2:first-child){display:none !important}
+.card.cc.closed{padding-bottom:10px}
+.card.cc.closed>h2:first-child{margin-bottom:0}
+
+/* Room view accordions: tighter and easier to scan */
+#visual .vr details{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:0 0 6px;background:color-mix(in srgb,var(--card) 92%,var(--ink) 4%)}
+#visual .vr details[open]{padding-bottom:8px;border-color:var(--acc)}
+#visual .vr summary{padding:7px 0;font-size:.9rem;font-weight:600;list-style-position:inside}
+#visual .vr summary:hover{color:var(--acc)}
+#visual canvas{border-radius:10px !important}
+#visual .vcv button{margin:0 2px 4px 0}
+
+/* Phone */
+@media(max-width:850px){.grid>.card:first-child{top:auto !important;max-height:none !important}}
+@media(max-width:600px){
+.wrap{padding:0 8px 20px}
+.tabs{margin:0 -8px 8px !important;padding:6px 8px}
+.tab{padding:6px 12px;font-size:.82rem}
+.card{padding:10px}
+#room,#sizes{height:auto}
+}
