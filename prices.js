@@ -22,10 +22,43 @@ if(m)return{text:'price listed '+m[1]+' '+m[2],old:false};
 return{text:'price checked '+CHECKED,old:false};}
 function info(name,price,retailer){
 var d=dateFor(name,retailer||'');
-return{product:name,price:price,retailer:retailer||'',checked:d.text,url:urlFor(retailer,name)};}
+return{product:name,price:price,retailer:retailer||'',checked:d.text,url:urlFor(retailer,name),maker:makerFor(name)};}
 function lineHtml(i,label){
-return '<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin-top:3px">'+esc(cap(i.checked))+(i.retailer?' ('+esc(i.retailer)+')':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+(label||'Search for it')+'</a>'+esc(ageNote())+'</span>';}
+return '<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin-top:3px">'+esc(cap(i.checked))+(i.retailer?' ('+esc(i.retailer)+')':'')+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Manufacturer site</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+(label||'Search for it')+'</a>'+esc(ageNote())+'</span>';}
 
+var MAKER=[
+[/Holy Grail Hitting Strip V2/i,'https://gunghogolf.com/products/holy-grail-hitting-strip-v2'],
+[/Holy Grail Hitting Strip PLUS/i,'https://gunghogolf.com/products/holy-grail-hitting-strip-plus'],
+[/Holy Grail Hitting Strip, custom/i,'https://gunghogolf.com/products/holy-grail-hitting-strip-custom-size'],
+[/Holy Grail/i,'https://gunghogolf.com/collections/holy-grail-mats'],
+[/SwingTurf/i,'https://rainorshinegolf.com/products/swingturf-golf-mat'],
+[/Rain or Shine/i,'https://rainorshinegolf.com/'],
+[/Ace HiQ/i,'https://aceindoorgolf.com/products/custom-size-hiq-screen'],
+[/Carl.s Place Standard/i,'https://shop.carlofet.com/standard-golf-impact-screens'],
+[/Carl.s Place/i,'https://shop.carlofet.com/'],
+[/Fiberbuilt/i,'https://fiberbuiltgolf.com/collections/hitting-mats'],
+[/Real Feel/i,'https://www.realfeelgolfmats.com/product/country-club-elite-real-feel-golf-mat/'],
+[/BeaverTail|Beaver Tail/i,'https://truebirdie.com/'],
+[/TrueStrike/i,'https://truestrike.com/'],
+[/GrassTex|Money Putt/i,'https://grass-tex.com/product/money-putt/'],
+[/SYNLawn/i,'https://www.synlawn.com/'],
+[/SIGPRO/i,'https://shopindoorgolf.com/collections/golf-impact-screens'],
+[/Foresight GC3|GC3/i,'https://www.foresightsports.com/products/gc3'],
+[/Foresight/i,'https://www.foresightsports.com/'],
+[/SkyTrak/i,'https://www.skytrakgolf.com/products/stmax'],
+[/Rapsodo/i,'https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator'],
+[/Square Golf/i,'https://squaregolf.com/'],
+[/Uneekor/i,'https://uneekor.com/en-us'],
+[/ProTee/i,'https://proteelaunchmonitors.com/'],
+[/TruGolf|APOGEE/i,'https://trugolf.com/launch-monitors/apogee/'],
+[/Garmin/i,'https://www.garmin.com/en-US/c/golf/'],
+[/FlightScope/i,'https://flightscope.com/'],
+[/TrackMan/i,'https://www.trackman.com/'],
+[/BenQ/i,'https://www.benq.com/en-us/'],
+[/Optoma/i,'https://www.optomausa.com/'],
+[/ViewSonic/i,'https://www.viewsonic.com/us/'],
+[/VIVO/i,'https://vivo-us.com/']];
+function makerFor(name){for(var i=0;i<MAKER.length;i++)if(MAKER[i][0].test(name))return MAKER[i][1];return '';}
 var rows={};
 function rowList(k){
 if(typeof CMAP!=='undefined'&&CMAP[k]&&typeof CATALOG!=='undefined')return CATALOG[CMAP[k]];
@@ -61,7 +94,7 @@ if(i>=0)row=list[i];
 else if(typeof BALP!=='undefined'&&BALP&&BALP[balKey]){for(var k=0;k<list.length;k++)if(list[k][0]===BALP[balKey].n)row=list[k];}
 if(!row)return null;
 var nr=NOT_RECHECKED[row[0]];
-return{product:row[0],retailer:'',checked:nr?'price not re-checked since the earlier guide':'price checked '+CHECKED,url:'https://www.google.com/search?q='+encodeURIComponent(row[0]+' buy')};}
+return{product:row[0],retailer:'',checked:nr?'price not re-checked since the earlier guide':'price checked '+CHECKED,url:'https://www.google.com/search?q='+encodeURIComponent(row[0]+' buy'),maker:makerFor(row[0])};}
 var lmI=function(){return typeof LM!=='undefined'?gearInfo('c_lmsel','c_lm',LM,'m'):null;};
 var pjI=function(){return typeof PJ!=='undefined'?gearInfo('c_pjsel','c_pj',PJ,'p'):null;};
 function addGear(selId,fn){
@@ -69,7 +102,7 @@ var s=g(selId);if(!s)return;
 var w=document.createElement('div');w.id=selId+'_pn';
 var anchor=s.parentNode.querySelector('input');
 s.insertAdjacentElement('afterend',w);
-function upd(){var i=fn();w.innerHTML=i?'<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin:3px 0">'+esc(cap(i.checked))+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">Search for it</a>'+esc(ageNote())+'</span>':'';}
+function upd(){var i=fn();w.innerHTML=i?'<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin:3px 0">'+esc(cap(i.checked))+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Manufacturer site</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">Search for it</a>'+esc(ageNote())+'</span>':'';}
 s.addEventListener('change',upd);
 var co=g('costout');if(co&&window.MutationObserver)new MutationObserver(function(){setTimeout(upd,0);}).observe(co,{childList:true,subtree:true});
 upd();}
