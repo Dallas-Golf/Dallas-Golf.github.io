@@ -1,0 +1,61 @@
+/* mobile.css - load LAST, after theme.css. Phone and tablet only; desktop is unchanged. */
+
+/* Top menu strip (phones and small tablets) */
+@media(max-width:800px){
+#sidenav{align-items:center;gap:6px !important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#sidenav::-webkit-scrollbar{display:none}
+#sidenav h1{display:block !important;flex:0 0 auto;padding:0 8px 0 0 !important;border:0 !important}
+#sidenav h1 img{height:28px !important;width:auto !important;max-width:none !important}
+#sidenav .tab{flex:0 0 auto;padding:9px 12px !important}
+#sharebox{flex:0 0 auto;flex-wrap:nowrap !important;margin:0 0 0 4px !important;padding-left:8px;border-left:1px solid var(--line)}
+#sharebox button{white-space:nowrap}
+}
+
+/* Touch screens: bigger tap targets */
+@media(pointer:coarse){
+button{min-height:40px}
+#visual .nz button{min-width:44px !important;min-height:40px}
+#visual .vr summary{padding:12px 0}
+#v_cv{touch-action:pan-y !important}
+}
+
+/* Short screens: do not pin the 3D view, it would cover the controls */
+@media(max-width:900px) and (max-height:599px){#visual .vcv{position:static !important}}
+
+/* Phones */
+@media(max-width:600px){
+input,select,textarea{font-size:16px !important}
+select{max-width:100%}
+#pane_costs .card,#d_out{overflow-x:auto}
+
+/* Build tab: each itemized row becomes a small card */
+#pane_build [id$="_it"]{overflow:visible !important}
+#pane_build [id$="_it"] table,#pane_build [id$="_it"] tbody{display:block}
+#pane_build [id$="_it"] tr:first-child{display:none}
+#pane_build [id$="_it"] tr{display:grid;grid-template-columns:.8fr .9fr 1.2fr 1fr;gap:2px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+#pane_build [id$="_it"] td{display:block;border:0;padding:0 !important;min-width:0}
+#pane_build [id$="_it"] td:nth-child(1){grid-column:1/-1;font-weight:600;margin-bottom:2px}
+#pane_build [id$="_it"] td:nth-child(1) select{font-weight:400}
+#pane_build [id$="_it"] input{min-width:0 !important;width:100%}
+#pane_build [id$="_it"] td:nth-child(n+2)::before{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+#pane_build [id$="_it"] td:nth-child(2)::before{content:"Qty"}
+#pane_build [id$="_it"] td:nth-child(3)::before{content:"Unit"}
+#pane_build [id$="_it"] td:nth-child(4)::before{content:"Each ($)"}
+#pane_build [id$="_it"] td:nth-child(5)::before{content:"Line"}
+
+/* Bill of materials: same card treatment, header scrolls with the page */
+#pane_bom .card{overflow:visible !important}
+#pane_bom #bom_head{position:static !important}
+#pane_bom #bom_head .note{display:none}
+#pane_bom table,#pane_bom tbody{display:block}
+#pane_bom tr:first-child{display:none}
+#pane_bom tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:2px 8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:end}
+#pane_bom td{display:block;border:0;padding:0 !important;text-align:left !important}
+#pane_bom td:nth-child(1){grid-column:1/-1;font-weight:600;margin-bottom:2px}
+#pane_bom td:nth-child(n+2)::before{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+#pane_bom td:nth-child(2)::before{content:"Qty"}
+#pane_bom td:nth-child(3)::before{content:"Each"}
+#pane_bom td:nth-child(4)::before{content:"Line"}
+#pane_bom td:nth-child(5)::before{content:"Own"}
+#pane_bom td:nth-child(5) input{width:22px;height:22px}
+}
