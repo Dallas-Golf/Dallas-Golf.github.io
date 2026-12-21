@@ -27,7 +27,7 @@ const MATS=[].concat(CAT_.hit||[],CAT_.stance||[],CAT2_.insert||[]).map(x=>{cons
 const AUTO={};
 const twF=(id,d)=>{const x=parseFloat(document.getElementById(id).value);return(isNaN(x)&&document.getElementById('v_turfp').value!=='')?d:x;};
 const card=document.createElement('div');card.className='card';card.id='visual';
-card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, scroll to zoom. Leave boxes blank or choose Off to hide items.</p>'
+card.innerHTML='<h2>Room view (3D)</h2><p class="note">'+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Drag to rotate, pinch to zoom.':'Drag the room to rotate, scroll to zoom.')+' Leave boxes blank or choose Off to hide items.</p>'
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas></div><div id="v_out"></div></div>'
 +'<div class="vr">'
@@ -90,12 +90,13 @@ if(KEEP[id]){const row=document.createElement('div');row.style.cssText='display:
 
 let S=null,yaw=0.7,pitch=0.45,zoom=1,err='';
 let T=null,ren=null,scene=null,cam=null,grp=null,hemi=null,pl=null,fill=null,B3=false,WW=0,DD=0,WH=0;
+let shadowDirty=true;
 const TX={};
 
 let dl=null;
 function init3(){
 ren=new T.WebGLRenderer({canvas:$('v_cv'),antialias:true});
-ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=EXPO;
 scene=new T.Scene();scene.background=new T.Color(0xdde3ea);
 cam=new T.PerspectiveCamera(40,1.5,0.5,500);
@@ -181,7 +182,7 @@ const m=new T.Mesh(new T.CapsuleGeometry(r,Math.max(len-2*r,0.001),6,12),std(c,{
 m.position.copy(a).add(b).multiplyScalar(0.5);
 m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
 if(sc)m.scale.set(1,1,sc);m.castShadow=true;g.add(m);return m;}
-function clearGrp(){
+function clearGrp(){shadowDirty=true;
 while(grp.children.length){const o=grp.children[0];grp.remove(o);
 o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(n.isSprite&&m.map)m.map.dispose();m.dispose();});}});}}
 function taper(g,a,b,r1,r2,c,sz){
@@ -514,8 +515,8 @@ function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
 const cw=c.clientWidth||640,ch=Math.round(cw*(cw<560?0.78:0.66));
-c.style.height=ch+'px';
-ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(cw,ch,false);
+if(c._cw!==cw||c._ch!==ch){c._cw=cw;c._ch=ch;c.style.height=ch+'px';ren.setPixelRatio(Math.min(window.devicePixelRatio||1,cw<560?1.5:2));ren.setSize(cw,ch,false);shadowDirty=true;}
+if(shadowDirty){ren.shadowMap.needsUpdate=true;shadowDirty=false;}
 if(!S){ren.clear();return;}
 const W=S.W,D=S.D,H=S.H,R=Math.sqrt(W*W+D*D+H*H)/2,dist=2.7*R/zoom,tx=W/2,ty=H*0.4,tz=D/2;
 cam.position.set(tx+dist*Math.sin(yaw)*Math.cos(pitch),ty+dist*Math.sin(pitch),tz+dist*Math.cos(yaw)*Math.cos(pitch));
@@ -855,10 +856,13 @@ $('v_b3').onclick=()=>setV(0,1.5,1);
 $('v_b4').onclick=()=>setV(Math.PI/2,0.08,1);
 $('v_b5').onclick=()=>setV(yaw,pitch,Math.min(2.2,zoom*1.2));
 $('v_b6').onclick=()=>setV(yaw,pitch,Math.max(0.6,zoom/1.2));
-const cv=$('v_cv');let drag=null;
-cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
-cv.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*0.01;pitch=Math.max(0.02,Math.min(1.55,pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];render();});
-const endDrag=()=>{drag=null;cv.style.cursor='grab';};
+const cv=$('v_cv');const ptr=new Map();let pinch0=0,zoom0=1,raf=0;
+const soon=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render();});};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();ptr.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId);}catch(x){}cv.style.cursor='grabbing';if(ptr.size===2){const a=Array.from(ptr.values());pinch0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);zoom0=zoom;}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+if(ptr.size>=2){ptr.set(e.pointerId,[e.clientX,e.clientY]);const a=Array.from(ptr.values()),d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch0>0)zoom=Math.max(0.6,Math.min(2.2,zoom0*d/pinch0));soon();return;}
+yaw-=(e.clientX-p[0])*0.01;pitch=Math.max(0.02,Math.min(1.55,pitch+(e.clientY-p[1])*0.01));ptr.set(e.pointerId,[e.clientX,e.clientY]);soon();});
+const endDrag=e=>{ptr.delete(e.pointerId);if(!ptr.size){cv.style.cursor='grab';}pinch0=0;};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.6,Math.min(2.2,zoom*Math.exp(-e.deltaY*0.001)));render();},{passive:false});
 window.addEventListener('resize',render);
