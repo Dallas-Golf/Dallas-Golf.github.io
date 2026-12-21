@@ -112,11 +112,11 @@ out+='<h2 style="margin-top:12px">'+gp[1]+'</h2><div style="display:grid;grid-te
 return out;}
 function render(){
 var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
-[['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'" style="padding:6px 12px;cursor:pointer;'+(s===t[0]?'font-weight:700;border:2px solid #1f8a3d':'')+'">'+t[1]+'</button>';});
+[['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'"'+(s===t[0]?' class="on"':'')+'>'+t[1]+'</button>';});
 h+='</div></div>';
 if(s==='lm'&&state.id){var x=lmItems().filter(function(q){return q.id===state.id;})[0];
 if(x){var m=lmData(x.lm);
-h+='<div class="card"><button data-back="1" style="padding:4px 10px;cursor:pointer">Back to launch monitors</button><h2 style="margin-top:10px">'+x.lm+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+specTable(m)+'</div>';
+h+='<div class="card"><button data-back="1">Back to launch monitors</button><h2 style="margin-top:10px">'+x.lm+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+specTable(m)+'</div>';
 h+='<div class="card"><h2>Best suited for</h2><p>'+x.best+'</p>'+(x.skip?'<h2>Skip it if</h2><p>'+x.skip+'</p>':'')+'</div>';
 if(x.pros.length)h+='<div class="card"><h2>Strengths</h2>'+list(x.pros)+'<h2>Limits</h2>'+list(x.cons)+'</div>';
 if(x.vs.length)h+='<div class="card"><h2>When to choose it over others</h2>'+list(x.vs)+'</div>';
