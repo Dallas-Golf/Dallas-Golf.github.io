@@ -69,7 +69,8 @@ const mk=(txt,tt)=>{const b=document.createElement('button');b.type='button';b.t
 const bm=mk(k[0],'Less'),bp=mk(k[1],'More'),br=mk('\u21BA','Reset');
 const go=d=>{
 let cur=parseFloat(inp.value);
-if(isNaN(cur))cur=AUTO[id]!=null?AUTO[id]:(DEF[id]!=null?DEF[id]:0);
+let first=false;if(isNaN(cur)){first=AUTO[id]==null&&DEF[id]!=null;cur=AUTO[id]!=null?AUTO[id]:(DEF[id]!=null?DEF[id]:(/_ht$/.test(id)?5.2:0));}
+if(first&&d>0){inp.value=cur;draw();return;}
 let nv=Math.round((cur+d*step)*100)/100;
 if(!neg(id)&&nv<0)nv=0;
 if(nv<=0&&!neg(id)&&inp.hasAttribute('placeholder')&&!def)nv='';
