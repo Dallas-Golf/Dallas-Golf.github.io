@@ -80,13 +80,13 @@ var sub=gp.lines.reduce(function(s,l){return s+l.line;},0);
 h+='<div class="card bomg" style="overflow-x:auto"><h2>'+esc(gp.name)+' <span class="note" style="font-weight:400">'+money(sub)+'</span></h2><table><tr><th>Item</th><th>Qty</th><th style="text-align:right">Each</th><th style="text-align:right">Line</th><th>I own this</th></tr>';
 gp.lines.forEach(function(l){
 var own=!!owned[l.key];
-var inf=l.info?'<br><span style="font-size:.74rem;opacity:.8">'+esc(l.info.product)+(l.info.retailer?' ('+esc(l.info.retailer)+')':'')+', '+esc(l.info.checked)+(l.info.maker?' &middot; <a href="'+esc(l.info.maker)+'" target="_blank" rel="noopener">Manufacturer</a>':'')+' &middot; <a href="'+esc(l.info.url)+'" target="_blank" rel="noopener">Search</a></span>':'';
+var inf=l.info?'<br><span style="font-size:.74rem;opacity:.8">'+esc(l.info.product)+(l.info.retailer?' ('+esc(l.info.retailer)+')':'')+', '+esc(l.info.checked)+(l.info.maker?' &middot; <a href="'+esc(l.info.maker)+'" target="_blank" rel="noopener">Product page</a>':'')+' &middot; <a href="'+esc(l.info.url)+'" target="_blank" rel="noopener">Search</a></span>':'';
 h+='<tr'+(own?' style="opacity:.5"':'')+'><td>'+esc(l.name)+inf+'</td><td>'+(l.qty%1?l.qty.toFixed(1):l.qty)+(l.unit&&l.unit!=='each'?' '+esc(l.unit):'')+'</td><td style="text-align:right">'+(l.note||money2(l.price))+'</td><td style="text-align:right">'+(l.note||money2(l.line))+'</td><td><input type="checkbox" data-bk="'+esc(l.key)+'"'+(own?' checked':'')+' style="width:auto"></td></tr>';});
 h+='</table></div>';});
 pane.innerHTML=h;}
 
 function csv(){
-var d=last||collect(),rows=[['Group','Item','Qty','Unit','Price each','Line total','Own already','Product','Retailer','Price checked','Manufacturer link','Search link']];
+var d=last||collect(),rows=[['Group','Item','Qty','Unit','Price each','Line total','Own already','Product','Retailer','Price checked','Product page link','Search link']];
 d.groups.forEach(function(gp){gp.lines.forEach(function(l){rows.push([gp.name,l.name,l.qty,l.unit,(Math.round(l.price*100)/100),(Math.round(l.line*100)/100),owned[gp.name+'|'+l.name]?'Yes':'No',l.info?l.info.product:'',l.info?l.info.retailer:'',l.info?l.info.checked:'',l.info?l.info.maker:'',l.info?l.info.url:'']);});});
 rows.push([]);rows.push(['','Build total','','','',d.buildTotal]);rows.push(['','Often-missed costs','','','',d.missedTotal]);rows.push(['','Grand total','','','',d.buildTotal+d.missedTotal]);
 var t=rows.map(function(r){return r.map(function(x){x=String(x==null?'':x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(',');}).join('\r\n');
