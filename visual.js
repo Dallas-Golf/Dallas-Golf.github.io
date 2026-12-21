@@ -30,7 +30,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas></div><div id="v_out"></div></div>'
 +'<div class="vr">'
 +'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div id="v_gszw" style="display:none"><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
-+'<details open><summary>Sim position</summary><p class="note">Moves the screen, projector, hitting area, mat, turf, launch monitor and golfer together. Front-to-back placement uses Screen off wall in Your room. Right and left are from the golfer facing the screen.</p><div class="r2"><div><label>Shift sideways (ft; + right, - left, blank = centered)</label><input id="v_shift" type="number" step="0.5" placeholder="0"></div></div><div style="margin:6px 0"><button type="button" id="v_ps_l">Push left</button> <button type="button" id="v_ps_c">Center</button> <button type="button" id="v_ps_r">Push right</button></div></details>'
++'<details open><summary>Sim position</summary><p class="note">Moves the screen, projector, hitting area, mat, turf, launch monitor and golfer together. Hold an arrow to keep moving.</p><input id="v_shift" type="hidden"><input id="v_fwd" type="hidden"><div style="display:grid;grid-template-columns:repeat(3,44px);gap:4px;justify-content:center;margin:8px 0"><span></span><button type="button" id="v_mv_u" title="Toward the screen wall">&#9650;</button><span></span><button type="button" id="v_mv_l" title="Left">&#9664;</button><button type="button" id="v_mv_c" title="Center the sim">&#9679;</button><button type="button" id="v_mv_r" title="Right">&#9654;</button><span></span><button type="button" id="v_mv_d" title="Toward the back wall">&#9660;</button><span></span></div><p class="note" style="text-align:center;margin:0">Left and right are from the golfer facing the screen.</p></details>'
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
 +'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
@@ -483,7 +483,7 @@ DEC.forEach(d=>{const t=d.tag;d.mesh.visible=!((t==='zmin'&&cam.position.z<0)||(
 ren.render(scene,cam);}
 function draw(){
 const out=$('v_out');
-const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12,swr=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
+const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12+(isNaN(v('v_fwd'))?0:v('v_fwd')),swr=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
 const sw=(isNaN(swr)||swr<=0)?0:swr,hasS=sw>0;
 if([W,D,H,off,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;render();return;}
 const sh=sw/rs;
@@ -782,8 +782,17 @@ if(hasH||hasT)t+='<br>Open floor after hitting area and turf: '+Math.round(Math.
 t+='</p>';
 out.innerHTML=(err?'<p class="note" style="color:#d64545">'+err+'</p>':'')+t;render();}
 const setV=(y,p,z)=>{yaw=y;pitch=p;zoom=z;render();};
-const pushSim=d=>{const w=v('W'),s=v('sw'),sv=(isNaN(s)||s<=0)?0:s,m=Math.max(0,Math.floor((w/2-sv/2-0.5)*2)/2);$('v_shift').value=d===0?'':String(d*m);draw();};
-$('v_ps_l').onclick=()=>pushSim(-1);$('v_ps_c').onclick=()=>pushSim(0);$('v_ps_r').onclick=()=>pushSim(1);
+const nudge=(dx,dy)=>{const W=v('W'),D=v('D'),B=v('B'),s=v('sw'),sv=(isNaN(s)||s<=0)?0:s,base=(v('off')||0)/12;
+let sh=parseFloat($('v_shift').value)||0,fw=parseFloat($('v_fwd').value)||0;
+const mx=Math.max(0,W/2-Math.max(sv/2,1)-0.1);
+sh=Math.max(-mx,Math.min(mx,sh+dx));
+fw=Math.max(-base,Math.min(Math.max(-base,D-1-B-base),fw+dy));
+$('v_shift').value=Math.abs(sh)<0.01?'':String(sh);$('v_fwd').value=Math.abs(fw)<0.01?'':String(fw);draw();};
+const hold=(id,dx,dy)=>{const b=$(id);let t=null,iv=null;const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null;};
+b.addEventListener('pointerdown',e=>{e.preventDefault();nudge(dx,dy);t=setTimeout(()=>{iv=setInterval(()=>nudge(dx,dy),90);},350);});
+['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));};
+hold('v_mv_l',-0.25,0);hold('v_mv_r',0.25,0);hold('v_mv_u',0,-0.25);hold('v_mv_d',0,0.25);
+$('v_mv_c').onclick=()=>{$('v_shift').value='';$('v_fwd').value='';draw();};
 $('v_b1').onclick=()=>setV(0,0.12,1);
 $('v_b2').onclick=()=>setV(0.7,0.45,1);
 $('v_b3').onclick=()=>setV(0,1.5,1);
