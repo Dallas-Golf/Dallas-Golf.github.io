@@ -3,6 +3,7 @@ const LM=[
 ["Garmin Approach R10","Radar, behind ball",15,15,499,600,"$99.99/yr","Yes","","floor",1,"est",null],
 ["Rapsodo MLM2PRO","Radar + cameras, behind",14,15.5,400,600,"$199.99/yr or $599.99 lifetime","Yes (Premium)","Needs marked balls for spin","floor",1,"marked",null],
 ["Square Golf Home Edition","Camera, beside",13,13,699,699,"None","Yes","Marked ball for spin","floor",0,"marked",null],
+["Square Golf Omni","Four cameras, beside",13,13,1599,1600,"None (GSPro is separate, about $250/yr)","Yes","No marked balls needed; works indoors and outdoors; room depth is not published, so 13 ft matches other beside-the-ball camera units","floor",0,"measured",null],
 ["FlightScope Mevo Gen2","Radar + camera, behind",16,21,1149,1299,"None required","Yes","Sources differ on depth (16-21 ft); stickers/marked balls indoors","floor",1,"marked",null],
 ["SkyTrak ST MAX","Camera + radar, beside",13,13,1695,1695,"$99.99-$599.99/yr","No","","floor",0,"measured",null],
 ["Foresight GC2 (new)","Cameras, beside",null,null,1699,1699,"Free; $199-$599/yr","Not yet","Room depth not listed","floor",0,"measured",null],
