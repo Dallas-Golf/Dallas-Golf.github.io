@@ -81,6 +81,7 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();go(d);t=setTimeout(()=>{
 ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));};
 hold(bm,-1);hold(bp,1);
 br.addEventListener('click',()=>{inp.value=def;draw();});
+if(id==='v_pdist'||id==='v_lmoff'){const tg=document.createElement('label');tg.title='Show a distance line in the 3D view';tg.style.cssText='display:inline-flex;align-items:center;gap:3px;margin:0;font-size:.72rem;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.id=id==='v_pdist'?'v_pdim':'v_lmdim';cb.style.cssText='width:auto;margin:0';tg.appendChild(cb);tg.appendChild(document.createTextNode('Line'));box.appendChild(tg);}
 if(KEEP[id]){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';inp.parentElement.insertBefore(row,inp);row.appendChild(inp);row.appendChild(box);inp.style.width='92px';}else inp.insertAdjacentElement('afterend',box);
 });
 })();
@@ -644,12 +645,12 @@ const bc=bad?0xd64545:0xbcd8ff;
 grp.add(new T.Mesh(bg,new T.MeshBasicMaterial({color:bc,transparent:true,opacity:0.07,side:T.DoubleSide,depthWrite:false,toneMapped:false})));
 const ln=[];cs.forEach(c=>{ln.push(apex,c);});
 grp.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ln),new T.LineBasicMaterial({color:bc,transparent:true,opacity:0.45,toneMapped:false})));
-label('Projector',CX,py,pBot-0.4);dimLine(CX,off,CX,py,0x3fae5a,(Math.round(pd*10)/10)+' ft from screen');}}
+label('Projector',CX,py,pBot-0.4);if($('v_pdim').checked)dimLine(CX,off,CX,py,0x3fae5a,(Math.round(pd*10)/10)+' ft from screen');}}
 if(B3){const lc=lmBad?0xd64545:0x1d2024,lo={roughness:0.35,metalness:0.4};
 if(lm==='behind'){addBox(CX-0.03,lyc-0.03,0,CX+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(CX-0.4,lyc-0.2,0.8,CX+0.4,lyc+0.2,1.2,lc,lo);addBox(CX-0.3,lyc-0.21,0.9,CX+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',CX,lyc,1.6);}
 else if(lm==='beside'){const bx1=CX-1.6*hs,bx2=CX-2.2*hs;addBox(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lc,lo);label('Launch monitor',CX-1.9*hs,lyc,0.8);}
 else if(lm==='over'){if(lmDrop>0.05)addBox(CX-0.03,lyc-0.03,lmTop,CX+0.03,lyc+0.03,H,0x777b82);addBox(CX-0.4,lyc-0.25,lmTop-0.25,CX+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',CX,lyc,lmTop-0.6);}
-if(lm!=='off'&&Math.abs(lmOff)>0.05)dimLine(CX,gy,CX,lyc,lmBad?0xd64545:0x4a90e2,(Math.round(Math.abs(lmOff)*10)/10)+' ft '+(lmOff>=0?'behind':'ahead of')+' ball');}
+if(lm!=='off'&&Math.abs(lmOff)>0.05&&$('v_lmdim').checked)dimLine(CX,gy,CX,lyc,lmBad?0xd64545:0x4a90e2,(Math.round(Math.abs(lmOff)*10)/10)+' ft '+(lmOff>=0?'behind':'ahead of')+' ball');}
 const along=(wl,slot,w)=>{if(slot>=4)return wl==='back'?[0,0,0,0,W*0.2,W*0.3,W*0.7][slot]:[0,0,0,0,D-2.5,off+1.2,gy-3][slot];if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
 const posOf=(id,wl,slot,w)=>{const p=v(id+'_pos');if(isNaN(p)){const a=along(wl,slot,w);AUTO[id+'_pos']=wl==='back'?W-a:a;return a;}return wl==='back'?W-p:p;};
 const gapOf=id=>{const q=v(id+'_gap');return isNaN(q)?0:Math.max(0,q);};
