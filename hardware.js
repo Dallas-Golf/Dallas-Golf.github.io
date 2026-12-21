@@ -73,7 +73,117 @@ vs:['Versus the SkyTrak ST MAX or EYE MINI LITE: about $2,300 more at sale price
 src:[['PlayBetter review','https://www.playbetter.com/blogs/golf-simulator-reviews/foresight-sports-gc3-review'],['Golf Simulator Advisor review','https://golfsimulatoradvisor.com/foresight-sports-gc3-launch-monitor-review/'],['Breaking Eighty review','https://breakingeighty.com/foresight-gc3-review'],['SimBay Verdict review','https://simbayverdict.com/reviews/foresight-gc3-review/']]}
 ]};
 HW.pj={title:'Projectors',intro:'The projector decides how sharp and bright the course looks, and where it can be mounted.',guide:['Throw distance is the screen width times the throw ratio. A 12 ft wide screen needs a projector about 6 ft away at a 0.5 ratio, 8.3 to 10 ft away at 0.69 to 0.83, and 9.7 to 10.7 ft away at 0.81 to 0.89.','Short-throw projectors let you mount behind the golfer and keep the swing and shadows clear. Fixed-lens units need an exact mounting spot, while zoom and lens shift forgive small errors.','Brightness matters more than resolution in rooms with light. Dark rooms can use 3,000 lumens, while lit rooms or big screens call for 4,000 or more.','Laser units last 20,000 to 30,000 hours with no lamp changes, and lamp units need a replacement lamp. 4K is sharper, but several owners say the step up from 1080p is small on a typical sim screen.'],items:[]};
-HW.tf={title:'Turf and mats',intro:'Turf and hitting mat write-ups are coming after projectors.',guide:[],items:[]};
+
+HW.tf={title:'Turf and mats',intro:'The surface under your feet and club decides comfort, shot feedback, and long-term cost.',guide:[
+'Two different ideas of realistic get sold under one word. One means the mat gives like turf, so a fat shot does not jar your wrists. The other means it punishes fat shots the way ground does. Heavy hitters usually do better with the soft kind, and golfers who mostly want feedback do better with the firmer kind.',
+'No published test measures how soft a mat is, and no controlled trial isolates mat hardness as an injury cause. The case for soft mats rests on how impact travels up the shaft, plus owner reports. Treat softness claims as design intent.',
+'Mats under about $200 use thin turf over little cushion. Owners and several guides report wrist and elbow problems from them on concrete.',
+'Strip and insert systems cost less over time. A worn strike strip runs about $80 to $280, versus replacing a $1,000 mat.',
+'Mat thickness raises the ball in your launch monitor read zone, so check thickness against your monitor. Mats also need a firm, level floor.',
+'Leave at least 5 ft for the heel-to-toe direction of a stance mat, since a shorter mat is too small to hit driver from.'],items:[]};
+HW.tf.items=[
+{id:'sigpro-softy',name:'SIGPRO Softy',tier:'main',tag:'Cushioned, real tee',
+short:'Foam-core strip that takes a real tee. A common owner favorite.',
+specs:[['Price','7x4 ft $999.99, 4x10 ft $1,199.99, Softy LITE 4x5 ft $739.99'],['Strike strip','28 x 12 in, 2.5 in foam core with 1 in Teeline turf and compression slots'],['Real tee','Yes (not the LITE)'],['Replacement strip','$249.99 for the standard strip'],['Strip life','About 15,000 to 20,000 shots (one guide\u2019s estimate)'],['Warranty','1 year against defects'],['Use','Indoor']],
+overview:'A mat with a foam-core hitting strip under 1 in turf. Compression slots help the club sink in without snagging. The 7x4 weighs about 21 lb.',
+best:'Concrete floors, daily hitters, and anyone who wants a real wooden tee and a replaceable strip.',
+skip:'Anyone who wants firm fat-shot feedback, or who needs a mat that is easy to roll up (the LITE is the lighter, roll-up option, but takes no real tee).',
+pros:['Several guides name it the best all-around home simulator mat, with the most relief reports from owners.','A worn strip is a known cost of about $250.','Accepts a real tee.'],
+cons:['Owners are split. Some find it too soft for fat-shot feedback and some still report pain, so it does not suit everyone.','One guide notes the surface grabs chips a bit more than turf does.','The LITE strip is half the height and has no real tee.'],
+vs:['Versus Carl\u2019s HotShot: a higher price, with a real-tee strip and a larger cushion.','Versus Fiberbuilt Grass Series: similar relief, cheaper strip replacement, and a real tee.'],
+src:[['My Sim Setup guide','https://www.mysimsetup.com/guides/best-hitting-mat-2026'],['Home Performance Lab guide','https://homeperformancelab.com/best-hitting-mat-golf-simulator/'],['Top Shelf Golf buyer guide','https://topshelfgolf.com/pages/the-complete-guide-to-golf-simulator-hitting-mats-2026-buyers-guide'],['My Golf Simulator comparison','https://mygolfsimulator.com/truestrike-vs-fiberbuilt/']]},
+{id:'carls-hotshot',name:'Carl\u2019s Place HotShot',tier:'main',tag:'Value, swappable strip',
+short:'Starts at $499.95, with three strip options you can swap.',
+specs:[['Price','4x5 ft from $499.95, 6x10 ft from $1,059.95'],['Build','1.75 in mat with a 30 x 12 in strip in a cut channel'],['Strips','Foam $79.95, other options $229.95 and $279.95'],['Feel','Foam is the most forgiving and gel is the most realistic, per Carl\u2019s'],['Real tee','Sources disagree, so check which strip you order'],['Use','Indoor and outdoor']],
+overview:'A mat with a swappable hitting strip. You choose the strip for feel, and replace only the strip when it wears.',
+best:'First sim builds and tight budgets, and anyone who wants to tune feel without buying another mat.',
+skip:'Anyone who wants a published wear life or a long guarantee.',
+pros:['Starting price is among the lowest for a mat with a replaceable strip.','One customer on Carl\u2019s page said a gel strip eased his tendinitis, though that is a vendor-hosted testimonial.','Several guides pick it as the value choice.'],
+cons:['Carl\u2019s sells it and writes its own comparison, so its praise is not independent.','Owners report both relief and pain, and one source reports gel strips lasting under a year.'],
+vs:['Versus Real Feel Country Club Elite: about the same price, a replaceable strip, and a softer feel.','Versus SIGPRO Softy: cheaper to start, with a cheaper strip but less proven feel.'],
+src:[['Top Shelf Golf buyer guide','https://topshelfgolf.com/pages/the-complete-guide-to-golf-simulator-hitting-mats-2026-buyers-guide'],['Carl\u2019s Place mat guide','https://www.carlofet.com/blog/best-golf-hitting-mats'],['My Golf Simulator comparison','https://mygolfsimulator.com/truestrike-vs-fiberbuilt/'],['Golf Simulator Videos','https://golfsimulatorvideos.com/best-golf-simulator-hitting-mat/']]},
+{id:'real-feel-cce',name:'Real Feel Country Club Elite',tier:'budget',tag:'One-piece, real tee',
+short:'One-piece turf over foam that takes a real tee, from about $480.',
+specs:[['Price','4x5 ft $480, 5x5 ft $600, 5x8 ft $960, 5x10 ft $1,200'],['Build','1 in nylon over 5/8 in closed-cell foam, 1.75 in total'],['Real tee','Yes, straight into the turf'],['Replaceable strip','No, replace or rotate the mat'],['Warranty','3 years, prorated'],['Use','Indoor and outdoor']],
+overview:'A single piece of dense turf over foam, with no insert to manage.',
+best:'Budget builds that want a real wooden tee and fat shots that feel like fat shots.',
+skip:'Heavy daily hitters or anyone with sore wrists or elbows, since it is firmer than fiber or gel designs.',
+pros:['The cheapest premium-style mat, with a real wooden tee.','A manufacturer-stated field life of 3 to 5 years when you rotate the hitting area.'],
+cons:['Carl\u2019s rated its comfort 2.0 out of 5, and one guide says it is the mat most often named in wrist-soreness forum threads.','No replaceable strip, so wear means a new mat.'],
+vs:['Versus HotShot: the same price tier, firmer and with no replaceable strip.','Versus SwingTurf: very similar price and real-tee support, with a longer track record.'],
+src:[['Golf Sim Compare mat guide','https://www.golfsimcompare.com/blog/golf-simulator-mat-guide/'],['Carl\u2019s Place mat guide','https://www.carlofet.com/blog/best-golf-hitting-mats'],['Top Shelf Golf buyer guide','https://topshelfgolf.com/pages/the-complete-guide-to-golf-simulator-hitting-mats-2026-buyers-guide']]},
+{id:'swingturf',name:'Rain or Shine SwingTurf',tier:'budget',tag:'Value under $500',
+short:'Retailer house mat at $399 to $799, real tee compatible.',
+specs:[['Price','4x4 ft $399, 5x5 ft $499, 4x7 ft $699, 4x9 ft $799'],['Build','Nylon-blend turf'],['Real tee','Yes'],['Warranty','3 years']],
+overview:'The house mat from Rain or Shine Golf, aimed at golfers who hit one to three times a week.',
+best:'First-time builders on a budget, and garages where the mat is sometimes moved.',
+skip:'High-volume daily hitters.',
+pros:['Real tee compatible with a 3-year warranty.','MyGolfSpy named it best overall mat in 2023, according to one guide.'],
+cons:['Most coverage comes from retailer and affiliate guides, so there is little independent testing.'],
+vs:['Versus Real Feel Country Club Elite: similar price and features, with less track record.'],
+src:[['Home Performance Lab guide','https://homeperformancelab.com/best-hitting-mat-golf-simulator/'],['Golf Simulator Videos','https://golfsimulatorvideos.com/best-golf-simulator-hitting-mat/']]},
+{id:'fiberbuilt-flight-deck',name:'Fiberbuilt Flight Deck insert',tier:'budget',tag:'Strip plus cheap mat',
+short:'A $99 fiber insert you drop into a cheap stance mat.',
+specs:[['Price','Insert $99 (21 x 13 in). Practice Station listed at $249 in your catalog but $499 in two guides'],['Build','Long upright fibers, the insert is the strike area'],['Use','Pair with a separate stance mat']],
+overview:'The same long-fiber surface Fiberbuilt uses in its Grass Series, sold as a small insert so you get the forgiving strike area without a full mat.',
+best:'Budget builds that want a soft strike surface and will build a stance area around it.',
+skip:'Anyone who wants one finished mat.',
+pros:['One guide says a $99 insert plus a cheap stance mat gives the forgiving impact surface without the full-mat price.','Owners have converged on premium strip plus cheap stance mat as a budget route.'],
+cons:['One guide says fiber surfaces hide fat shots, and you cannot putt from the strip.'],
+vs:['Versus a full Fiberbuilt Grass Series mat: far cheaper but you assemble the rest.'],
+src:[['Golf Sim Compare mat guide','https://www.golfsimcompare.com/blog/golf-simulator-mat-guide/'],['Golf Sim Compare best mats','https://www.golfsimcompare.com/best/golf-mats/'],['My Golf Simulator buying guide','https://mygolfsimulator.com/best-golf-mat-buying-guide/']]},
+{id:'fiberbuilt-grass-series',name:'Fiberbuilt Grass Series',tier:'premium',tag:'Softest for joints',
+short:'Modular fiber studio mat, from $1,199, with a 300,000-shot panel guarantee.',
+specs:[['Price','5x4 ft $1,199, Studio 7x4 ft $1,249'],['Build','Low-friction nylon fibers on a modular rubber base, 2 in high'],['Guarantee','300,000 shots on hitting panels'],['Warranty','1 year stance and turf mats, 5 years rubber base'],['Tee','Friction-fit real-tee holder or rubber tee in the panel'],['Launch monitors','2 ft spacer panel sized for optical units such as Foresight and SkyTrak'],['Floor','Firm, level surface']],
+overview:'A modular studio mat with a hitting panel, spacer, and stance mat on rubber bases. The club goes down and through the fibers instead of stopping.',
+best:'Daily simulator volume, existing wrist or elbow problems, and permanent bays.',
+skip:'Golfers who want fat shots punished, since it forgives them.',
+pros:['Guides rank it first for joint protection.','Panels rotate or replace one at a time.'],
+cons:['Owners report it forgives fat shots (11 reports from 10 owners, some as a complaint).','One guide says you cannot putt from the strip.','Another notes ball contact can differ slightly from natural grass, called mat effect.'],
+vs:['Versus Player Preferred: softer and more forgiving, with less honest feedback.','Versus SIGPRO Softy: pricier, with a longer panel guarantee.'],
+src:[['Top Shelf Golf buyer guide','https://topshelfgolf.com/pages/the-complete-guide-to-golf-simulator-hitting-mats-2026-buyers-guide'],['My Golf Simulator comparison','https://mygolfsimulator.com/truestrike-vs-fiberbuilt/'],['Home Performance Lab guide','https://homeperformancelab.com/best-hitting-mat-golf-simulator/'],['Golf Sim Compare best mats','https://www.golfsimcompare.com/best/golf-mats/']]},
+{id:'fiberbuilt-player-preferred',name:'Fiberbuilt Player Preferred',tier:'premium',tag:'Most realistic feedback',
+short:'Firmer, honest fairway feel with a vibration-absorbing layer.',
+specs:[['Price','8x4 ft $1,499, 10x4 ft $1,699'],['Build','Pure Impact Turf over a layer that absorbs 94.7% of clubhead vibration'],['Hitting panel','2 x 4 ft'],['Guarantee','150,000 shots (one guide)'],['Tee','Real tee in a friction-fit insert'],['Use','Home use recommended by the maker']],
+overview:'Fiberbuilt\u2019s flagship home simulator surface, tested against fairway launch conditions.',
+best:'Permanent bays where launch monitor accuracy and honest feedback matter most.',
+skip:'Heavy daily hitters with joint problems, since it is firmer than the Grass Series.',
+pros:['Carl\u2019s rated realism 3.75 and comfort 3.75 out of 5.','Owners call it punishing about fat shots.'],
+cons:['Carl\u2019s rated practicality 2.0 out of 5, since the base pieces are thick, dense rubber and heavy to assemble alone.','Premium price.'],
+vs:['Versus Grass Series: firmer, more realistic, with a smaller guarantee.','Versus TrueStrike: easier to buy in the US.'],
+src:[['Carl\u2019s Place mat guide','https://www.carlofet.com/blog/best-golf-hitting-mats'],['Top Shelf Golf buyer guide','https://topshelfgolf.com/pages/the-complete-guide-to-golf-simulator-hitting-mats-2026-buyers-guide'],['Home Performance Lab guide','https://homeperformancelab.com/best-hitting-mat-golf-simulator/'],['My Golf Simulator comparison','https://mygolfsimulator.com/truestrike-vs-fiberbuilt/']]},
+{id:'truestrike',name:'TrueStrike Single',tier:'premium',tag:'Gel divot feel, scarce in US',
+short:'Gel-filled strike section at about $1,098, hard to buy in the US.',
+specs:[['Price','52 x 77 in, about $1,098'],['Build','Gel-filled hitting section'],['Weight','112 lb'],['Tee','No real tee in gel or stance, rubber tee receivers in range sections'],['Spares','Strike surface $139, gel section $494 (US pre-order)']],
+overview:'A gel-filled section under the strike area designed to simulate a divot.',
+best:'Golfers who want divot-style give and modular parts.',
+skip:'US buyers who need spares quickly.',
+pros:['Carl\u2019s rated comfort 4.0 out of 5.','The 112 lb Single stays put.'],
+cons:['US availability is poor: Shop Indoor Golf listed the Single sold out, and Carl\u2019s Place and PlayBetter do not carry it.','US spares were unobtainable for months in early 2026.','Carl\u2019s rated practicality 3.0 out of 5.'],
+vs:['Versus Fiberbuilt Grass Series: very soft, but scarcer and with less owner data.'],
+src:[['My Golf Simulator comparison','https://mygolfsimulator.com/truestrike-vs-fiberbuilt/'],['Golf Sim Compare best mats','https://www.golfsimcompare.com/best/golf-mats/'],['Carl\u2019s Place mat guide','https://www.carlofet.com/blog/best-golf-hitting-mats']]},
+{id:'synlawn-synputt',name:'SYNLawn SYNPutt',tier:'putt',tag:'Cheapest putting turf',
+short:'About $1.99 per sq ft at Lowe\u2019s, with no attached padding.',
+specs:[['Price','$1.99 per sq ft (2025 forum price from Lowe\u2019s)'],['Build','15 ft wide roll, 0.63 in pile'],['Padding','None attached']],
+overview:'A budget putting turf sold at Lowe\u2019s. The price is a 2025 forum report, so check it.',
+best:'Budget putting areas, with padding bought separately.',
+skip:'Anyone who wants attached padding.',
+pros:['Lowest price per sq ft in your catalog.'],
+cons:['A community answer says it lacks the attached padding of higher-end putting turf, because it is made to work outdoors over compacted pea gravel.'],
+vs:['Versus GrassTex Money Putt: less than half the price, without the padding.'],
+src:[['My Sim Setup community answer','https://www.mysimsetup.com/guides/best-hitting-mat-2026']]},
+{id:'grasstex-money-putt',name:'GrassTex Money Putt',tier:'putt',tag:'Higher-end putting turf',
+short:'About $4.39 to $4.66 per sq ft, with attached padding.',
+specs:[['Price','$4.39 to $4.66 per sq ft across five retailers in your catalog'],['Padding','Attached, per a community answer'],['Example','A 10 x 10 ft area is about $439 to $466']],
+overview:'A higher-end putting turf that comes with padding attached.',
+best:'Indoor putting areas where you want a one-step install.',
+skip:'The tightest budgets.',
+pros:['Padding attached.','Price is consistent across retailers.'],
+cons:['More than double the per sq ft price of SYNPutt.'],
+vs:['Versus other putting turf: GOLF.com\u2019s rule of thumb in your catalog is $10 to $20 per sq ft, so Money Putt is cheaper than that range.'],
+src:[['My Sim Setup community answer','https://www.mysimsetup.com/guides/best-hitting-mat-2026']]}
+];
+
 
 HW.pj.items=[
 {id:'benq-th671st',pj:'BenQ TH671ST',tier:'budget',tag:'Budget pick',
@@ -203,6 +313,7 @@ out.forEach(function(x){have[x.pj]=1;});
 if(typeof PJ!=='undefined')PJ.forEach(function(p){if(have[p[0]])return;
 out.push({id:p[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pj:p[0],tier:tierOf(p[0],'more'),tag:tagOf(p[0],'More options'),short:p[1]+' lumens, '+p[5]+'. '+(p[6]==null?'Price not listed.':range(p[6],p[7])+'.'),overview:p[0]+' is a '+p[5]+' short-throw projector rated at '+p[1]+' lumens.',best:'',skip:'',pros:[],cons:[],vs:[],src:[],auto:true});});
 return out;}
+function tfSpec(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+(rows||[]).map(function(r){return '<tr style="border-top:1px solid #ddd"><td style="padding:4px 8px 4px 0;opacity:.7;white-space:nowrap;vertical-align:top">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';}
 function pjSpec(p){
 if(!p)return '';
 var sw=(g('sw')&&parseFloat(g('sw').value)>0)?parseFloat(g('sw').value):12,usedPlan=(g('sw')&&parseFloat(g('sw').value)>0);
@@ -214,22 +325,21 @@ function render(){
 var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
 [['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'"'+(s===t[0]?' class="on"':'')+'>'+t[1]+'</button>';});
 h+='</div></div>';
-var it=s==='lm'?lmItems():s==='pj'?pjItems():[];
-var nm=function(q){return q.lm||q.pj;};
+var it=s==='lm'?lmItems():s==='pj'?pjItems():HW.tf.items;
+var nm=function(q){return q.lm||q.pj||q.name;};
 if(state.id&&it.length){var x=it.filter(function(q){return q.id===state.id;})[0];
-if(x){var spec=s==='lm'?specTable(lmData(x.lm)):pjSpec(pjData(x.pj));
-h+='<div class="card"><button data-back="1">Back to '+(s==='lm'?'launch monitors':'projectors')+'</button><h2 style="margin-top:10px">'+nm(x)+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+spec+'</div>';
+if(x){var spec=s==='lm'?specTable(lmData(x.lm)):s==='pj'?pjSpec(pjData(x.pj)):tfSpec(x.specs);
+h+='<div class="card"><button data-back="1">Back to '+(s==='lm'?'launch monitors':s==='pj'?'projectors':'turf and mats')+'</button><h2 style="margin-top:10px">'+nm(x)+'</h2><span class="note">'+x.tag+'</span>'+img(x.id)+'<p>'+x.overview+'</p>'+spec+'</div>';
 if(x.best)h+='<div class="card"><h2>Best suited for</h2><p>'+x.best+'</p>'+(x.skip?'<h2>Skip it if</h2><p>'+x.skip+'</p>':'')+'</div>';
 if(x.pros.length)h+='<div class="card"><h2>Strengths</h2>'+list(x.pros)+'<h2>Limits</h2>'+list(x.cons)+'</div>';
 if(x.vs.length)h+='<div class="card"><h2>When to choose it over others</h2>'+list(x.vs)+'</div>';
 if(x.auto)h+='<div class="card"><p class="note">A detailed write-up for this model is not done yet. The specs above come from the planner.</p></div>';
 if(x.src.length)h+='<div class="card"><h2>Sources</h2>'+list(x.src.map(function(r){return '<a href="'+r[1]+'" target="_blank" rel="noopener">'+r[0]+'</a>';}))+'</div>';
 pane.innerHTML=h;return;}}
-if(s==='lm'||s==='pj'){
+if(s==='lm'||s==='pj'||s==='tf'){
 h+='<div class="card"><h2>How to choose</h2>'+list(HW[s].guide)+'</div>';
-[['main','Most common picks'],['budget','Budget picks'],['premium',s==='lm'?'Premium and overhead units':'Premium units'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
+[['main','Most common picks'],['budget','Budget picks'],['premium',s==='lm'?'Premium and overhead units':s==='tf'?'Premium mats':'Premium units'],['putt','Putting turf'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
 h+='<div class="card"><h2>'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(q){return cardHTML(q);}).join('')+'</div></div>';});}
-else{h+='<div class="card"><h2>Turf and mats</h2><p class="note">'+HW.tf.intro+'</p></div>';}
 pane.innerHTML=h;}
 pane.addEventListener('click',function(e){
 var t=e.target;
@@ -247,5 +357,5 @@ tabs.forEach(function(x){x.className='tab';});tab.className='tab on';
 pane.style.display='';render();}
 tab.addEventListener('click',function(){state.id=null;show();});
 tabs.forEach(function(x){x.addEventListener('click',function(){pane.style.display='none';tab.className='tab';});});
-if(/^#hw\//.test(location.hash)){state.id=location.hash.slice(4);if(pjItems().some(function(q){return q.id===state.id;}))state.sec='pj';show();}
+if(/^#hw\//.test(location.hash)){state.id=location.hash.slice(4);if(pjItems().some(function(q){return q.id===state.id;}))state.sec='pj';else if(HW.tf.items.some(function(q){return q.id===state.id;}))state.sec='tf';show();}
 })();
