@@ -25,6 +25,7 @@ const CAT_=typeof CATALOG!=='undefined'?CATALOG:{},CAT2_=typeof CAT2!=='undefine
 const TURFS=(CAT_.turf||[]);
 const MATS=[].concat(CAT_.hit||[],CAT_.stance||[],CAT2_.insert||[]).map(x=>{const q=/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(ft|in)?/i.exec(x[0]);if(!q)return null;const f=(q[3]||'ft').toLowerCase()==='in'?1/12:1;return{n:x[0],p:x[1],r:x[2],w:+q[1]*f,d:+q[2]*f};}).filter(Boolean);
 const AUTO={};
+const twF=(id,d)=>{const x=parseFloat(document.getElementById(id).value);return(isNaN(x)&&document.getElementById('v_turfp').value!=='')?d:x;};
 const card=document.createElement('div');card.className='card';card.id='visual';
 card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, scroll to zoom. Leave boxes blank or choose Off to hide items.</p>'
 +'<div class="vwrap"><div class="vl"><div class="vcv"><div style="margin:4px 0 8px"><button type="button" id="v_b1">Golfer view</button> <button type="button" id="v_b2">Corner</button> <button type="button" id="v_b3">Top</button> <button type="button" id="v_b4">Side</button> <button type="button" id="v_b5">Zoom +</button> <button type="button" id="v_b6">Zoom -</button></div>'
@@ -52,7 +53,7 @@ const DEF={v_hw:5,v_hd:5,v_tw:8,v_td:10,v_pdist:12};
 const NAME={v_lmoff:'Launch monitor position',v_pdist:'Distance from screen',v_pdrop:'Drop from ceiling',v_lmdrop:'Overhead drop',v_fd:'Ceiling panel length',v_fdw:'Wall panel length',v_fh:'Wall panel height',v_ft:'Panel thickness',v_hw:'Hitting area width',v_hd:'Hitting area depth',v_tw:'Turf width',v_td:'Turf depth'};
 const SUF={_pos:'Position',_gap:'Distance from wall',_len:'Length',_mt:'Mount height',_sh:'Shift',_dr:'Drop',_ht:'Height'};
 const kind=id=>/_(pos|sh)$/.test(id)?['\u25C0','\u25B6']:/_(ht|mt)$/.test(id)?['\u25BC','\u25B2']:/(_dr|pdrop|lmdrop|pdist|lmoff)$/.test(id)?['\u25B2','\u25BC']:['\u2212','+'];
-const KEEP={v_pdist:1,v_pdrop:1,v_lmoff:1,v_lmdrop:1};
+const KEEP={v_pdist:1,v_pdrop:1,v_lmoff:1,v_lmdrop:1,v_tw:1,v_td:1};
 const stepOf=(id,s)=>/_(pos|sh|gap)$|pdist$|lmoff$/.test(id)?0.25:(s||0.5);
 const neg=id=>/_sh$|lmoff$/.test(id);
 card.querySelectorAll('input[type="number"]').forEach(inp=>{
@@ -537,7 +538,7 @@ const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545',AMBER='#b7791f';
 const hs=$('v_hand').value==='l'?-1:1;
 const shr=v('v_shift'),CX=W/2-(isNaN(shr)?0:shr);
-const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
+const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=twF('v_tw',8),td=twF('v_td',10),tp=$('v_tp').value;
 const lm=$('v_lm').value,lmo=v('v_lmoff'),lmOff=isNaN(lmo)?(lm==='behind'?7:0):lmo,lmy=gy+lmOff,AUTOLM=(AUTO.v_lmoff=lmOff),lmBad=false;
 $('v_lmoff').placeholder=isNaN(lmo)?(Math.round(lmOff*10)/10)+' (auto)':'auto';
 const ld=v('v_lmdrop'),lmDrop=isNaN(ld)?0:Math.max(0,Math.min(ld/12,H-1)),lmTop=H-lmDrop;
