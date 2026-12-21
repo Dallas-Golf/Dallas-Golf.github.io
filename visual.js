@@ -526,7 +526,7 @@ const edges=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W,H,D)),new
 decorRoom(W,D,H);
 if($('v_space').value==='garage')garageShell(W,D,H);
 vehiclesBuild(W,D,warns,hasH,hx0,hx1,hy0,hy1);
-const lamp=new T.Mesh(new T.CylinderGeometry(0.55,0.55,0.08,24),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}));lamp.position.copy(P3(W/2,(off+D)/2,H-0.04));grp.add(lamp);}
+}
 {const fcOn=$('v_fc').value==='on',flOn=$('v_fl').value==='on',frOn=$('v_fr').value==='on';
 if(fcOn||flOn||frOn){
 const fdr=v('v_fd'),fdwr=v('v_fdw');
