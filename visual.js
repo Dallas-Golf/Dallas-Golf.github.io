@@ -35,9 +35,9 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
 +'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
-+'<details><summary>Projector</summary><label>Projector model</label><select id="v_pjsel"><option value="auto">Use my pick from the cost list</option>'+(typeof PJ!=='undefined'?PJ:[]).map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('')+'</select><div class="r2"><div><label>Drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Distance from screen (ft, blank = auto)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div></details>'
++'<details><summary>Projector</summary><label>Projector model</label><select id="v_pjsel"><option value="auto">Use my pick from the cost list</option>'+(typeof PJ!=='undefined'?PJ:[]).map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('')+'</select><div class="r2"><div><label>Drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Distance from screen (ft)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div></details>'
 +'<details><summary>Launch monitor and enclosure</summary><div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
-+'<div class="r2"><div><label>Position vs ball (ft; + behind, - toward screen, blank = auto)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
++'<div class="r2"><div><label>Distance behind ball (ft; negative = toward screen)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
 +'<details><summary>Furniture</summary><p class="note">Walls are from the golfer\'s view facing the screen. Position is the item\'s center, in ft from the screen wall on side walls, or ft from the left wall on the back wall (blank = auto). From wall is the gap between the item and its wall.</p>'
 +gr('v_couch','Couch',true)+gr('v_chair','Chair',true)+'<div class="r2"><div><label>Chair type</label><select id="v_chair_st"><option value="arm">Armchair</option><option value="desk">Office chair</option></select></div></div>'+gr('v_desk','Computer and desk',true)+'<div class="r2"><div><label>Computer setup</label><select id="v_desk_st"><option value="desk">Desk with monitor</option><option value="wall">Wall-mounted monitor and PC (saves floor space)</option></select></div></div>'+gr('v_fridge','Mini fridge',true)+gr('v_rack','Bag rack',true)+gr('v_crack','Golf club rack (wall mounted)',false)+gr('v_door','Door',false)+'</details>'
 +'<details><summary>Vehicles (garage or room)</summary><p class="note">Up to four vehicles. Position is the vehicle\'s center in ft from the left wall (blank = auto bay). Gap is the distance from the door (back) wall.</p>'+vh(1)+vh(2)+vh(3)+vh(4)+'</details>'
@@ -52,17 +52,18 @@ const DEF={v_hw:5,v_hd:5,v_tw:8,v_td:10,v_pdist:12};
 const NAME={v_lmoff:'Launch monitor position',v_pdist:'Distance from screen',v_pdrop:'Drop from ceiling',v_lmdrop:'Overhead drop',v_fd:'Ceiling panel length',v_fdw:'Wall panel length',v_fh:'Wall panel height',v_ft:'Panel thickness',v_hw:'Hitting area width',v_hd:'Hitting area depth',v_tw:'Turf width',v_td:'Turf depth'};
 const SUF={_pos:'Position',_gap:'Distance from wall',_len:'Length',_mt:'Mount height',_sh:'Shift',_dr:'Drop',_ht:'Height'};
 const kind=id=>/_(pos|sh)$/.test(id)?['\u25C0','\u25B6']:/_(ht|mt)$/.test(id)?['\u25BC','\u25B2']:/(_dr|pdrop|lmdrop|pdist|lmoff)$/.test(id)?['\u25B2','\u25BC']:['\u2212','+'];
-const stepOf=(id,s)=>/_(pos|sh|gap)$/.test(id)?0.25:(s||0.5);
+const KEEP={v_pdist:1,v_pdrop:1,v_lmoff:1,v_lmdrop:1};
+const stepOf=(id,s)=>/_(pos|sh|gap)$|pdist$|lmoff$/.test(id)?0.25:(s||0.5);
 const neg=id=>/_sh$|lmoff$/.test(id);
 card.querySelectorAll('input[type="number"]').forEach(inp=>{
 const id=inp.id,wrap=inp.parentElement,lab=wrap&&wrap.querySelector('label');
 if(!id||!lab)return;
 const sfx=Object.keys(SUF).find(k=>id.endsWith(k));
-lab.textContent=NAME[id]||(sfx&&!/^v_vh/.test(id)||sfx?SUF[sfx]:lab.textContent.replace(/\s*\([^)]*\)/g,''));
+if(!KEEP[id])lab.textContent=NAME[id]||(sfx&&!/^v_vh/.test(id)||sfx?SUF[sfx]:lab.textContent.replace(/\s*\([^)]*\)/g,''));
 if(/^v_vh\d_gap$/.test(id))lab.textContent='Distance from door wall';
 const def=inp.hasAttribute('value')?inp.getAttribute('value'):'';
 const st=parseFloat(inp.getAttribute('step'))||0.5,step=stepOf(id,st),k=kind(id);
-inp.type='hidden';
+if(!KEEP[id])inp.type='hidden';
 const box=document.createElement('span');box.className='nz';box.style.cssText='display:inline-flex;gap:4px;align-items:center';
 const mk=(txt,tt)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=tt;b.style.minWidth='34px';box.appendChild(b);return b;};
 const bm=mk(k[0],'Less'),bp=mk(k[1],'More'),br=mk('\u21BA','Reset');
@@ -79,7 +80,7 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();go(d);t=setTimeout(()=>{
 ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));};
 hold(bm,-1);hold(bp,1);
 br.addEventListener('click',()=>{inp.value=def;draw();});
-inp.insertAdjacentElement('afterend',box);
+if(KEEP[id]){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';inp.parentElement.insertBefore(row,inp);row.appendChild(inp);row.appendChild(box);inp.style.width='92px';}else inp.insertAdjacentElement('afterend',box);
 });
 })();
 
@@ -528,6 +529,7 @@ let pn=null,pd=null,pr=null;const vps=$('v_pjsel').value,ps=vps!=='auto'?vps:($(
 if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(pr[0]+pr[1])/2;}}
 else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist[1]];pd=(pr[0]+pr[1])/2;}}
 const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;else if(pd!=null)AUTO.v_pdist=pd;
+$('v_pdist').placeholder=(!manual&&pd!=null)?(Math.round(pd*10)/10)+' (auto)':'auto';
 if(!hasS){pd=null;pr=null;}
 const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545',AMBER='#b7791f';
@@ -535,6 +537,7 @@ const hs=$('v_hand').value==='l'?-1:1;
 const shr=v('v_shift'),CX=W/2-(isNaN(shr)?0:shr);
 const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
 const lm=$('v_lm').value,lmo=v('v_lmoff'),lmOff=isNaN(lmo)?(lm==='behind'?7:0):lmo,lmy=gy+lmOff,AUTOLM=(AUTO.v_lmoff=lmOff),lmBad=lmy>D-0.3||lmy<off+0.3;
+$('v_lmoff').placeholder=isNaN(lmo)?(Math.round(lmOff*10)/10)+' (auto)':'auto';
 const ld=v('v_lmdrop'),lmDrop=isNaN(ld)?0:Math.max(0,Math.min(ld/12,H-1)),lmTop=H-lmDrop;
 const lyc=Math.min(Math.max(lmy,off+0.3),D-0.3);
 const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
@@ -546,6 +549,15 @@ const sl=CX-sw/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
 const sgc=H-swing,sgLvl=sgc<4/12?true:sgc<0.5?'y':false;
 const warns=[],notes=[];
 WW=W;DD=D;WH=H;B3=!!(T&&ren&&grp);
+const dimLine=(x0,y0,x1,y1,col,txt)=>{if(!B3)return;
+const a=P3(x0,y0,0.05),b=P3(x1,y1,0.05);
+grp.add(new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:col,depthTest:false,transparent:true})));
+[a,b].forEach(p=>{const q=new T.Mesh(new T.SphereGeometry(0.12,12,8),new T.MeshBasicMaterial({color:col,depthTest:false}));q.position.copy(p);q.renderOrder=9;grp.add(q);});
+const c=document.createElement('canvas');c.width=320;c.height=84;const g2=c.getContext('2d');
+g2.fillStyle='rgba(18,22,26,0.88)';g2.fillRect(0,0,320,84);g2.strokeStyle='#'+('000000'+col.toString(16)).slice(-6);g2.lineWidth=5;g2.strokeRect(2,2,316,80);
+g2.fillStyle='#ffffff';g2.font='bold 34px sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(txt,160,44);
+const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));
+sp.scale.set(3.4,0.89,1);sp.renderOrder=10;sp.position.copy(P3((x0+x1)/2,(y0+y1)/2,0.7));grp.add(sp);};
 if(tsel&&hasT&&tsel[1]<=30)notes.push('Turf cost at '+$$(tsel[1])+' per sq ft ('+Math.round(tw*td)+' sq ft): about '+$$(tw*td*tsel[1]));
 if(B3){
 clearGrp();
@@ -631,11 +643,12 @@ const bc=bad?0xd64545:0xbcd8ff;
 grp.add(new T.Mesh(bg,new T.MeshBasicMaterial({color:bc,transparent:true,opacity:0.07,side:T.DoubleSide,depthWrite:false,toneMapped:false})));
 const ln=[];cs.forEach(c=>{ln.push(apex,c);});
 grp.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ln),new T.LineBasicMaterial({color:bc,transparent:true,opacity:0.45,toneMapped:false})));
-label('Projector',CX,py,pBot-0.4);}}
+label('Projector',CX,py,pBot-0.4);dimLine(CX,off,CX,py,(pr&&manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05))||bad?0xd64545:0x3fae5a,(Math.round(pd*10)/10)+' ft from screen');}}
 if(B3){const lc=lmBad?0xd64545:0x1d2024,lo={roughness:0.35,metalness:0.4};
 if(lm==='behind'){addBox(CX-0.03,lyc-0.03,0,CX+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(CX-0.4,lyc-0.2,0.8,CX+0.4,lyc+0.2,1.2,lc,lo);addBox(CX-0.3,lyc-0.21,0.9,CX+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',CX,lyc,1.6);}
 else if(lm==='beside'){const bx1=CX-1.6*hs,bx2=CX-2.2*hs;addBox(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lc,lo);label('Launch monitor',CX-1.9*hs,lyc,0.8);}
-else if(lm==='over'){if(lmDrop>0.05)addBox(CX-0.03,lyc-0.03,lmTop,CX+0.03,lyc+0.03,H,0x777b82);addBox(CX-0.4,lyc-0.25,lmTop-0.25,CX+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',CX,lyc,lmTop-0.6);}}
+else if(lm==='over'){if(lmDrop>0.05)addBox(CX-0.03,lyc-0.03,lmTop,CX+0.03,lyc+0.03,H,0x777b82);addBox(CX-0.4,lyc-0.25,lmTop-0.25,CX+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',CX,lyc,lmTop-0.6);}
+if(lm!=='off'&&Math.abs(lmOff)>0.05)dimLine(CX,gy,CX,lyc,lmBad?0xd64545:0x4a90e2,(Math.round(Math.abs(lmOff)*10)/10)+' ft '+(lmOff>=0?'behind':'ahead of')+' ball');}
 const along=(wl,slot,w)=>{if(slot>=4)return wl==='back'?[0,0,0,0,W*0.2,W*0.3,W*0.7][slot]:[0,0,0,0,D-2.5,off+1.2,gy-3][slot];if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
 const posOf=(id,wl,slot,w)=>{const p=v(id+'_pos');if(isNaN(p)){const a=along(wl,slot,w);AUTO[id+'_pos']=wl==='back'?W-a:a;return a;}return wl==='back'?W-p:p;};
 const gapOf=id=>{const q=v(id+'_gap');return isNaN(q)?0:Math.max(0,q);};
