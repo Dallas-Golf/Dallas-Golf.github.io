@@ -90,9 +90,5 @@ s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list
 s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];const m=$('b_'+cid+'_m');if(m)m.value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
 td.appendChild(s);};
 Object.keys(CMAP).forEach(k=>attach(k,CATALOG[CMAP[k]]));
-document.querySelectorAll('[id^="b_"][id$="_q"]').forEach(q=>{
-const k=q.id.slice(2,-2);if(CMAP[k])return;
-const tr=q.closest('tr'),td=tr&&tr.firstElementChild;
-if(td&&/foam|pad/i.test(td.textContent))attach(k,CATALOG.foam);});
 pb.querySelector('.card .note').insertAdjacentHTML('afterend','<p class="note"><b>Guide only.</b> Product prices were collected from retailer and buying-guide pages in December 2026. They may be out of date or inaccurate, so check the retailer before buying.</p>');
 bcalc();
