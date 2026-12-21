@@ -24,7 +24,7 @@ function info(name,price,retailer){
 var d=dateFor(name,retailer||'');
 return{product:name,price:price,retailer:retailer||'',checked:d.text,url:urlFor(retailer,name),maker:makerFor(name)};}
 function lineHtml(i,label){
-return '<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin-top:3px">'+esc(cap(i.checked))+(i.retailer?' ('+esc(i.retailer)+')':'')+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Manufacturer site</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+(label||'Search for it')+'</a>'+esc(ageNote())+'</span>';}
+return '<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin-top:3px">'+esc(cap(i.checked))+(i.retailer?' ('+esc(i.retailer)+')':'')+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Product page</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+(label||'Search for it')+'</a>'+esc(ageNote())+'</span>';}
 
 var MAKER=[
 [/Holy Grail Hitting Strip V2/i,'https://gunghogolf.com/products/holy-grail-hitting-strip-v2'],
@@ -49,7 +49,7 @@ var MAKER=[
 [/Rapsodo/i,'https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator'],
 [/Square Golf/i,'https://squaregolf.com/'],
 [/Uneekor/i,'https://uneekor.com/en-us'],
-[/ProTee/i,'https://proteelaunchmonitors.com/'],
+[/ProTee/i,'https://shopindoorgolf.com/products/protee-vx-launch-monitor'],
 [/TruGolf|APOGEE/i,'https://trugolf.com/launch-monitors/apogee/'],
 [/Garmin/i,'https://www.garmin.com/en-US/c/golf/'],
 [/FlightScope/i,'https://flightscope.com/'],
@@ -102,7 +102,7 @@ var s=g(selId);if(!s)return;
 var w=document.createElement('div');w.id=selId+'_pn';
 var anchor=s.parentNode.querySelector('input');
 s.insertAdjacentElement('afterend',w);
-function upd(){var i=fn();w.innerHTML=i?'<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin:3px 0">'+esc(cap(i.checked))+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Manufacturer site</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">Search for it</a>'+esc(ageNote())+'</span>':'';}
+function upd(){var i=fn();w.innerHTML=i?'<span class="pnote" style="display:block;font-size:.74rem;opacity:.8;margin:3px 0">'+esc(cap(i.checked))+(i.maker?' &middot; <a href="'+esc(i.maker)+'" target="_blank" rel="noopener">Product page</a>':'')+' &middot; <a href="'+esc(i.url)+'" target="_blank" rel="noopener">Search for it</a>'+esc(ageNote())+'</span>':'';}
 s.addEventListener('change',upd);
 var co=g('costout');if(co&&window.MutationObserver)new MutationObserver(function(){setTimeout(upd,0);}).observe(co,{childList:true,subtree:true});
 upd();}
