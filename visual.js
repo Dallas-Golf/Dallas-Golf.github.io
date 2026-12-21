@@ -513,7 +513,7 @@ grp.add(G);DEC.push({tag:'zmax',mesh:G});}
 function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
-const cw=c.clientWidth||640,ch=Math.round(cw*0.66);
+const cw=c.clientWidth||640,ch=Math.round(cw*(cw<560?0.78:0.66));
 c.style.height=ch+'px';
 ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(cw,ch,false);
 if(!S){ren.clear();return;}
