@@ -30,6 +30,7 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">Drag the room to rotate, 
 +'<canvas id="v_cv" style="width:100%;max-width:720px;display:block;touch-action:none;cursor:grab;border:1px solid #ccc;border-radius:8px"></canvas></div><div id="v_out"></div></div>'
 +'<div class="vr">'
 +'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div id="v_gszw" style="display:none"><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
++'<details open><summary>Sim position</summary><p class="note">Moves the screen, projector, hitting area, mat, turf, launch monitor and golfer together. Front-to-back placement uses Screen off wall in Your room. Right and left are from the golfer facing the screen.</p><div class="r2"><div><label>Shift sideways (ft; + right, - left, blank = centered)</label><input id="v_shift" type="number" step="0.5" placeholder="0"></div></div><div style="margin:6px 0"><button type="button" id="v_ps_l">Push left</button> <button type="button" id="v_ps_c">Center</button> <button type="button" id="v_ps_r">Push right</button></div></details>'
 +'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
 +'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
@@ -494,16 +495,17 @@ if(!hasS){pd=null;pr=null;}
 const dr=v('v_pdrop'),drop=isNaN(dr)?0:Math.max(0,Math.min(dr/12,H-1));
 const RED='#d64545',AMBER='#b7791f';
 const hs=$('v_hand').value==='l'?-1:1;
+const shr=v('v_shift'),CX=W/2-(isNaN(shr)?0:shr);
 const gy=off+B,hw=v('v_hw'),hd=v('v_hd'),tw=v('v_tw'),td=v('v_td'),tp=$('v_tp').value;
 const lm=$('v_lm').value,lmo=v('v_lmoff'),lmOff=isNaN(lmo)?(lm==='behind'?7:0):lmo,lmy=gy+lmOff,lmBad=lmy>D-0.3||lmy<off+0.3;
 const ld=v('v_lmdrop'),lmDrop=isNaN(ld)?0:Math.max(0,Math.min(ld/12,H-1)),lmTop=H-lmDrop;
 const lyc=Math.min(Math.max(lmy,off+0.3),D-0.3);
 const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
-const hx0=W/2-hw/2,hx1=W/2+hw/2,hy0=gy-hd/2,hy1=gy+hd/2;
-const tx0=W/2-tw/2,tx1=W/2+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off-td)/2,ty1=ty0+td;
+const hx0=CX-hw/2,hx1=CX+hw/2,hy0=gy-hd/2,hy1=gy+hd/2;
+const tx0=CX-tw/2,tx1=CX+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off-td)/2,ty1=ty0+td;
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
 const tpi=$('v_turfp').value,tsel=tpi!==''?TURFS[+tpi]:null;let tint=0xffffff;if(tsel){const nm=tsel[0];tint=/SYNLawn|SYNPutt/i.test(nm)?0xe6ffd2:/Money Putt/i.test(nm)?0xa9bfa0:0xffffff;}
-const sl=(W-sw)/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
+const sl=CX-sw/2,zb=Math.min(0.5,Math.max(0,H-sh)),top=zb+sh,swing=gh+2.75;
 const sgc=H-swing,sgLvl=sgc<4/12?true:sgc<0.5?'y':false;
 const warns=[],notes=[];
 WW=W;DD=D;WH=H;B3=!!(T&&ren&&grp);
@@ -514,7 +516,7 @@ pl.position.copy(P3(W/2,(off+D)/2,H-0.6));
 const tc=P3(W/2,off+D/2,0),RS=Math.max(W,D)*0.8,sc=dl.shadow.camera;
 dl.target.position.copy(tc);dl.position.set(tc.x+W*0.2,H*1.5,tc.z+D*0.25);
 sc.left=-RS;sc.right=RS;sc.top=RS;sc.bottom=-RS;sc.near=0.5;sc.far=H*4+W+D;sc.updateProjectionMatrix();
-fill.position.copy(P3(W/2,off+1.2,zb+sh/2));
+fill.position.copy(P3(CX,off+1.2,zb+sh/2));
 const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
 const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
@@ -559,10 +561,10 @@ if(B3){
 if(hasT){const t=turfTex();t.repeat.set(tw/2,td/2);const m=new T.Mesh(new T.PlaneGeometry(tw,td),std(tBad?0xff9a9a:tint,{map:t,roughness:1}));m.rotation.x=-Math.PI/2;m.position.copy(P3((tx0+tx1)/2,(ty0+ty1)/2,0.012));m.receiveShadow=true;grp.add(m);label('Turf '+tw+' x '+td+' ft',tx0+1.6,ty0+0.4,0.05);}
 const mi=$('v_matp').value;
 if(mi!==''&&MATS[+mi]){const mm=MATS[+mi],rot=$('v_matrot').value==='r',mw=rot?mm.d:mm.w,md=rot?mm.w:mm.d;
-const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}));mb.position.copy(P3(W/2,gy,0.07));mb.castShadow=true;mb.receiveShadow=true;grp.add(mb);
-const mt=new T.Mesh(new T.PlaneGeometry(Math.max(mw-0.12,0.1),Math.max(md-0.12,0.1)),std(0x4c8a45,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(W/2,gy,0.131));mt.receiveShadow=true;grp.add(mt);}
-if(hasH){const m=new T.Mesh(new T.PlaneGeometry(hw,hd),new T.MeshBasicMaterial({color:hBad?0xd64545:0xe0a030,transparent:true,opacity:0.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(P3(W/2,(hy0+hy1)/2,0.025));grp.add(m);
-const o=new T.LineLoop(new T.BufferGeometry().setFromPoints([P3(hx0,hy0,0.03),P3(hx1,hy0,0.03),P3(hx1,hy1,0.03),P3(hx0,hy1,0.03)]),new T.LineBasicMaterial({color:hBad?0xd64545:0xc48a0a}));grp.add(o);label('Hitting area '+hw+' x '+hd+' ft',W/2,hy1+0.5,0.05);}
+const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}));mb.position.copy(P3(CX,gy,0.07));mb.castShadow=true;mb.receiveShadow=true;grp.add(mb);
+const mt=new T.Mesh(new T.PlaneGeometry(Math.max(mw-0.12,0.1),Math.max(md-0.12,0.1)),std(0x4c8a45,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(CX,gy,0.131));mt.receiveShadow=true;grp.add(mt);}
+if(hasH){const m=new T.Mesh(new T.PlaneGeometry(hw,hd),new T.MeshBasicMaterial({color:hBad?0xd64545:0xe0a030,transparent:true,opacity:0.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(P3(CX,(hy0+hy1)/2,0.025));grp.add(m);
+const o=new T.LineLoop(new T.BufferGeometry().setFromPoints([P3(hx0,hy0,0.03),P3(hx1,hy0,0.03),P3(hx1,hy1,0.03),P3(hx0,hy1,0.03)]),new T.LineBasicMaterial({color:hBad?0xd64545:0xc48a0a}));grp.add(o);label('Hitting area '+hw+' x '+hd+' ft',CX,hy1+0.5,0.05);}
 if(hasS&&$('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
 addBox(ex0-0.1,ey-0.1,0,ex0+0.05,ey+0.05,eh,fc,fo);addBox(ex1-0.05,ey-0.1,0,ex1+0.1,ey+0.05,eh,fc,fo);addBox(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,fc,fo);
 const run=Math.max(0.5,Math.min(eh,D-0.2-ey)),zr=eh-run,nt=netTex(),cell=0.12;
@@ -577,26 +579,26 @@ limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc).castShadow=false;
 if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc).castShadow=false;
 });}const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
 if(hasS){
-const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(W/2,off+0.03,zb+sh/2));grp.add(scr);
+const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(CX,off+0.03,zb+sh/2));grp.add(scr);
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
-label('Screen '+sw+' x '+sh.toFixed(1)+' ft',W/2,off+0.05,zb+sh+0.4);}}
+label('Screen '+sw+' x '+sh.toFixed(1)+' ft',CX,off+0.05,zb+sh+0.4);}}
 const pTop=H-drop,pBot=pTop-0.3,py=pd!=null?off+pd:null;
 if(pd!=null){const bad=py>D;
 if(B3){
-if(drop>0.05)addBox(W/2-0.04,py-0.04,pTop,W/2+0.04,py+0.04,H,0x777b82);
-addBox(W/2-0.6,py-0.5,pBot,W/2+0.6,py+0.5,pTop,bad?0xd64545:0xe8eaee,{roughness:0.4});
-const lens=new T.Mesh(new T.CylinderGeometry(0.16,0.16,0.08,20),std(0x101114,{roughness:0.2,metalness:0.5}));lens.rotation.x=Math.PI/2;lens.position.copy(P3(W/2,py-0.5,pBot+0.15));grp.add(lens);
-const apex=P3(W/2,py-0.5,pBot+0.15),cs=[[sl,off,zb],[sl+sw,off,zb],[sl+sw,off,top],[sl,off,top]].map(q=>P3(q[0],q[1],q[2]));
+if(drop>0.05)addBox(CX-0.04,py-0.04,pTop,CX+0.04,py+0.04,H,0x777b82);
+addBox(CX-0.6,py-0.5,pBot,CX+0.6,py+0.5,pTop,bad?0xd64545:0xe8eaee,{roughness:0.4});
+const lens=new T.Mesh(new T.CylinderGeometry(0.16,0.16,0.08,20),std(0x101114,{roughness:0.2,metalness:0.5}));lens.rotation.x=Math.PI/2;lens.position.copy(P3(CX,py-0.5,pBot+0.15));grp.add(lens);
+const apex=P3(CX,py-0.5,pBot+0.15),cs=[[sl,off,zb],[sl+sw,off,zb],[sl+sw,off,top],[sl,off,top]].map(q=>P3(q[0],q[1],q[2]));
 const pos=[apex,cs[0],cs[1],cs[2],cs[3]];const bg=new T.BufferGeometry().setFromPoints(pos);bg.setIndex([0,1,2,0,2,3,0,3,4,0,4,1]);
 const bc=bad?0xd64545:0xbcd8ff;
 grp.add(new T.Mesh(bg,new T.MeshBasicMaterial({color:bc,transparent:true,opacity:0.07,side:T.DoubleSide,depthWrite:false,toneMapped:false})));
 const ln=[];cs.forEach(c=>{ln.push(apex,c);});
 grp.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ln),new T.LineBasicMaterial({color:bc,transparent:true,opacity:0.45,toneMapped:false})));
-label('Projector',W/2,py,pBot-0.4);}}
+label('Projector',CX,py,pBot-0.4);}}
 if(B3){const lc=lmBad?0xd64545:0x1d2024,lo={roughness:0.35,metalness:0.4};
-if(lm==='behind'){addBox(W/2-0.03,lyc-0.03,0,W/2+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(W/2-0.4,lyc-0.2,0.8,W/2+0.4,lyc+0.2,1.2,lc,lo);addBox(W/2-0.3,lyc-0.21,0.9,W/2+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',W/2,lyc,1.6);}
-else if(lm==='beside'){const bx1=W/2-1.6*hs,bx2=W/2-2.2*hs;addBox(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lc,lo);label('Launch monitor',W/2-1.9*hs,lyc,0.8);}
-else if(lm==='over'){if(lmDrop>0.05)addBox(W/2-0.03,lyc-0.03,lmTop,W/2+0.03,lyc+0.03,H,0x777b82);addBox(W/2-0.4,lyc-0.25,lmTop-0.25,W/2+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',W/2,lyc,lmTop-0.6);}}
+if(lm==='behind'){addBox(CX-0.03,lyc-0.03,0,CX+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(CX-0.4,lyc-0.2,0.8,CX+0.4,lyc+0.2,1.2,lc,lo);addBox(CX-0.3,lyc-0.21,0.9,CX+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',CX,lyc,1.6);}
+else if(lm==='beside'){const bx1=CX-1.6*hs,bx2=CX-2.2*hs;addBox(Math.min(bx1,bx2),lyc-0.3,0,Math.max(bx1,bx2),lyc+0.3,0.3,lc,lo);label('Launch monitor',CX-1.9*hs,lyc,0.8);}
+else if(lm==='over'){if(lmDrop>0.05)addBox(CX-0.03,lyc-0.03,lmTop,CX+0.03,lyc+0.03,H,0x777b82);addBox(CX-0.4,lyc-0.25,lmTop-0.25,CX+0.4,lyc+0.25,lmTop,lc,lo);label('Launch monitor',CX,lyc,lmTop-0.6);}}
 const along=(wl,slot,w)=>{if(slot>=4)return wl==='back'?[0,0,0,0,W*0.2,W*0.3,W*0.7][slot]:[0,0,0,0,D-2.5,off+1.2,gy-3][slot];if(wl==='back')return slot===0?W/2:slot===1?W-w/2-0.5:slot===2?w/2+0.5:W*0.75;return slot===0?(off+D)/2:slot===1?D-w/2-0.5:slot===2?gy:off+1.5+w/2;};
 const posOf=(id,wl,slot,w)=>{const p=v(id+'_pos');if(isNaN(p))return along(wl,slot,w);return wl==='back'?W-p:p;};
 const gapOf=id=>{const q=v(id+'_gap');return isNaN(q)?0:Math.max(0,q);};
@@ -751,10 +753,10 @@ if(H-zb>1.4){const cn=Math.max(1,Math.min(4,Math.floor((w-0.4)/2))),tw=(w-0.4)/c
 stg.forEach(stB);
 gp=0;
 }
-const gxb=W/2+2.45*hs;
+const gxb=CX+2.45*hs;if(gxb-2.8<0||gxb+2.8>W)warns.push('Golfer swing circle reaches a side wall');
 if(B3){
 buildGolfer(gxb,gy,hs,gh);
-const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(W/2,gy,0.08));bm.castShadow=true;grp.add(bm);
+const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(CX,gy,0.08));bm.castShadow=true;grp.add(bm);
 const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(new T.Vector3(WW-(gxb+2.8*Math.cos(a)),Math.min(swing,H),gy+2.8*Math.sin(a)));}
 const rc=sgLvl===true?0xd64545:sgLvl==='y'?0xc48a0a:0x7a808a;
 const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:rc,dashSize:0.3,gapSize:0.2}));ring.computeLineDistances();grp.add(ring);}
@@ -763,11 +765,11 @@ const behind=D-gy,gap=H-sh,fm=(x,b)=>'<span style="color:'+(b==='y'?AMBER:b?RED:
 const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
-let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+(hasS?fm('Space beside screen, each side: '+sl.toFixed(1)+' ft',sl<0)+'<br>':'')+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+(hasS?fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>':'');
+let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+(hasS?fm(Math.abs(CX-W/2)<0.05?('Space beside screen, each side: '+sl.toFixed(1)+' ft'):('Space beside screen: '+sl.toFixed(1)+' ft on the right, '+(W-sl-sw).toFixed(1)+' ft on the left'),sl<0||W-sl-sw<0)+'<br>':'')+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+(hasS?fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>':'');
 if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling',py>D);
 if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+pr[1].toFixed(1)+' ft'+((manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05))?' (your distance is outside it)':''),manual&&(pm<pr[0]-0.05||pm>pr[1]+0.05));
 if(lm==='over'&&Math.abs(py-lmy)<0.75&&pBot<lmTop&&pTop>lmTop-0.25)t+='<br>'+fm('Projector overlaps the overhead launch monitor: change the projector distance, or move the launch monitor',true);
-const pgd=Math.hypot(py-gy,W/2-gxb);
+const pgd=Math.hypot(py-gy,CX-gxb);
 if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true);
 else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path','y');}
 else t+=hasS?'Projector distance is not available for this projector. Type a distance to place it.':'Enter a screen width to place the screen and projector.';
@@ -780,6 +782,8 @@ if(hasH||hasT)t+='<br>Open floor after hitting area and turf: '+Math.round(Math.
 t+='</p>';
 out.innerHTML=(err?'<p class="note" style="color:#d64545">'+err+'</p>':'')+t;render();}
 const setV=(y,p,z)=>{yaw=y;pitch=p;zoom=z;render();};
+const pushSim=d=>{const w=v('W'),s=v('sw'),sv=(isNaN(s)||s<=0)?0:s,m=Math.max(0,Math.floor((w/2-sv/2-0.5)*2)/2);$('v_shift').value=d===0?'':String(d*m);draw();};
+$('v_ps_l').onclick=()=>pushSim(-1);$('v_ps_c').onclick=()=>pushSim(0);$('v_ps_r').onclick=()=>pushSim(1);
 $('v_b1').onclick=()=>setV(0,0.12,1);
 $('v_b2').onclick=()=>setV(0.7,0.45,1);
 $('v_b3').onclick=()=>setV(0,1.5,1);
