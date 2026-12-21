@@ -526,7 +526,9 @@ ren.render(scene,cam);}
 function draw(){
 const out=$('v_out');
 const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12+(isNaN(v('v_fwd'))?0:v('v_fwd')),swr=v('sw'),gh=v('gh')/12,B=v('B'),rs=RT[$('sr').value];
-const sw=(isNaN(swr)||swr<=0)?0:swr,hasS=sw>0;
+const swUser=(isNaN(swr)||swr<=0)?0:swr;
+const swAuto=(!isNaN(W)&&!isNaN(H)&&rs>0)?Math.max(0,Math.floor(Math.min(W-3,(H-1)*rs)*10)/10):0;
+const sw=swUser>0?swUser:swAuto,hasS=sw>0,swIsAuto=swUser<=0&&hasS;
 if([W,D,H,off,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;render();return;}
 const sh=sw/rs;
 let pn=null,pd=null,pr=null;const vps=$('v_pjsel').value,ps=vps!=='auto'?vps:($('c_pjsel')?$('c_pjsel').value:'auto');
@@ -831,6 +833,7 @@ if(pBot<swing&&pgd<1.5)t+='<br>'+fm('Projector is in the driver swing path',true
 else if(pBot<swing&&pgd<2.5)t+='<br>'+fm('Projector is close to the driver swing path','y');}
 else t+=hasS?'Projector distance is not available for this projector. Type a distance to place it.':'Enter a screen width to place the screen and projector.';
 if(lm!=='off')t+='<br>'+fm('Launch monitor is '+Math.abs(lmOff).toFixed(1)+' ft '+(lmOff>=0?'behind':'in front of')+' the ball',false);
+if(swIsAuto)notes.push('Showing the biggest screen that fits ('+sw.toFixed(1)+' ft wide). Type a screen width on the Plan tab to change it.');
 notes.forEach(s=>{t+='<br>'+s;});
 warns.forEach(s=>{t+='<br>'+fm(s,true);});
 if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not fit the room as placed)':''),hBad);
