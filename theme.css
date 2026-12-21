@@ -33,9 +33,11 @@ th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;white-space:now
 tbody tr:hover td,table tr:hover>td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 td:first-child,th:first-child{padding-left:6px}
 
-/* Results row: equal-height cards instead of one short card next to a tall one */
-.grid>div:nth-child(2){align-items:stretch !important}
-#room,#sizes{height:100%}
+/* Results row: slim summary bar on top, screen sizes full width below (no stretched empty card) */
+.grid>div:nth-child(2){align-items:start !important}
+#room{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 36px;padding:8px 14px !important}
+#room>h2{margin:0}
+#sizes{grid-column:1/-1}
 #pj,#lm{overflow-x:auto}
 
 /* Collapsible cards (collapse.js adds the chevron and the .closed class) */
@@ -59,7 +61,6 @@ td:first-child,th:first-child{padding-left:6px}
 @media(max-width:600px){
 .wrap{padding:0 8px 20px}
 .card{padding:10px}
-#room,#sizes{height:auto}
 }
 
 /* Costs tab: two columns, tighter rows, folded sections still show their total */
