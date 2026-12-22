@@ -101,3 +101,10 @@ td,th,.big,#costout,#room,#sizes,#picks,.nstrip .v{font-variant-numeric:tabular-
 .pill.warn{background:color-mix(in srgb,#e0a100 18%,transparent);color:#9a6b00;border-color:color-mix(in srgb,#e0a100 45%,transparent)}
 .pill.bad{background:color-mix(in srgb,#d64545 14%,transparent);color:#b83232;border-color:color-mix(in srgb,#d64545 40%,transparent)}
 @media(prefers-color-scheme:dark){.pill.warn{color:#f0c040}.pill.bad{color:#ff8a8a}}
+
+/* ---- Sidebar icons (icons.js adds the .ic span to each tab) ---- */
+#sidenav .tab{display:flex;align-items:center;gap:10px}
+#sidenav .tab .ic{display:inline-flex;flex:0 0 auto;opacity:.85}
+#sidenav .tab.on .ic{opacity:1}
+#sidenav .tab .ic svg{display:block}
+@media(max-width:800px){#sidenav .tab{gap:7px;white-space:nowrap}#sidenav .tab .ic svg{width:16px;height:16px}}
