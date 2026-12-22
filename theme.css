@@ -74,3 +74,4 @@ td:first-child,th:first-child{padding-left:6px}
 #pane_costs .note{margin:2px 0}
 .card.cc.closed>.sect-total.sect-total{display:block !important}
 @media(max-width:1100px){.cgrid{grid-template-columns:1fr}}
+#sharebox #feedbackbtn{order:99;flex:0 0 100%;margin-top:22px}
