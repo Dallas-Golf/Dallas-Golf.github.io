@@ -4,7 +4,7 @@
 @media(max-width:800px){
 #sidenav{align-items:center;gap:6px !important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #sidenav::-webkit-scrollbar{display:none}
-#sidenav h1{display:block !important;flex:0 0 auto;padding:0 8px 0 0 !important;border:0 !important}
+#sidenav h1{display:block !important;flex:0 0 auto;position:sticky;left:0;z-index:3;margin:0 !important;padding:0 10px 0 0 !important;border:0 !important;background:var(--card,var(--bg,#fff));box-shadow:6px 0 6px -4px rgba(0,0,0,.25)}
 #sidenav h1 img{height:28px !important;width:auto !important;max-width:none !important}
 #sidenav .tab{flex:0 0 auto;padding:9px 12px !important}
 #sharebox{flex:0 0 auto;flex-wrap:nowrap !important;margin:0 0 0 4px !important;padding-left:8px;border-left:1px solid var(--line)}
