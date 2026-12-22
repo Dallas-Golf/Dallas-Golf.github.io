@@ -1,6 +1,7 @@
 (function(){
 const EXPO=1.0;
 const ENVI=0.55;   // reflection / ambient realism strength. 0 turns it off, higher = shinier
+const RB=1;       // edge rounding: 0 = sharp corners, 1 = default, 1.5 = softer
 const BUMP=0.35;   // surface depth on floor and turf. 0 turns it off
 const HQ=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const THREE_URL='https://unpkg.com/three@0.160.0/build/three.module.js';
@@ -116,10 +117,23 @@ scene.environment=pm.fromScene(es,0.03).texture;pm.dispose();}catch(e){scene.env
 import(THREE_URL).then(m=>{T=m;try{init3();}catch(e){T=null;ren=null;err='Your browser could not start 3D graphics.';}draw();}).catch(()=>{err='The 3D engine could not load. Check your internet connection and refresh the page.';draw();});
 
 const P3=(x,y,z)=>new T.Vector3(WW-x,z,y);
+const RGC={};let RGN=0;
+function rbox(w,h,d,rm){
+const mn=Math.min(w,h,d);
+if(!(RB>0)||mn<0.08)return new T.BoxGeometry(w,h,d);
+const r=Math.min(rm*RB,mn*0.3),key=w.toFixed(3)+'_'+h.toFixed(3)+'_'+d.toFixed(3)+'_'+r.toFixed(3);
+if(RGC[key])return RGC[key];
+const hw=w/2-r,hh=h/2-r,sh=new T.Shape();
+sh.moveTo(-hw,-hh);sh.lineTo(hw,-hh);sh.lineTo(hw,hh);sh.lineTo(-hw,hh);sh.closePath();
+const dp=Math.max(d-2*r,0.001);
+const g=new T.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:HQ?3:2,curveSegments:1});
+g.translate(0,0,-dp/2);
+if(++RGN>500){for(const k in RGC)delete RGC[k];RGN=0;}
+RGC[key]=g;return g;}
 const std=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.8,metalness:0,envMapIntensity:ENVI},o||{}));
 function addBox(x0,y0,z0,x1,y1,z1,c,o){
 if(!B3)return null;
-const m=new T.Mesh(new T.BoxGeometry(Math.max(Math.abs(x1-x0),0.01),Math.max(Math.abs(z1-z0),0.01),Math.max(Math.abs(y1-y0),0.01)),std(c,o));
+const m=new T.Mesh(rbox(Math.max(Math.abs(x1-x0),0.01),Math.max(Math.abs(z1-z0),0.01),Math.max(Math.abs(y1-y0),0.01),0.04),std(c,o));
 m.position.copy(P3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));m.castShadow=true;m.receiveShadow=true;grp.add(m);return m;}
 function label(s,x,y,z){
 return;
@@ -333,7 +347,7 @@ const VCOL={white:0xf2f2f0,black:0x16181b,silver:0xaeb4ba,gray:0x50565d,red:0xa3
 function vmat(c,o){return std(c,Object.assign({roughness:0.36,metalness:0.2},o||{}));}
 function vglass(){return std(0x16212b,{roughness:0.06,metalness:0.1,transparent:true,opacity:0.9});}
 function vadd(g,m,noShadow){m.castShadow=!noShadow;m.receiveShadow=true;g.add(m);return m;}
-function vbox(g,sx,sy,sz,x,y,z,mat){const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);return vadd(g,m);}
+function vbox(g,sx,sy,sz,x,y,z,mat){const m=new T.Mesh(rbox(Math.abs(sx),Math.abs(sy),Math.abs(sz),0.035),mat);m.position.set(x,y,z);return vadd(g,m);}
 function vcyl(g,p0,p1,r,mat){const a=new T.Vector3(p0[0],p0[1],p0[2]),b=new T.Vector3(p1[0],p1[1],p1[2]),d=b.clone().sub(a),len=Math.max(d.length(),0.001);const m=new T.Mesh(new T.CylinderGeometry(r,r,len,10),mat);m.position.copy(a.clone().add(b).multiplyScalar(0.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());return vadd(g,m);}
 function vsph(g,r,sx,sy,sz,x,y,z,mat){const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);return vadd(g,m);}
 function vchaikin(p,n){for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([0.75*a[0]+0.25*b[0],0.75*a[1]+0.25*b[1]]);q.push([0.25*a[0]+0.75*b[0],0.25*a[1]+0.75*b[1]]);}p=q;}return p;}
