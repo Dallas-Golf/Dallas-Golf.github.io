@@ -94,3 +94,10 @@ td,th,.big,#costout,#room,#sizes,#picks,.nstrip .v{font-variant-numeric:tabular-
 .nstrip .s{font-size:.8rem;color:var(--mute);line-height:1.3;overflow-wrap:anywhere}
 @media(max-width:900px){.nstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.nstrip{gap:var(--s2)}.nstrip .nt{padding:var(--s2) var(--s3)}.nstrip .v{font-size:1.2rem}.nstrip .v.sm{font-size:1rem}}
+
+/* ---- Status pills ---- */
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.02em;line-height:1;padding:4px 9px;border-radius:999px;border:1px solid transparent;vertical-align:middle}
+.pill.ok{background:var(--acc2);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.pill.warn{background:color-mix(in srgb,#e0a100 18%,transparent);color:#9a6b00;border-color:color-mix(in srgb,#e0a100 45%,transparent)}
+.pill.bad{background:color-mix(in srgb,#d64545 14%,transparent);color:#b83232;border-color:color-mix(in srgb,#d64545 40%,transparent)}
+@media(prefers-color-scheme:dark){.pill.warn{color:#f0c040}.pill.bad{color:#ff8a8a}}
