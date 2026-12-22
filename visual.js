@@ -79,7 +79,7 @@ if(nv<=0&&/_gap$/.test(id)&&!/^v_vh/.test(id))nv='';
 inp.value=nv;draw();};
 const hold=(b,d)=>{let t=null,iv=null;const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null;};
 b.addEventListener('pointerdown',e=>{e.preventDefault();go(d);t=setTimeout(()=>{iv=setInterval(()=>go(d),90);},350);});
-['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));};
+['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));b.addEventListener('contextmenu',e=>e.preventDefault());};
 hold(bm,-1);hold(bp,1);
 br.addEventListener('click',()=>{inp.value=def;draw();});
 if(id==='v_pdist'||id==='v_lmoff'){const tg=document.createElement('label');tg.title='Show a distance line in the 3D view';tg.style.cssText='display:inline-flex;align-items:center;gap:3px;margin:0;font-size:.72rem;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.id=id==='v_pdist'?'v_pdim':'v_lmdim';cb.style.cssText='width:auto;margin:0';tg.appendChild(cb);tg.appendChild(document.createTextNode('Line'));box.appendChild(tg);}
@@ -850,7 +850,7 @@ fw=Math.max(-base,Math.min(Math.max(-base,D-1-B-base),fw+dy));
 $('v_shift').value=Math.abs(sh)<0.01?'':String(sh);$('v_fwd').value=Math.abs(fw)<0.01?'':String(fw);draw();};
 const hold=(id,dx,dy)=>{const b=$(id);let t=null,iv=null;const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null;};
 b.addEventListener('pointerdown',e=>{e.preventDefault();nudge(dx,dy);t=setTimeout(()=>{iv=setInterval(()=>nudge(dx,dy),90);},350);});
-['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));};
+['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));b.addEventListener('contextmenu',e=>e.preventDefault());};
 hold('v_mv_l',-0.25,0);hold('v_mv_r',0.25,0);hold('v_mv_u',0,-0.25);hold('v_mv_d',0,0.25);
 $('v_mv_c').onclick=()=>{$('v_shift').value='';$('v_fwd').value='';draw();};
 $('v_b1').onclick=()=>setV(0,0.12,1);
