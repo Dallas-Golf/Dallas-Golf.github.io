@@ -16,7 +16,8 @@
 button{min-height:40px}
 #visual .nz button{min-width:44px !important;min-height:40px}
 #visual .vr summary{padding:12px 0}
-#v_cv{touch-action:none !important}
+#v_cv{touch-action:none !important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,summary,.tab,#sidenav *{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 }
 
 /* Short screens: do not pin the 3D view, it would cover the controls */
