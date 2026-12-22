@@ -72,7 +72,7 @@ cons:['Full club data needs a subscription ($494 a year, per the planner data).'
 vs:['Versus the SkyTrak ST MAX or EYE MINI LITE: about $2,300 more at sale prices for higher accuracy and portability.','Versus overhead units (EYE XR, ProTee VX): the GC3 costs $1,500 to $2,500 less, and works outdoors, but needs a side clearance and a lefty/righty move.','Versus the Mevo Gen2: more accurate and 3 ft less depth, but about $2,500 more.'],
 src:[['PlayBetter review','https://www.playbetter.com/blogs/golf-simulator-reviews/foresight-sports-gc3-review'],['Golf Simulator Advisor review','https://golfsimulatoradvisor.com/foresight-sports-gc3-launch-monitor-review/'],['Breaking Eighty review','https://breakingeighty.com/foresight-gc3-review'],['SimBay Verdict review','https://simbayverdict.com/reviews/foresight-gc3-review/']]}
 ]};
-HW.pj={title:'Projectors',intro:'The projector decides how sharp and bright the course looks, and where it can be mounted.',guide:['Throw distance is the screen width times the throw ratio. A 12 ft wide screen needs a projector about 6 ft away at a 0.5 ratio, 8.3 to 10 ft away at 0.69 to 0.83, and 9.7 to 10.7 ft away at 0.81 to 0.89.','Short-throw projectors let you mount behind the golfer and keep the swing and shadows clear. Fixed-lens units need an exact mounting spot, while zoom and lens shift forgive small errors.','Brightness matters more than resolution in rooms with light. Dark rooms can use 3,000 lumens, while lit rooms or big screens call for 4,000 or more.','Laser units last 20,000 to 30,000 hours with no lamp changes, and lamp units need a replacement lamp. 4K is sharper, but several owners say the step up from 1080p is small on a typical sim screen.'],items:[]};
+HW.pj={title:'Projectors',intro:'The projector decides how sharp and bright the course looks, and where it can be mounted.',guide:['Choose in this order: screen size and shape, then room depth, then image quality and features. Size, shape and depth decide which throw ratios can work. Brightness, sharpness and price only matter among projectors that fit.','Screen shape changes the math. A 16:9 projector on a taller 16:10 or 4:3 screen has to fill the screen height, so the distance is the throw ratio times the screen height times 16/9, which is longer than the screen width alone suggests. The projector must support that shape or the picture will not fill the screen.','Throw distance is the screen width times the throw ratio. A 12 ft wide screen needs a projector about 6 ft away at a 0.5 ratio, 8.3 to 10 ft away at 0.69 to 0.83, and 9.7 to 10.7 ft away at 0.81 to 0.89.','Short-throw projectors let you mount behind the golfer and keep the swing and shadows clear. Fixed-lens units need an exact mounting spot, while zoom and lens shift forgive small errors.','Brightness matters more than resolution in rooms with light. Dark rooms can use 3,000 lumens, while lit rooms or big screens call for 4,000 or more.','Laser units last 20,000 to 30,000 hours with no lamp changes, and lamp units need a replacement lamp. 4K is sharper, but several owners say the step up from 1080p is small on a typical sim screen.'],items:[]};
 
 HW.tf={title:'Turf and mats',intro:'The surface under your feet and club decides comfort, shot feedback, and long-term cost.',guide:[
 'Two different ideas of realistic get sold under one word. One means the mat gives like turf, so a fat shot does not jar your wrists. The other means it punishes fat shots the way ground does. Heavy hitters usually do better with the soft kind, and golfers who mostly want feedback do better with the firmer kind.',
@@ -304,7 +304,7 @@ function list(a){return '<ul style="margin:4px 0 8px 18px">'+a.map(function(x){r
 function img(id){return '<img src="images/hardware/'+id+'.jpg" alt="" onerror="this.style.display=\'none\'" style="max-width:100%;max-height:220px;display:block;margin:0 0 8px;border-radius:8px">';}
 var pane=document.createElement('div');pane.id='pane_hw';pane.style.cssText='display:none;max-width:980px';
 var wrap=document.querySelector('.wrap');if(!wrap)return;wrap.appendChild(pane);
-var state={sec:'lm',id:null};
+var state={sec:'lm',id:null,sort:'common'};
 function cardHTML(x,sec){return '<div class="card" style="cursor:pointer;margin:0" data-open="'+x.id+'">'+img(x.id)+'<b>'+(x.name||x.lm||x.pj)+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0">'+x.short+'</p><span class="note">Open details</span></div>';}
 function pjData(name){if(typeof PJ==='undefined')return null;for(var i=0;i<PJ.length;i++){if(PJ[i][0]===name)return PJ[i];}return null;}
 function pjItems(){
@@ -321,6 +321,51 @@ var d0=sw*p[2],d1=sw*p[3];
 var rows=[['Brightness',p[1].toLocaleString()+' lumens'],['Resolution',p[5]+' ('+p[4]+' px wide)'],['Throw ratio',p[2]===p[3]?String(p[2]):p[2]+' to '+p[3]],['Price',p[6]==null?'Not listed':range(p[6],p[7])],['Native shape',p[8]],['Also supports',p[9]?p[9].join(', '):'']
 ,['Distance for a '+sw+' ft wide screen'+(usedPlan?' (your Plan screen)':''),(d0===d1?d0.toFixed(1):d0.toFixed(1)+' to '+d1.toFixed(1))+' ft from the screen']];
 return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+rows.filter(function(r){return r[1];}).map(function(r){return '<tr style="border-top:1px solid #ddd"><td style="padding:4px 8px 4px 0;opacity:.7;white-space:nowrap">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';}
+
+var ASP={'16:10':1.6,'16:9':16/9,'4:3':4/3};
+function fitCore(i){
+var sa=ASP[i.sname]||1.6,off=isNaN(i.off)?12:i.off,sw=i.sw,auto=false;
+if(!(sw>0)){if(!isNaN(i.W)&&!isNaN(i.H)){sw=Math.max(0,Math.floor(Math.min(i.W-3,(i.H-1)*sa)*10)/10);auto=true;}}
+if(!(sw>0)||isNaN(i.D)||isNaN(i.B)||i.D<=0||i.B<=0)return null;
+var depth=i.D-off/12,dlo=1.5,dhi=Math.max(dlo,Math.min(i.B+3,depth-1)),hs=sw/sa,wref=hs*16/9;
+return{sw:sw,hs:hs,sa:sa,sname:i.sname,auto:auto,depth:depth,B:i.B,dlo:dlo,dhi:dhi,wref:wref,trMax:dhi/wref,trMin:dlo/wref,need:(i.lt>=1||sw>12)?4000:3000,lt:i.lt};}
+function planFit(){
+function nv(id){var e=g(id);return e?parseFloat(e.value):NaN;}
+var sr=g('sr'),lt=g('lt');
+return fitCore({W:nv('W'),D:nv('D'),H:nv('H'),off:nv('off'),B:nv('B'),sw:nv('sw'),sname:sr?sr.value:'16:10',lt:lt?(parseInt(lt.value,10)||0):0});}
+function pjFit(p,F){
+if(!p)return null;
+var pa=p[8]==='16:10'?1.6:16/9,sup=p[9]||[],fill=(p[8]===F.sname)||sup.indexOf(F.sname)>=0||Math.abs(F.sa-pa)<0.01;
+var wp=(F.sa<pa-0.01&&!fill)?F.sw:F.hs*pa,d0=p[2]*wp,d1=p[3]*wp,st='ok';
+if(d0>F.dhi+0.05)st='far';else if(d1<F.dlo)st='near';
+var from=Math.max(d0,F.dlo),to=Math.min(d1,F.dhi),note='';
+if(F.sa<pa-0.01&&!fill)note='It does not list a '+F.sname+' mode, so the picture would not fill the screen height.';
+else if(F.sa>pa+0.01)note='The picture is narrower than your '+F.sname+' screen.';
+return{st:st,d0:d0,d1:d1,from:from,to:to,fill:fill,note:note,dim:p[1]<F.need};}
+function ft1(n){return (Math.round(n*10)/10).toFixed(1);}
+function relBall(d,F){var dd=Math.round((F.B-d)*10)/10;return dd>=0.2?ft1(dd)+' ft in front of the ball':dd<=-0.2?ft1(-dd)+' ft behind the ball':'about over the ball';}
+function fitCard(F){
+var cat=F.trMax<0.55?'an ultra-short-throw projector (about 0.5)':F.trMax<0.9?'a short-throw projector (0.5 to 0.89)':'a short-throw projector, or a standard-throw one only if you can mount it high and well back';
+return '<div class="card"><h2>Projector fit for your room</h2><p class="note">Screen size, shape and room depth decide which projectors can work. Image quality and features come after that.</p>'+list([
+'Screen: '+ft1(F.sw)+' ft wide by '+ft1(F.hs)+' ft tall ('+F.sname+')'+(F.auto?'. Your Plan has no screen width, so this is the automatic size for your room.':'.'),
+'Ball to screen: '+ft1(F.B)+' ft. Room depth from the screen to the back wall: '+ft1(F.depth)+' ft.',
+'Mount the projector about '+ft1(F.dlo)+' to '+ft1(F.dhi)+' ft from the screen. That keeps it no more than 3 ft behind the ball and 1 ft off the back wall.',
+'Throw ratio you can use: '+(Math.round(F.trMax*100)/100)+' or lower for a projector that fills your screen height. That points to '+cat+'.']);}
+function pjCard(x,r,F){
+var p=pjData(x.pj),bad=r.st!=='ok',dist=r.d0===r.d1||Math.abs(r.d0-r.d1)<0.15?ft1(r.d0)+' ft':ft1(r.d0)+' to '+ft1(r.d1)+' ft';
+var line=bad?(r.st==='far'?'Needs '+dist+' from the screen, but your room allows about '+ft1(F.dhi)+' ft.':'Sits only '+dist+' from the screen.'):'Mount about '+(Math.abs(r.from-r.to)<0.15?ft1(r.from):ft1(r.from)+' to '+ft1(r.to))+' ft from the screen ('+relBall((r.from+r.to)/2,F)+').'+(r.from<4?' It sits close to the screen, so shield it from mishits.':'');
+var q=[p[1].toLocaleString()+' lumens',p[5],p[6]==null?'price not listed':range(p[6],p[7])].join(' / ');
+return '<div class="card" style="cursor:pointer;margin:0'+(bad?';opacity:.7':'')+'" data-open="'+x.id+'">'+img(x.id)+'<b>'+x.pj+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0"><span class="pill '+(bad?'bad':'ok')+'">'+(bad?'Does not fit':'Fits your room')+'</span>'+(r.dim?' <span class="pill warn">Dim for your room</span>':'')+'<br>'+line+(r.note?' '+r.note:'')+'</p><p class="note" style="margin:4px 0">'+q+(r.dim?'. About '+F.need.toLocaleString()+' lumens or more is suggested for your room light and screen size.':'')+'</p><span class="note">Open details</span></div>';}
+function fitGroups(F){
+var rank={main:0,budget:1,premium:2,more:3},arr=pjItems().map(function(x){var p=pjData(x.pj);return{x:x,p:p,r:pjFit(p,F)};}).filter(function(o){return o.p&&o.r;});
+var so=state.sort||'common',key={common:function(o){return rank[o.x.tier]*100000+(o.p[6]||99999);},bright:function(o){return -o.p[1];},sharp:function(o){return -o.p[4]*100000+(o.p[6]||99999);},price:function(o){return o.p[6]==null?999999:o.p[6];}}[so];
+arr.sort(function(a,b){return key(a)-key(b);});
+var ok=arr.filter(function(o){return o.r.st==='ok';}),no=arr.filter(function(o){return o.r.st!=='ok';});
+var sel='<label style="font-size:.8rem">Then sort the ones that fit by </label><select data-sort="1">'+[['common','Most common pick'],['bright','Brightness'],['sharp','Sharpness'],['price','Price, low to high']].map(function(o){return '<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+var grid=function(a){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+a.map(function(o){return pjCard(o.x,o.r,F);}).join('')+'</div>';};
+var h='<div class="card"><h2>Fits your room ('+ok.length+')</h2><p class="note">These can be mounted inside your room with your screen size and shape.</p>'+sel+(ok.length?grid(ok):'<p>No listed projector fits these numbers. A shorter ball-to-screen distance, a narrower screen or a deeper room would open options.</p>')+'</div>';
+if(no.length)h+='<div class="card"><h2>Does not fit as planned ('+no.length+')</h2>'+grid(no)+'</div>';
+return h;}
 function render(){
 var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
 [['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'"'+(s===t[0]?' class="on"':'')+'>'+t[1]+'</button>';});
@@ -336,11 +381,13 @@ if(x.vs.length)h+='<div class="card"><h2>When to choose it over others</h2>'+lis
 if(x.auto)h+='<div class="card"><p class="note">A detailed write-up for this model is not done yet. The specs above come from the planner.</p></div>';
 if(x.src.length)h+='<div class="card"><h2>Sources</h2>'+list(x.src.map(function(r){return '<a href="'+r[1]+'" target="_blank" rel="noopener">'+r[0]+'</a>';}))+'</div>';
 pane.innerHTML=h;return;}}
+if(s==='pj'){var FI=planFit();if(FI){h+=fitCard(FI)+'<div class="card"><h2>How to choose</h2>'+list(HW.pj.guide)+'</div>'+fitGroups(FI);pane.innerHTML=h;return;}}
 if(s==='lm'||s==='pj'||s==='tf'){
 h+='<div class="card"><h2>How to choose</h2>'+list(HW[s].guide)+'</div>';
 [['main','Most common picks'],['budget','Budget picks'],['premium',s==='lm'?'Premium and overhead units':s==='tf'?'Premium mats':'Premium units'],['putt','Putting turf'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
 h+='<div class="card"><h2>'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(q){return cardHTML(q);}).join('')+'</div></div>';});}
 pane.innerHTML=h;}
+pane.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-sort')){state.sort=t.value;render();}});
 pane.addEventListener('click',function(e){
 var t=e.target;
 var sec=t.closest('[data-sec]');if(sec){state.sec=sec.getAttribute('data-sec');state.id=null;render();return;}
