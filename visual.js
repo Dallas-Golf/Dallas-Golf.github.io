@@ -1,5 +1,8 @@
 (function(){
 const EXPO=1.0;
+const ENVI=0.55;   // reflection / ambient realism strength. 0 turns it off, higher = shinier
+const BUMP=0.35;   // surface depth on floor and turf. 0 turns it off
+const HQ=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const THREE_URL='https://unpkg.com/three@0.160.0/build/three.module.js';
 const st=document.createElement('style');
 st.textContent='#visual .vwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;align-items:start}#visual .vl{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}#visual .vr{max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}#visual details{border:1px solid #ddd;border-radius:8px;padding:6px 10px;margin:0 0 8px}#visual summary{cursor:pointer;font-weight:600}@media(max-width:900px){#visual .vwrap{grid-template-columns:1fr}#visual .vl{display:contents}#visual .vcv{position:sticky;top:0;z-index:5;background:var(--card,var(--bg,#fff));padding-bottom:4px}#visual .vr{max-height:none;overflow:visible}}';
@@ -101,14 +104,19 @@ ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=EXPO;
 scene=new T.Scene();scene.background=new T.Color(0xdde3ea);
 cam=new T.PerspectiveCamera(40,1.5,0.5,500);
 grp=new T.Group();scene.add(grp);
-hemi=new T.HemisphereLight(0xffffff,0x8a8070,1.4);scene.add(hemi);
+hemi=new T.HemisphereLight(0xffffff,0x8a8070,ENVI>0?1.05:1.4);scene.add(hemi);
 pl=new T.PointLight(0xfff1dc,22,0,2);scene.add(pl);
-dl=new T.DirectionalLight(0xfff1dc,1.4);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;scene.add(dl);scene.add(dl.target);fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
+dl=new T.DirectionalLight(0xfff1dc,1.4);dl.castShadow=true;dl.shadow.mapSize.set(HQ?4096:2048,HQ?4096:2048);dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;scene.add(dl);scene.add(dl.target);fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
+if(ENVI>0){try{const pm=new T.PMREMGenerator(ren),es=new T.Scene();
+es.add(new T.Mesh(new T.BoxGeometry(14,8,14),new T.MeshBasicMaterial({color:0x8d9399,side:T.BackSide})));
+const lp=(w,h,d,x,y,z,v)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(0xffffff).multiplyScalar(v)}));m.position.set(x,y,z);es.add(m);};
+lp(4,0.1,4,-2.5,3.9,-1,7);lp(4,0.1,4,2.8,3.9,2,5);lp(0.1,3,5,-6.9,0.8,0,4);lp(5,2.4,0.1,0,1,-6.9,2.5);
+scene.environment=pm.fromScene(es,0.03).texture;pm.dispose();}catch(e){scene.environment=null;}}
 }
 import(THREE_URL).then(m=>{T=m;try{init3();}catch(e){T=null;ren=null;err='Your browser could not start 3D graphics.';}draw();}).catch(()=>{err='The 3D engine could not load. Check your internet connection and refresh the page.';draw();});
 
 const P3=(x,y,z)=>new T.Vector3(WW-x,z,y);
-const std=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.8,metalness:0},o||{}));
+const std=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.8,metalness:0,envMapIntensity:ENVI},o||{}));
 function addBox(x0,y0,z0,x1,y1,z1,c,o){
 if(!B3)return null;
 const m=new T.Mesh(new T.BoxGeometry(Math.max(Math.abs(x1-x0),0.01),Math.max(Math.abs(z1-z0),0.01),Math.max(Math.abs(y1-y0),0.01)),std(c,o));
@@ -573,7 +581,7 @@ dl.target.position.copy(tc);dl.position.set(tc.x+W*0.2,H*1.5,tc.z+D*0.25);
 sc.left=-RS;sc.right=RS;sc.top=RS;sc.bottom=-RS;sc.near=0.5;sc.far=H*4+W+D;sc.updateProjectionMatrix();
 fill.position.copy(P3(CX,off+1.2,zb+sh/2));
 const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
-const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
+const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r,bumpMap:BUMP>0?fk.t:null,bumpScale:BUMP}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
 const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4beb3,{roughness:0.95}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
@@ -616,7 +624,7 @@ else if(c[1]==='back'){a=[W-0.05-u0,D-0.05];b=[W-0.05-u1,D-0.05];}
 else{const x=c[1]==='left'?W-0.05:0.05;a=[x,0.05+u0];b=[x,0.05+u1];}
 if(B3)curtain(a,b,H-dz);});
 if(B3){
-if(hasT){const t=turfTex();t.repeat.set(tw/2,td/2);const m=new T.Mesh(new T.PlaneGeometry(tw,td),std(tBad?0xff9a9a:tint,{map:t,roughness:1}));m.rotation.x=-Math.PI/2;m.position.copy(P3((tx0+tx1)/2,(ty0+ty1)/2,0.012));m.receiveShadow=true;grp.add(m);label('Turf '+tw+' x '+td+' ft',tx0+1.6,ty0+0.4,0.05);}
+if(hasT){const t=turfTex();t.repeat.set(tw/2,td/2);const m=new T.Mesh(new T.PlaneGeometry(tw,td),std(tBad?0xff9a9a:tint,{map:t,roughness:1,bumpMap:BUMP>0?t:null,bumpScale:BUMP*1.4}));m.rotation.x=-Math.PI/2;m.position.copy(P3((tx0+tx1)/2,(ty0+ty1)/2,0.012));m.receiveShadow=true;grp.add(m);label('Turf '+tw+' x '+td+' ft',tx0+1.6,ty0+0.4,0.05);}
 const mi=$('v_matp').value;
 if(mi!==''&&MATS[+mi]){const mm=MATS[+mi],rot=$('v_matrot').value==='r',mw=rot?mm.d:mm.w,md=rot?mm.w:mm.d;
 const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}));mb.position.copy(P3(CX,gy,0.07));mb.castShadow=true;mb.receiveShadow=true;grp.add(mb);
