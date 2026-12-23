@@ -151,6 +151,17 @@ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getConte
 g.fillStyle='#2f7a38';g.fillRect(0,0,256,256);
 for(let i=0;i<7000;i++){const l=28+Math.random()*22;g.strokeStyle='hsl('+(105+Math.random()*25)+',55%,'+l+'%)';g.lineWidth=1;const x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-0.5)*3,y+2+Math.random()*4);g.stroke();}
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;TX.turf=t;return t;}
+// soft tone patches that wrap around the edges, so repeats never show a seam
+function mottle(g,n,rad,a){
+for(let i=0;i<n;i++){const x=Math.random()*512,y=Math.random()*512,r=rad*(0.5+Math.random()),v=Math.random()<0.5?0:255;
+for(const ox of [-512,0,512])for(const oy of [-512,0,512]){const px=x+ox,py=y+oy;if(px+r<0||px-r>512||py+r<0||py-r>512)continue;
+const gr=g.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,'rgba('+v+','+v+','+v+','+a+')');gr.addColorStop(1,'rgba('+v+','+v+','+v+',0)');g.fillStyle=gr;g.fillRect(px-r,py-r,r*2,r*2);}}}
+function wallTex(){
+if(TX.wall)return TX.wall;
+const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+g.fillStyle='#f3f3f3';g.fillRect(0,0,512,512);mottle(g,90,70,0.016);
+for(let i=0;i<9000;i++){g.fillStyle=i%2?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.07)';g.fillRect(Math.random()*512,Math.random()*512,2,2);}
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return TX.wall=t;}
 function floorTex(k){
 if(k==='wood')return{t:woodTex(),s:6,r:0.65};
 const S={oak:6,walnut:6,concrete:8,polished:8,epoxy:6,rubber:6,carpet:6,foam:4},RR={oak:0.6,walnut:0.55,concrete:0.92,polished:0.25,epoxy:0.3,rubber:0.9,carpet:1,foam:0.85};
@@ -162,8 +173,8 @@ const plank=(hh,ss,l0,l1)=>{const n=8,ph=512/n;for(let i=0;i<n;i++){g.fillStyle=
 const joints=()=>{g.strokeStyle='rgba(30,30,30,0.55)';g.lineWidth=3;g.strokeRect(0,0,512,512);};
 if(k==='oak')plank(36,48,60,10);
 else if(k==='walnut')plank(22,34,24,9);
-else if(k==='concrete'){g.fillStyle='#8d8f92';g.fillRect(0,0,512,512);noise(900,['#85878a','#96989b','#7f8184','#9b9da0'],16,0.35);noise(1800,['#6f7174','#a4a6a9'],3,0.5);g.strokeStyle='rgba(50,50,50,0.35)';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();let x=R()*512,y=R()*512;g.moveTo(x,y);for(let j=0;j<6;j++){x+=(R()-0.5)*60;y+=(R()-0.2)*50;g.lineTo(x,y);}g.stroke();}joints();}
-else if(k==='polished'){g.fillStyle='#a9abaf';g.fillRect(0,0,512,512);noise(120,['#b6b8bc','#9ea0a4','#aeb0b4'],130,0.2);noise(500,['#9a9ca0','#b9bbbf'],4,0.25);joints();}
+else if(k==='concrete'){g.fillStyle='#909294';g.fillRect(0,0,512,512);mottle(g,70,80,0.035);mottle(g,240,18,0.03);noise(2600,['#77797c','#a7a9ab'],2,0.45);g.fillStyle='rgba(40,40,40,0.3)';g.fillRect(0,0,512,2);g.fillRect(0,0,2,512);}
+else if(k==='polished'){g.fillStyle='#a9abae';g.fillRect(0,0,512,512);mottle(g,60,100,0.04);mottle(g,160,30,0.025);noise(700,['#96989c','#bcbec1'],2,0.35);g.fillStyle='rgba(40,40,40,0.22)';g.fillRect(0,0,512,2);g.fillRect(0,0,2,512);}
 else if(k==='epoxy'){g.fillStyle='#6c7076';g.fillRect(0,0,512,512);noise(6000,['#ffffff','#2a2d31','#9aa0a8','#4b4f55','#c9ccd0'],4,0.8);}
 else if(k==='rubber'){g.fillStyle='#26282b';g.fillRect(0,0,512,512);noise(3500,['#34373b','#1c1e20','#3f4347'],3,0.8);noise(160,['#b84a3a','#d9d9d9'],3,0.9);}
 else if(k==='carpet'){g.fillStyle='#5b5f68';g.fillRect(0,0,512,512);noise(16000,['#4f535b','#666a73','#575b63','#6d717a'],2,0.6);}
@@ -321,12 +332,10 @@ const bx=(tag,sx,sy,sz,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz)
 const WT=0xf3f1ec;
 if($('v_acc').value==='on'){const acc=new T.Mesh(new T.PlaneGeometry(W,H),std(0x59606b,{roughness:0.95}));acc.position.set(W/2,H/2,0.006);acc.receiveShadow=true;put('zmin',acc);}
 if($('v_trim').value==='on'){
-bx('zmin',W,0.45,0.05,W/2,0.225,0.025,WT);bx('zmax',W,0.45,0.05,W/2,0.225,D-0.025,WT);
-bx('xmin',0.05,0.45,D,0.025,0.225,D/2,WT);bx('xmax',0.05,0.45,D,W-0.025,0.225,D/2,WT);
-bx('zmin',W,0.05,0.07,W/2,0.475,0.035,WT);bx('zmax',W,0.05,0.07,W/2,0.475,D-0.035,WT);
-bx('xmin',0.07,0.05,D,0.035,0.475,D/2,WT);bx('xmax',0.07,0.05,D,W-0.035,0.475,D/2,WT);
-bx('zmin',W,0.3,0.1,W/2,H-0.15,0.05,WT);bx('zmax',W,0.3,0.1,W/2,H-0.15,D-0.05,WT);
-bx('xmin',0.1,0.3,D,0.05,H-0.15,D/2,WT);bx('xmax',0.1,0.3,D,W-0.05,H-0.15,D/2,WT);}
+const band=(h,d,y)=>{bx('zmin',W,h,d,W/2,y,d/2,WT);bx('zmax',W,h,d,W/2,y,D-d/2,WT);bx('xmin',d,h,D,d/2,y,D/2,WT);bx('xmax',d,h,D,W-d/2,y,D/2,WT);};
+band(0.32,0.05,0.16);band(0.04,0.08,0.02);band(0.16,0.07,H-0.08);}
+const cap=(tag,sx,sz,x,z)=>{const m=bx(tag,sx,0.14,sz,x,H+0.07,z,0xf4f2ed);m.material.roughness=0.8;m.receiveShadow=false;};
+cap('zmin',W+0.32,0.16,W/2,-0.08);cap('zmax',W+0.32,0.16,W/2,D+0.08);cap('xmin',0.16,D,-0.08,D/2);cap('xmax',0.16,D,W+0.08,D/2);
 const frame=(tag,w,h,px,py,pz,ry,tex)=>{
 const g=new T.Group();g.position.set(px,py,pz);g.rotation.y=ry;
 const f=new T.Mesh(new T.BoxGeometry(w,h,0.07),std(0x1b1b1e,{roughness:0.5}));f.position.z=0.035;f.castShadow=true;g.add(f);
@@ -682,7 +691,8 @@ fill.position.copy(P3(CX,off+1.8,zb+sh/2));fill.color.set(0xd4ecc0);fill.intensi
 const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
 const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r,bumpMap:BUMP>0?fk.t:null,bumpScale:BUMP}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
-const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4beb3,{roughness:0.95}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
+const wq=(w,hh,x,y,z,ry)=>{const geo=new T.PlaneGeometry(w,hh),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/6,uv.getY(i)*hh/6);
+const wt=wallTex(),m=new T.Mesh(geo,std(0xcbc5ba,{map:wt,roughness:0.95,bumpMap:BUMP>0?wt:null,bumpScale:BUMP*0.3}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
 cornerShade(W,D,H);
 
