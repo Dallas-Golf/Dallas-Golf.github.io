@@ -2,11 +2,11 @@
 var KEY='simplanner_collapsed_v1',st={};
 try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
-function wire(card,id){
+function wire(card,id,startClosed){
 if(!card||card.classList.contains('cc'))return;
 var h=card.firstElementChild;if(!h||h.tagName!=='H2')return;
 card.classList.add('cc');
-if(st[id])card.classList.add('closed');
+if(st[id]===undefined?startClosed:st[id])card.classList.add('closed');
 h.addEventListener('click',function(){
 card.classList.toggle('closed');
 st[id]=card.classList.contains('closed')?1:0;save();});}
@@ -19,13 +19,21 @@ if(!c.classList||!c.classList.contains('card')||c===first)return;
 var h=c.firstElementChild;if(!h||h.tagName!=='H2')return;
 Array.prototype.forEach.call(c.querySelectorAll('[id^="cm_s"]'),function(e){var t=e;while(t.parentElement&&t.parentElement!==c)t=t.parentElement;t.classList.add('sect-total');});
 wire(c,'costs:'+h.textContent.trim());});}
+// DIY page: every box opens and closes; totals stay visible while closed
+function build(){
+var pane=document.getElementById('pane_build');if(!pane)return;
+['d_loop','d_auto'].forEach(function(id){var i=document.getElementById(id);if(!i||!i.parentNode)return;i.parentNode.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';i.style.width='auto';i.style.flex='none';});
+Array.prototype.forEach.call(pane.querySelectorAll('.card'),function(c){
+var h=c.firstElementChild;if(!h||h.tagName!=='H2'||c.classList.contains('cc'))return;
+Array.prototype.forEach.call(c.children,function(e){if(e.id==='b_grand'||/^b_[a-z]+_s$/.test(e.id))e.classList.add('sect-total');});
+wire(c,'build:'+h.textContent.trim(),c.id!=='diycard');});}
 function logo(){
 var nav=document.getElementById('sidenav'),h=document.querySelector('.wrap>h1');
 if(!nav||!h||h.parentNode===nav)return;
 nav.insertBefore(h,nav.firstChild);}
 function run(){
 wire(document.getElementById('costcard'),'cost');
-costs();logo();}
+costs();build();logo();}
 run();setTimeout(run,300);setTimeout(run,1200);
 var tm=null;
 function watch(){var p=document.getElementById('pane_costs');if(!p){setTimeout(watch,500);return;}
