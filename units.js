@@ -12,6 +12,8 @@ var a=Math.round(x);return Math.abs(x-a)<0.06?a:r(x,1);}
 function labelOf(el){
 var p=el.previousElementSibling;
 if(p&&p.tagName==='LABEL')return p;
+var par=el.parentElement;
+if(par&&par.previousElementSibling&&par.previousElementSibling.tagName==='LABEL'&&par.querySelector('input[type=number],input[type=range]')===el)return par.previousElementSibling;
 if(el.id){var l=document.querySelector('label[for="'+el.id+'"]');if(l)return l;}
 return null;}
 function kindOf(txt){
@@ -46,18 +48,24 @@ var NUM='(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?';
 var SEP='(?:\\s*(?:x|\\u00d7|to|-|\\u2013)\\s*'+NUM+')*';
 var RSQ=new RegExp('('+NUM+')(\\s*sq\\.?\\s*ft)\\b','gi');
 var RFT=new RegExp('('+NUM+SEP+')\\s*(?:ft|feet)\\b','gi');
-var RIN=new RegExp('('+NUM+SEP+')(?:-|\\s*)(?:inches|inch|in)\\b','g');
+var FRAC='\\d+\\/\\d+';
+var RIN=new RegExp('((?:'+FRAC+'|'+NUM+')(?:\\s*(?:x|\\u00d7|to|-|\\u2013)\\s*(?:'+FRAC+'|'+NUM+'))*)(?:-|\\s*)(?:inches|inch|in)\\b','g');
+var RYD=new RegExp('('+NUM+SEP+')\\s*(?:yards?|yd)\\b','g');
+var RFI=/(\d+)'\s*(\d+)(?:\.\d+)?"/g;
 function pn(s){return parseFloat(s.replace(/,/g,''));}
-function mapNums(s,fn){return s.replace(new RegExp(NUM,'g'),function(m){return fn(pn(m));});}
+function mapNums(s,fn){return s.replace(new RegExp(FRAC+'|'+NUM,'g'),function(m){var q=m.split('/');return fn(q.length===2?pn(q[0])/pn(q[1]):pn(m));});}
 function fm(x){return r(x,2).toLocaleString('en-US',{maximumFractionDigits:2});}
 function fc(x){return (x>=10?r(x,0):r(x,1)).toLocaleString('en-US',{maximumFractionDigits:1});}
 function conv(s){
 if(!/\d/.test(s))return s;
+s=s.replace(RFI,function(m,a,b){return fm((pn(a)*12+pn(b))*0.0254)+' m';});
+s=s.replace(/\b([12]x(?:2|3|4|6|8|10|12))( x )/g,'$1\u0002$2');
 s=s.replace(RSQ,function(m,a){return fm(pn(a)*0.092903)+' sq m';});
 s=s.replace(RFT,function(m,a){return mapNums(a,function(x){return fm(x*0.3048);})+' m';});
+s=s.replace(RYD,function(m,a){return mapNums(a,function(x){return fm(x*0.9144);})+' m';});
 s=s.replace(RIN,function(m,a){return mapNums(a,function(x){return fc(x*2.54);})+' cm';});
-return s;}
-var SKIP={OPTION:1,SCRIPT:1,STYLE:1,LABEL:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,TITLE:1,SELECT:1};
+return s.replace(/\u0002/g,'');}
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,NOSCRIPT:1,TITLE:1};
 var recs=new WeakMap();
 function eachText(fn){
 var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
@@ -75,18 +83,27 @@ var t=colUnit(n);
 if(t==='TH')return src.replace(/\(ft\)/i,'(m)');
 if(t==='TD'&&/^\s*[\d.,]+(?:\s*x\s*[\d.,]+)*\s*$/.test(src)){var c=conv(src.trim()+' ft');return c.replace(/ m$/,'');}
 return conv(src);}
+function phs(){
+reg.forEach(function(x){
+if(!x.num)return;
+var ph=x.el.getAttribute('placeholder');
+if(metric){
+if(ph!==null&&ph!==x.phc){x.pho=ph;if(/^\s*(ft|in)\s*$/i.test(ph)){x.phc=K[x.k].u;x.el.setAttribute('placeholder',x.phc);return;}var m=/^(\s*)(\d+(?:\.\d+)?)(.*)$/.exec(ph);
+if(m){x.phc=m[1]+fm(parseFloat(m[2])*K[x.k].f)+m[3];x.el.setAttribute('placeholder',x.phc);}else x.phc=null;}}
+else if(x.phc&&ph===x.phc){x.el.setAttribute('placeholder',x.pho);x.phc=null;}});}
 function apply(){
 applying=true;if(obs)obs.disconnect();
 try{
-scanInputs();
+scanInputs();phs();
 eachText(function(n){
 var rec=recs.get(n),src=n.data;
 if(rec&&n.data===rec.c)src=rec.o;
 if(metric){var c=colConv(n,src);
 if(c!==src){recs.set(n,{o:src,c:c});if(n.data!==c)n.data=c;}else if(rec){recs.delete(n);}}
 else if(rec&&n.data===rec.c){n.data=rec.o;recs.delete(n);}});
-}finally{applying=false;if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});}}
+}finally{applying=false;if(obs)obs.observe(document.body,OBS);}}
 function later(){clearTimeout(timer);timer=setTimeout(apply,100);}
+var OBS={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']};
 var obs=window.MutationObserver?new MutationObserver(function(){if(!applying)later();}):null;
 function setMode(m,fire){
 if(m===metric){return;}
@@ -117,6 +134,6 @@ build();
 var want=metric;metric=false;
 scanInputs();
 if(want){metric=false;setMode(true,true);}else{apply();paint();}
-if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+if(obs)obs.observe(document.body,OBS);
 window.PMGSUnits={set:function(m){setMode(m==='metric');},get:function(){return metric?'metric':'imperial';}};
 })();
