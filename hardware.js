@@ -377,7 +377,7 @@ return '<div class="card"><h2>Projector fit for your room</h2><p class="note">Sc
 'Screen: '+ft1(F.sw)+' ft wide by '+ft1(F.hs)+' ft tall ('+F.sname+')'+(F.auto?'. Your Plan has no screen width, so this is the automatic size for your room.':'.'),
 'Ball to screen: '+ft1(F.B)+' ft. Room depth from the screen to the back wall: '+ft1(F.depth)+' ft.',
 'Mount the projector about '+ft1(F.dlo)+' to '+ft1(F.dhi)+' ft from the screen. That keeps it no more than 3 ft behind the ball and 1 ft off the back wall.',
-'Throw ratio you can use: '+(Math.round(F.trMax*100)/100)+' or lower for a projector that fills your screen height. That points to '+cat+'.']);}
+'Throw ratio you can use: '+(Math.round(F.trMax*100)/100)+' or lower for a projector that fills your screen height. That points to '+cat+'.'])+'</div>';}
 function pjCard(x,r,F){
 var p=pjData(x.pj),bad=r.st!=='ok',dist=r.d0===r.d1||Math.abs(r.d0-r.d1)<0.15?ft1(r.d0)+' ft':ft1(r.d0)+' to '+ft1(r.d1)+' ft';
 var line=bad?(r.st==='far'?'Needs '+dist+' from the screen, but your room allows about '+ft1(F.dhi)+' ft.':'Sits only '+dist+' from the screen.'):'Mount about '+(Math.abs(r.from-r.to)<0.15?ft1(r.from):ft1(r.from)+' to '+ft1(r.to))+' ft from the screen ('+relBall((r.from+r.to)/2,F)+').'+(r.from<4?' It sits close to the screen, so shield it from mishits.':'');
@@ -394,7 +394,7 @@ var h='<div class="card"><h2>Fits your room ('+ok.length+')</h2><p class="note">
 if(no.length)h+='<div class="card"><h2>Does not fit as planned ('+no.length+')</h2>'+grid(no)+'</div>';
 return h;}
 function render(){
-var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying. Add your own photos in the images/hardware folder, named after each product (for example garmin-r10.jpg).</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
+var s=state.sec,h='<div class="card"><h2>Hardware guide</h2><p class="note"><b>Guide only.</b> Write-ups summarize published reviews from 2025 to 2026. Specs and prices change, so check the maker before buying.</p><div style="display:flex;gap:8px;flex-wrap:wrap">';
 [['lm','Launch monitors'],['pj','Projectors'],['tf','Turf and mats']].forEach(function(t){h+='<button data-sec="'+t[0]+'"'+(s===t[0]?' class="on"':'')+'>'+t[1]+'</button>';});
 h+='</div></div>';
 var it=s==='lm'?lmItems():s==='pj'?pjItems():HW.tf.items;
