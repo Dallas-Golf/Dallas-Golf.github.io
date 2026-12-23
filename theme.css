@@ -1,6 +1,6 @@
 /* theme.css - load LAST (after buttons.css). Look and density only; no layout logic changes. */
-:root{--bg:#f1f3ef;--card:#ffffff;--ink:#1b2a20;--mute:#5b6a60;--line:#dce1d9;--acc:#2e7d46;--acc2:#e8f3ea;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#18211b;--ink:#e8efe9;--mute:#9db0a1;--line:#2c3a31;--acc:#5fbf7c;--acc2:#1f3326;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25)}}
+:root{--bg:#f3f6f8;--card:#ffffff;--ink:#0f1c24;--mute:#566772;--line:#e1e8ed;--acc:#087f4a;--acc-b:#0b7a86;--acc2:#ecf8f2;--field:#f6f9fb;--on-acc:#ffffff;--grad:linear-gradient(135deg,var(--acc),var(--acc-b));--r:16px;--shadow:0 1px 2px rgba(15,28,36,.04),0 10px 28px -8px rgba(15,28,36,.10);--ok:#087f4a;--warn:#8a5a00;--bad:#c8372f}
+@media(prefers-color-scheme:dark){:root{--bg:#091016;--card:#111a22;--ink:#e8eff4;--mute:#93a6b3;--line:#1f2d38;--acc:#38d996;--acc-b:#2cc7c0;--acc2:#10281f;--field:#0c141b;--on-acc:#04140c;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -10px rgba(0,0,0,.55);--ok:#38d996;--warn:#f0c040;--bad:#ff8a8a}}
 html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1600px;padding:0 12px 24px}
@@ -108,3 +108,95 @@ td,th,.big,#costout,#room,#sizes,#picks,.nstrip .v{font-variant-numeric:tabular-
 #sidenav .tab.on .ic{opacity:1}
 #sidenav .tab .ic svg{display:block}
 @media(max-width:800px){#sidenav .tab{gap:7px;white-space:nowrap}#sidenav .tab .ic svg{width:16px;height:16px}}
+
+/* =====================================================================
+   FACELIFT: modern palette, softer surfaces, pill buttons.
+   To try another accent, change --acc and --acc-b in the two :root lines at the top.
+   ===================================================================== */
+html{color-scheme:light dark}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.003em;color:var(--ink);background:radial-gradient(900px 420px at 92% -8%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 70%),radial-gradient(700px 380px at -8% 0,color-mix(in srgb,var(--acc-b) 9%,transparent),transparent 70%),var(--bg);background-repeat:no-repeat}
+h1,h2{letter-spacing:-.015em}
+h2{font-weight:700;color:var(--ink)}
+.note,label{color:var(--mute)}
+a{color:var(--acc)}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.grid>.card:first-child h2{color:var(--acc);letter-spacing:.09em;border-top-color:var(--line)}
+#visual canvas{border-radius:12px !important}
+
+/* Sidebar and tabs */
+#sidenav{background:var(--card) !important;border-right:1px solid var(--line) !important;box-shadow:none}
+#sidenav .tab{border-radius:12px !important;color:var(--mute);font-weight:600;padding:10px 12px;transition:background .15s,color .15s,transform .15s}
+#sidenav .tab.off{color:var(--mute)}
+#sidenav .tab:hover{background:var(--acc2) !important;color:var(--acc) !important}
+#sidenav .tab.on{background:var(--grad) !important;color:var(--on-acc) !important;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--acc) 70%,transparent) !important}
+#sidenav .tab.on .ic{opacity:1}
+@media(max-width:800px){
+body #sidenav{background:color-mix(in srgb,var(--card) 86%,transparent) !important;-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px)}
+}
+
+/* Fields */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+input::placeholder{color:color-mix(in srgb,var(--mute) 75%,transparent)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acc)}
+
+/* Buttons: soft pills, one clear primary style */
+button,.btn{border-radius:999px !important;border:1px solid var(--line) !important;background:var(--card) !important;color:var(--ink) !important;font-weight:600 !important;padding:6px 14px !important;box-shadow:0 1px 1px rgba(15,28,36,.04) !important}
+button:hover,.btn:hover{background:var(--acc2) !important;border-color:color-mix(in srgb,var(--acc) 55%,var(--line)) !important;color:var(--acc) !important}
+button:active{transform:translateY(1px)}
+button.on,button[aria-pressed="true"],.btn.primary,button.primary,button.ub{background:var(--grad) !important;border-color:transparent !important;color:var(--on-acc) !important;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--acc) 70%,transparent) !important}
+button.on:hover,button[aria-pressed="true"]:hover,button.primary:hover,button.ub:hover{filter:brightness(1.07);background:var(--grad) !important;color:var(--on-acc) !important}
+#lm button,#pj button,#pane_build button{padding:3px 11px !important}
+#visual button{padding:4px 11px !important}
+#unitbar{background:var(--field);border-color:var(--line)}
+#unitbar .ubtn{box-shadow:none !important;border:0 !important;background:transparent !important;color:var(--mute) !important}
+#unitbar .ubtn.on{background:var(--grad) !important;color:var(--on-acc) !important}
+
+/* Tables */
+th{color:var(--mute);border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+tbody tr:hover td,table tr:hover>td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+
+/* Badges and pills */
+.b{border-radius:999px;padding:3px 10px;letter-spacing:.01em}
+.pill.ok{background:var(--acc2);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+
+/* Status badges from logic.js (inline colors): soft tints with readable text */
+.b[style*="1f8a3d" i]{background:#d5f1e3 !important;color:#0a6b41 !important}
+.b[style*="6aa84f" i]{background:#e2f1cf !important;color:#3d6b12 !important}
+.b[style*="c48a0a" i]{background:#fdeab9 !important;color:#7a4b00 !important}
+.b[style*="d64545" i]{background:#fbd8d4 !important;color:#9b1c14 !important}
+.b[style*="7a7a7a" i]{background:#e6ecf0 !important;color:#43545f !important}
+@media(prefers-color-scheme:dark){
+.b[style*="1f8a3d" i]{background:#12382b !important;color:#6ee7b0 !important}
+.b[style*="6aa84f" i]{background:#2a3a14 !important;color:#c3e88d !important}
+.b[style*="c48a0a" i]{background:#3d2e0b !important;color:#f5cd6a !important}
+.b[style*="d64545" i]{background:#451b19 !important;color:#ff9d96 !important}
+.b[style*="7a7a7a" i]{background:#243039 !important;color:#b4c3cd !important}}
+
+/* Results strip: the total is the hero tile */
+.nstrip .nt{border-radius:var(--r);background:var(--card);border-color:var(--line)}
+.nstrip .nt.pri{background:var(--grad);border-color:transparent;box-shadow:0 14px 28px -14px color-mix(in srgb,var(--acc) 75%,transparent)}
+.nstrip .nt.pri .k,.nstrip .nt.pri .s{color:color-mix(in srgb,var(--on-acc) 92%,transparent)}
+.nstrip .nt.pri .v{color:var(--on-acc)}
+.nstrip .k{color:var(--mute)}
+
+/* Pick cards: top accent line */
+#picks .card{position:relative;overflow:hidden}
+#picks .card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad);opacity:.9}
+#picks .card h2{color:var(--acc)}
+#picks .big{font-size:1.5rem;letter-spacing:-.02em}
+
+/* Room view accordions and collapsible cards */
+#visual .vr details{background:var(--field);border-color:var(--line);border-radius:12px}
+#visual .vr details[open]{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.card.cc>h2:first-child::after{border-color:var(--mute)}
+
+/* Footer actions on phones and misc */
+#phonefoot #sharebox button{background:var(--card) !important}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+@media(prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
