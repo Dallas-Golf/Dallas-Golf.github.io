@@ -200,8 +200,7 @@ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;TX.scr=t;return t;}
 function netTex(){
 if(TX.net)return TX.net;
 const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
-g.fillStyle='rgba(20,20,20,0.05)';g.fillRect(0,0,64,64);
-g.strokeStyle='rgba(25,25,25,0.9)';g.lineWidth=3;
+g.strokeStyle='rgba(22,24,28,0.95)';g.lineWidth=5;
 g.beginPath();g.moveTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.lineTo(0,32);g.lineTo(32,0);g.stroke();
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX.net=t;return t;}
 function curtain(a,b,z0){
@@ -572,6 +571,41 @@ put(len,1.6,len/2,0.8,0,0.24);put(len,1.4,len/2,H-0.7,Math.PI,0.2);
 put(H,1.6,0.8,H/2,-Math.PI/2,0.2);put(H,1.6,len-0.8,H/2,Math.PI/2,0.2);});}
 // contact shadow on the floor, in plan coordinates
 function blob(x,y,w,d,op,z){const m=shade('blob',w,d,op);m.rotation.x=-Math.PI/2;m.position.copy(P3(x,y,z||0.1));m.renderOrder=1;}
+function fabTex(){
+if(TX.fab)return TX.fab;
+const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+g.fillStyle='#d6d6d6';g.fillRect(0,0,128,128);
+for(let x=0;x<128;x++){const l=Math.round(214+34*Math.sin(x/128*Math.PI*4));g.fillStyle='rgb('+l+','+l+','+l+')';g.fillRect(x,0,1,128);}
+for(let i=0;i<1400;i++){g.fillStyle=i%2?'rgba(255,255,255,0.22)':'rgba(0,0,0,0.16)';g.fillRect(Math.random()*128,Math.random()*128,2,1);}
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return TX.fab=t;}
+// flat panel through 3D points (a convex outline), with a texture repeating every `cell` feet
+function panel(pts,uv,cell,mat){
+const g=new T.BufferGeometry().setFromPoints(pts),ix=[];for(let i=1;i<pts.length-1;i++)ix.push(0,i,i+1);
+g.setAttribute('uv',new T.Float32BufferAttribute(uv.flatMap(q=>[q[0]/cell,q[1]/cell]),2));g.setIndex(ix);g.computeVertexNormals();
+const m=new T.Mesh(g,mat);m.receiveShadow=true;grp.add(m);return m;}
+// round padded tube between two points
+function pad(a,b,r){
+const d=new T.Vector3().subVectors(b,a),L=d.length();if(L<0.05)return;
+const m=new T.Mesh(new T.CapsuleGeometry(r,L,6,18),std(0x2b2e34,{roughness:0.72}));
+m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;grp.add(m);}
+// screen enclosure: padded front frame, fabric surround and wings, netted sides
+function enclosure(eh,sl,sw,off,zb,top,D){
+const x0=sl-0.3,x1=sl+sw+0.3,fy=off-0.05,r=0.18;
+const run=Math.max(0.5,Math.min(eh,D-0.2-fy)),wing=Math.min(1.8,run*0.4),endZ=eh*0.4;
+const fab=std(0x2a2d33,{map:fabTex(),roughness:1,side:T.DoubleSide});
+const net=new T.MeshBasicMaterial({map:netTex(),transparent:true,side:T.DoubleSide,depthWrite:false,opacity:0.6});
+const front=(za,zc)=>{if(zc-za<0.03)return;const q=[[x0,za],[x1,za],[x1,zc],[x0,zc]];panel(q.map(p=>P3(p[0],off-0.02,p[1])),q,1.2,fab);};
+front(top+0.1,eh);front(0,zb-0.1);
+[x0,x1].forEach(x=>{
+const side=(q,cell,mat)=>panel(q.map(p=>P3(x,p[0],p[1])),q,cell,mat);
+side([[fy,0],[fy+wing,0],[fy+wing,eh],[fy,eh]],1.2,fab);
+side([[fy+wing,0],[fy+run,0],[fy+run,endZ],[fy+wing,eh]],0.3,net);
+pad(P3(x,fy,r),P3(x,fy,eh),r);
+pad(P3(x,fy,eh),P3(x,fy+wing,eh),0.07);
+pad(P3(x,fy+wing,eh),P3(x,fy+run,endZ),0.05);
+pad(P3(x,fy+run,0.05),P3(x,fy+run,endZ),0.05);
+pad(P3(x,fy,0.05),P3(x,fy+run,0.05),0.05);});
+pad(P3(x0,fy,eh),P3(x1,fy,eh),r);}
 function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
@@ -697,19 +731,8 @@ const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}))
 const mt=new T.Mesh(new T.PlaneGeometry(Math.max(mw-0.12,0.1),Math.max(md-0.12,0.1)),std(0x4c8a45,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(CX,gy,0.131));mt.receiveShadow=true;grp.add(mt);}
 if(hasH){const m=new T.Mesh(new T.PlaneGeometry(hw,hd),new T.MeshBasicMaterial({color:hBad?0xd64545:0xe0a030,transparent:true,opacity:0.4,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(P3(CX,(hy0+hy1)/2,0.025));grp.add(m);
 const o=new T.LineLoop(new T.BufferGeometry().setFromPoints([P3(hx0,hy0,0.03),P3(hx1,hy0,0.03),P3(hx1,hy1,0.03),P3(hx0,hy1,0.03)]),new T.LineBasicMaterial({color:hBad?0xd64545:0xc48a0a}));grp.add(o);label('Hitting area '+hw+' x '+hd+' ft',CX,hy1+0.5,0.05);}
-if(hasS&&$('v_enc').value==='on'){const eh=Math.min(sh+0.7,H-0.1),ex0=sl-0.3,ex1=sl+sw+0.3,ey=off-0.15,fc=0x4b5159,fo={metalness:0.6,roughness:0.4};
-addBox(ex0-0.1,ey-0.1,0,ex0+0.05,ey+0.05,eh,fc,fo);addBox(ex1-0.05,ey-0.1,0,ex1+0.1,ey+0.05,eh,fc,fo);addBox(ex0-0.1,ey-0.1,eh-0.15,ex1+0.1,ey+0.05,eh,fc,fo);
-const run=Math.max(0.5,Math.min(eh,D-0.2-ey)),zr=eh-run,nt=netTex(),cell=0.12;
-[ex0,ex1].forEach(x=>{
-const pts2=[[ey,0],[ey,eh],[ey+run,zr],[ey+run,0]];
-const gm=new T.BufferGeometry().setFromPoints(pts2.map(p=>P3(x,p[0],p[1])));
-gm.setAttribute('uv',new T.Float32BufferAttribute(pts2.flatMap(p=>[p[0]/cell,p[1]/cell]),2));
-gm.setIndex([0,1,2,0,2,3]);
-grp.add(new T.Mesh(gm,new T.MeshBasicMaterial({map:nt,transparent:true,side:T.DoubleSide,depthWrite:false,color:0xdddddd})));
-limb(grp,P3(x,ey,eh),P3(x,ey+run,zr),0.03,fc).castShadow=false;
-limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc).castShadow=false;
-if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc).castShadow=false;
-});}const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
+if(hasS&&$('v_enc').value==='on')enclosure(Math.min(Math.max(sh+0.7,top+0.35),H-0.12),sl,sw,off,zb,top,D);
+const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
 if(hasS){
 const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(sw/sh),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(CX,off+0.03,zb+sh/2));grp.add(scr);
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
