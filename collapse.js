@@ -27,6 +27,20 @@ Array.prototype.forEach.call(pane.querySelectorAll('.card'),function(c){
 var h=c.firstElementChild;if(!h||h.tagName!=='H2'||c.classList.contains('cc'))return;
 Array.prototype.forEach.call(c.children,function(e){if(e.id==='b_grand'||/^b_[a-z]+_s$/.test(e.id))e.classList.add('sect-total');});
 wire(c,'build:'+h.textContent.trim(),c.id!=='diycard');});}
+// Hardware guide: the lists open and close. The top box and single-product pages stay as they are.
+function hardware(){
+var pane=document.getElementById('pane_hw');if(!pane||pane.querySelector(':scope>.card>[data-back]'))return;
+var on=pane.querySelector('[data-sec].on'),sec=on?on.getAttribute('data-sec'):'';
+var first=true;
+Array.prototype.forEach.call(pane.children,function(c){
+var h=c.firstElementChild;if(!h||h.tagName!=='H2'||c.classList.contains('cc')||c.querySelector('[data-sec]'))return;
+var title=h.textContent.trim().replace(/\s*\(\d+\)$/,''),n=c.querySelectorAll('[data-open]').length,open=false;
+if(title==='Projector fit for your room'||title==='Fits your room'){open=true;first=false;}
+else if(n&&first){open=true;first=false;}
+if(n&&!/\(\d+\)$/.test(h.textContent.trim()))h.textContent=title+' ('+n+')';
+wire(c,'hw:'+sec+':'+title,!open);});}
+function watchHw(){var p=document.getElementById('pane_hw');if(!p){setTimeout(watchHw,500);return;}
+new MutationObserver(hardware).observe(p,{childList:true});hardware();}
 function logo(){
 var nav=document.getElementById('sidenav'),h=document.querySelector('.wrap>h1');
 if(!nav||!h||h.parentNode===nav)return;
@@ -39,4 +53,5 @@ var tm=null;
 function watch(){var p=document.getElementById('pane_costs');if(!p){setTimeout(watch,500);return;}
 new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(costs,120);}).observe(p,{childList:true,subtree:true});}
 watch();
+watchHw();
 })();
