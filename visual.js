@@ -1041,7 +1041,7 @@ const VEH={sc:'Small car',mc:'Mid-size car',ms:'Mid-size SUV',fs:'Full-size SUV'
 const WALLITEM={curtain:'Blackout curtain',foam:'Foam wall panels',ceil:'Foam ceiling panels'};
 const CUR={front:'v_cf',left:'v_cl',right:'v_cr',back:'v_cb'};
 // move every detailed section into one closed drawer
-const fine=document.createElement('details');fine.id='v_fine';fine.innerHTML='<summary>Fine-tune sizes and positions</summary>';
+const fine=document.createElement('details');fine.id='v_fine';fine.innerHTML='<summary>Exact sizes: furniture, vehicles, storage and walls</summary>';
 const sections=Array.from(vr.children).filter(d=>d.tagName==='DETAILS');
 const byName=n=>sections.find(d=>d.querySelector('summary').textContent===n);
 const floor=byName('Flooring'),decor=byName('Wall decor');
