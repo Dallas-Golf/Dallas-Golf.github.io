@@ -92,7 +92,7 @@ if(KEEP[id]){const row=document.createElement('div');row.style.cssText='display:
 })();
 
 
-let S=null,yaw=0.7,pitch=0.45,zoom=1,err='';
+let S=null,yaw=0.7,pitch=0.45,zoom=1,err='',FIT=null;
 let T=null,ren=null,scene=null,cam=null,grp=null,hemi=null,pl=null,fill=null,B3=false,WW=0,DD=0,WH=0;
 let shadowDirty=true;
 const TX={};
@@ -562,12 +562,16 @@ const W=S.W,D=S.D,H=S.H,tx=W/2,ty=H/2,tz=D/2;
 const dir=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),mid=new T.Vector3(tx,ty,tz);
 const place=d=>{cam.position.copy(mid).addScaledVector(dir,d);cam.lookAt(mid);cam.updateMatrixWorld();};
 cam.clearViewOffset();cam.aspect=cw/ch;cam.updateProjectionMatrix();
+const key=[W,D,H,cw,ch].join();
+if(!FIT||FIT.key!==key){
 let dist=2*Math.sqrt(W*W+D*D+H*H),ox=0,oy=0;
 for(let i=0;i<6;i++){place(dist);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
 for(const x of [0,W])for(const y of [0,H])for(const z of [0,D]){
 if(y&&(x?cam.position.x>W:cam.position.x<0)&&(z?cam.position.z>D:cam.position.z<0))continue;
 const p=new T.Vector3(x,y,z).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
 ox=(x0+x1)/2;oy=(y0+y1)/2;dist*=Math.max((x1-x0)/2,(y1-y0)/2)/0.93;}
+FIT={key:key,dist:dist,ox:ox,oy:oy};}
+const {dist,ox,oy}=FIT;
 place(dist/zoom);cam.setViewOffset(cw,ch,ox*zoom*cw/2,-oy*zoom*ch/2,cw,ch);
 DEC.forEach(d=>{const t=d.tag;d.mesh.visible=!((t==='zmin'&&cam.position.z<0)||(t==='zmax'&&cam.position.z>D)||(t==='xmin'&&cam.position.x<0)||(t==='xmax'&&cam.position.x>W));});
 ren.render(scene,cam);}
@@ -904,10 +908,10 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();nudge(dx,dy);t=setTimeou
 ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));b.addEventListener('contextmenu',e=>e.preventDefault());};
 hold('v_mv_l',-0.25,0);hold('v_mv_r',0.25,0);hold('v_mv_u',0,-0.25);hold('v_mv_d',0,0.25);
 $('v_mv_c').onclick=()=>{$('v_shift').value='';$('v_fwd').value='';draw();};
-$('v_b1').onclick=()=>setV(0,0.12,1);
-$('v_b2').onclick=()=>setV(0.7,0.45,1);
-$('v_b3').onclick=()=>setV(0,1.5,1);
-$('v_b4').onclick=()=>setV(Math.PI/2,0.08,1);
+$('v_b1').onclick=()=>(FIT=null,setV(0,0.12,1));
+$('v_b2').onclick=()=>(FIT=null,setV(0.7,0.45,1));
+$('v_b3').onclick=()=>(FIT=null,setV(0,1.5,1));
+$('v_b4').onclick=()=>(FIT=null,setV(Math.PI/2,0.08,1));
 $('v_b5').onclick=()=>setV(yaw,pitch,Math.min(2.2,zoom*1.2));
 $('v_b6').onclick=()=>setV(yaw,pitch,Math.max(0.6,zoom/1.2));
 const cv=$('v_cv');const ptr=new Map();let pinch0=0,zoom0=1,raf=0;
