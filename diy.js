@@ -34,9 +34,9 @@ if(o.cover==='rear'||o.cover==='sides')wallSf+=(open+1)*Math.min(o.H,sh+1);
 if(o.cover==='sides')wallSf+=2*(o.B+o.off/12)*Math.min(o.H,6);
 var mk=function(sf,price){return Math.ceil(sf*1.15/48);};
 var padPk=mk(padSf);
-add('EVA foam','EVA foam frame pads ('+TL[o.foam]+', 24x24 tiles, 12 per pack)',padPk,'packs',48*fPrice,'scr','About '+Math.round(padSf)+' sq ft of 8 in strips, plus 15% waste');
+add('EVA foam','EVA foam strips for the wood frame ('+TL[o.foam]+', 24x24 tiles, 12 per pack)',padPk,'packs',48*fPrice,'scr','Strips for the 2x4 frame only, not for EMT pipe. About '+Math.round(padSf)+' sq ft of 8 in strips, plus 15% waste');
 var dWall=o.encl?'scr':'wall';
-if(wallSf>0){add('EVA foam','EVA foam wall panels ('+TL[o.foam]+')',mk(wallSf),'packs',48*fPrice,dWall,'About '+Math.round(wallSf)+' sq ft of wall');
+if(wallSf>0){add('EVA foam','EVA foam wall tiles, light protection ('+TL[o.foam]+')',mk(wallSf),'packs',48*fPrice,dWall,'Light protection only, not a rated wall pad. About '+Math.round(wallSf)+' sq ft of wall');
 add('Hardware','Wall panel hardware allowance',1,'lot',Math.max(15,wallSf*P.hwWallRate),dWall,'Construction adhesive, screws and washers, trim');}
 var fl=0;
 if(o.floorOn&&!o.encl&&o.floorSf>0){fl=o.floorSf;
