@@ -170,7 +170,25 @@ else if(k==='carpet'){g.fillStyle='#5b5f68';g.fillRect(0,0,512,512);noise(16000,
 else{g.fillStyle='#34373c';g.fillRect(0,0,512,512);noise(4000,['#2a2c30','#3d4046','#303338'],3,0.7);g.strokeStyle='rgba(10,10,12,0.9)';g.lineWidth=4;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*256,0);g.lineTo(i*256,512);g.stroke();g.beginPath();g.moveTo(0,i*256);g.lineTo(512,i*256);g.stroke();}}
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;TX[key]=t;}
 return{t:TX[key],s:S[k]||6,r:RR[k]||0.65};}
-function screenTex(){
+let COURSE=null,COURSE_TRY=false;
+function courseImg(){
+if(COURSE_TRY)return COURSE;
+COURSE_TRY=true;
+try{const im=new Image();
+im.onload=function(){COURSE=im;Object.keys(TX).forEach(function(k){if(k.indexOf('scr:')===0)delete TX[k];});try{draw();}catch(e){}};
+var tried=0;im.onerror=function(){if(tried++===0){im.src='course.png';}else{COURSE=null;}};
+im.src='course.jpg';}catch(e){}
+return COURSE;}
+function screenTex(ar){
+const im=courseImg();
+if(im&&ar>0){
+const key='scr:'+Math.round(ar*100);
+if(TX[key])return TX[key];
+const t=new T.CanvasTexture(im),ia=im.width/im.height;
+t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+if(ar>ia){const r=ia/ar;t.repeat.set(1,r);t.offset.set(0,(1-r)*0.5);}
+else{const r=ar/ia;t.repeat.set(r,1);t.offset.set((1-r)/2,0);}
+TX[key]=t;return t;}
 if(TX.scr)return TX.scr;
 const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
 let gd=g.createLinearGradient(0,0,0,512);gd.addColorStop(0,'#6fa9e0');gd.addColorStop(0.55,'#cfe6fa');gd.addColorStop(1,'#e8f3fb');g.fillStyle=gd;g.fillRect(0,0,512,512);
@@ -659,7 +677,7 @@ limb(grp,P3(x,ey,0.03),P3(x,ey+run,0.03),0.02,fc).castShadow=false;
 if(zr>0.05)limb(grp,P3(x,ey+run,0.03),P3(x,ey+run,zr),0.02,fc).castShadow=false;
 });}const bad=top>H||sw>W;const fr=bad?0xd64545:0x15171a;
 if(hasS){
-const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(CX,off+0.03,zb+sh/2));grp.add(scr);
+const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:screenTex(sw/sh),color:0xe6e6e6,toneMapped:false}));scr.position.copy(P3(CX,off+0.03,zb+sh/2));grp.add(scr);
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
 label('Screen '+sw+' x '+sh.toFixed(1)+' ft',CX,off+0.05,zb+sh+0.4);}}
 const pTop=H-drop,pBot=pTop-0.3,py=pd!=null?off+pd:null;
