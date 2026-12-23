@@ -33,7 +33,7 @@ var nav=document.getElementById('sidenav')||document.querySelector('.tabs');
 var box=document.createElement('div');box.id='sharebox';box.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0';
 function mk(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='cursor:pointer;padding:6px 10px';b.addEventListener('click',function(){f(b);});box.appendChild(b);return b;}
 mk('Copy share link',function(b){
-var url=location.origin+location.pathname+'?'+PARAM+'='+enc(snap()),old=b.textContent;
+var url=location.origin+'/share/?'+PARAM+'='+enc(snap()),old=b.textContent;
 function done(){b.textContent='Link copied';setTimeout(function(){b.textContent=old;},1800);}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){window.prompt('Copy this link:',url);});}
 else window.prompt('Copy this link:',url);});
