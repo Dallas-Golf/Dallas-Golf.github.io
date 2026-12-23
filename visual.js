@@ -102,7 +102,7 @@ function init3(){
 ren=new T.WebGLRenderer({canvas:$('v_cv'),antialias:true});
 ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=EXPO;
-scene=new T.Scene();scene.background=new T.Color(0xdde3ea);
+scene=new T.Scene();scene.background=new T.Color(0xe7e3dc);
 cam=new T.PerspectiveCamera(40,1.5,0.5,500);
 grp=new T.Group();scene.add(grp);
 hemi=new T.HemisphereLight(0xffffff,0x8a8070,ENVI>0?1.05:1.4);scene.add(hemi);
@@ -558,9 +558,17 @@ const cw=c.clientWidth||640,ch=Math.round(cw*(cw<560?0.78:0.66));
 if(c._cw!==cw||c._ch!==ch){c._cw=cw;c._ch=ch;c.style.height=ch+'px';ren.setPixelRatio(Math.min(window.devicePixelRatio||1,cw<560?1.5:2));ren.setSize(cw,ch,false);shadowDirty=true;}
 if(shadowDirty){ren.shadowMap.needsUpdate=true;shadowDirty=false;}
 if(!S){ren.clear();return;}
-const W=S.W,D=S.D,H=S.H,R=Math.sqrt(W*W+D*D+H*H)/2,dist=2.7*R/zoom,tx=W/2,ty=H*0.4,tz=D/2;
-cam.position.set(tx+dist*Math.sin(yaw)*Math.cos(pitch),ty+dist*Math.sin(pitch),tz+dist*Math.cos(yaw)*Math.cos(pitch));
-cam.aspect=cw/ch;cam.updateProjectionMatrix();cam.lookAt(tx,ty,tz);
+const W=S.W,D=S.D,H=S.H,tx=W/2,ty=H/2,tz=D/2;
+const dir=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),mid=new T.Vector3(tx,ty,tz);
+const place=d=>{cam.position.copy(mid).addScaledVector(dir,d);cam.lookAt(mid);cam.updateMatrixWorld();};
+cam.clearViewOffset();cam.aspect=cw/ch;cam.updateProjectionMatrix();
+let dist=2*Math.sqrt(W*W+D*D+H*H),ox=0,oy=0;
+for(let i=0;i<6;i++){place(dist);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+for(const x of [0,W])for(const y of [0,H])for(const z of [0,D]){
+if(y&&(x?cam.position.x>W:cam.position.x<0)&&(z?cam.position.z>D:cam.position.z<0))continue;
+const p=new T.Vector3(x,y,z).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+ox=(x0+x1)/2;oy=(y0+y1)/2;dist*=Math.max((x1-x0)/2,(y1-y0)/2)/0.93;}
+place(dist/zoom);cam.setViewOffset(cw,ch,ox*zoom*cw/2,-oy*zoom*ch/2,cw,ch);
 DEC.forEach(d=>{const t=d.tag;d.mesh.visible=!((t==='zmin'&&cam.position.z<0)||(t==='zmax'&&cam.position.z>D)||(t==='xmin'&&cam.position.x<0)||(t==='xmax'&&cam.position.x>W));});
 ren.render(scene,cam);}
 function draw(){
@@ -617,7 +625,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
 const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4beb3,{roughness:0.95}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
-const edges=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W,H,D)),new T.LineBasicMaterial({color:0x6b7280,transparent:true,opacity:0.55}));edges.position.set(W/2,H/2,D/2);grp.add(edges);
+
 decorRoom(W,D,H);
 if($('v_space').value==='garage')garageShell(W,D,H);
 vehiclesBuild(W,D,warns,hasH,hx0,hx1,hy0,hy1);
@@ -689,9 +697,9 @@ const lens=new T.Mesh(new T.CylinderGeometry(0.16,0.16,0.08,20),std(0x101114,{ro
 const apex=P3(CX,py-0.5,pBot+0.15),cs=[[sl,off,zb],[sl+sw,off,zb],[sl+sw,off,top],[sl,off,top]].map(q=>P3(q[0],q[1],q[2]));
 const pos=[apex,cs[0],cs[1],cs[2],cs[3]];const bg=new T.BufferGeometry().setFromPoints(pos);bg.setIndex([0,1,2,0,2,3,0,3,4,0,4,1]);
 const bc=bad?0xd64545:0xbcd8ff;
-grp.add(new T.Mesh(bg,new T.MeshBasicMaterial({color:bc,transparent:true,opacity:0.07,side:T.DoubleSide,depthWrite:false,toneMapped:false})));
+grp.add(new T.Mesh(bg,new T.MeshBasicMaterial({color:bc,transparent:true,opacity:0.025,side:T.DoubleSide,depthWrite:false,toneMapped:false})));
 const ln=[];cs.forEach(c=>{ln.push(apex,c);});
-grp.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ln),new T.LineBasicMaterial({color:bc,transparent:true,opacity:0.45,toneMapped:false})));
+grp.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ln),new T.LineBasicMaterial({color:bc,transparent:true,opacity:0.18,toneMapped:false})));
 label('Projector',CX,py,pBot-0.4);if($('v_pdim').checked)dimLine(CX,off,CX,py,0x3fae5a,(Math.round(pd*10)/10)+' ft from screen');}}
 if(B3){const lc=lmBad?0xd64545:0x1d2024,lo={roughness:0.35,metalness:0.4};
 if(lm==='behind'){addBox(CX-0.03,lyc-0.03,0,CX+0.03,lyc+0.03,0.8,0x2a2d31,lo);addBox(CX-0.4,lyc-0.2,0.8,CX+0.4,lyc+0.2,1.2,lc,lo);addBox(CX-0.3,lyc-0.21,0.9,CX+0.3,lyc-0.2,1.1,0x44566e,lo);label('Launch monitor (radar)',CX,lyc,1.6);}
@@ -858,7 +866,7 @@ buildGolfer(gxb,gy,hs,gh);
 const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(CX,gy,0.08));bm.castShadow=true;grp.add(bm);
 const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(new T.Vector3(WW-(gxb+2.8*Math.cos(a)),Math.min(swing,H),gy+2.8*Math.sin(a)));}
 const rc=sgLvl===true?0xd64545:sgLvl==='y'?0xc48a0a:0x7a808a;
-const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:rc,dashSize:0.3,gapSize:0.2}));ring.computeLineDistances();grp.add(ring);}
+const ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:rc,dashSize:0.3,gapSize:0.2,transparent:true,opacity:rc===0x7a808a?0.35:0.9}));ring.computeLineDistances();grp.add(ring);}
 S={W:W,D:D,H:H};
 const behind=D-gy,gap=H-sh,fm=(x,b)=>'<span style="color:'+(b==='y'?AMBER:b?RED:'inherit')+'">'+x+'</span>';
 const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
@@ -880,7 +888,10 @@ if(hasH)t+='<br>'+fm('Hitting area: '+Math.round(A)+' sq ft'+(hBad?' (does not f
 if(hasT)t+='<br>'+fm('Turf: '+Math.round(Tt)+' sq ft'+(tBad?' (does not fit the room as placed)':''),tBad);
 if(hasH||hasT)t+='<br>Open floor after hitting area and turf: '+Math.round(Math.max(open,0))+' of '+Math.round(usable)+' sq ft';
 t+='</p>';
-out.innerHTML=(err?'<p class="note" style="color:#d64545">'+err+'</p>':'')+t;render();}
+const rows=t.replace(/^<p class="note">/,'').replace(/<\/p>$/,'').split('<br>');
+const keep=x=>/color:(?!inherit)/.test(x)||/ sits |Throw range|Launch monitor is|Projector distance|Enter a screen/.test(x);
+const shown=rows.filter(keep),rest=rows.filter(x=>!keep(x)),was=out.querySelector('details');
+out.innerHTML=(err?'<p class="note" style="color:#d64545">'+err+'</p>':'')+'<p class="note">'+shown.join('<br>')+'</p>'+(rest.length?'<details'+(was&&was.open?' open':'')+'><summary>Room details</summary><p class="note">'+rest.join('<br>')+'</p></details>':'');render();}
 const setV=(y,p,z)=>{yaw=y;pitch=p;zoom=z;render();};
 const nudge=(dx,dy)=>{const W=v('W'),D=v('D'),B=v('B'),s=v('sw'),sv=(isNaN(s)||s<=0)?0:s,base=(v('off')||0)/12;
 let sh=parseFloat($('v_shift').value)||0,fw=parseFloat($('v_fwd').value)||0;
