@@ -17,6 +17,6 @@ st[id]=isOpen?1:0;save();
 if(isOpen&&id==='visual'){
 setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},60);
 setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},400);}});}
-function run(){wire('lm',false);wire('pj',false);wire('visual',!phone);}
+function run(){wire('lm',false);wire('pj',false);wire('visual',true);}
 run();setTimeout(run,300);setTimeout(run,1200);
 })();
