@@ -255,47 +255,78 @@ const band=(a,b,r,c,sz,o)=>{const d=new T.Vector3().subVectors(b,a);const m=new 
 const hip=V(-0.09*h,0.53*h,0);
 const waist=V(hip.x+0.12*h*0.588,hip.y+0.12*h*0.809,0);
 const chest=V(waist.x+0.17*h*0.643,waist.y+0.17*h*0.766,0);
-const p3=lerp(hip,waist,0.3);
-el(hip,0.08,0.07,0.115,pants);
-tp(hip,p3,0.082,0.0815,pants,1.35);
-tp(p3,waist,0.0805,0.078,shirt,1.35);
-tp(waist,chest,0.078,0.092,shirt,1.4);
-band(lerp(hip,waist,0.2),lerp(hip,waist,0.38),0.0865,beltC,1.38);
-const bc=lerp(hip,waist,0.29);
-el(V(bc.x+0.866*0.089*h,bc.y-0.5*0.089*h,0),0.01,0.017,0.022,gold,0,{metalness:0.8,roughness:0.3});
-el(V(chest.x+0.005*h,chest.y+0.01*h,0),0.09,0.075,0.125,shirt);
-el(V(chest.x+0.02*h,chest.y+0.045*h,0),0.06,0.04,0.115,shirt);
 const nb=V(chest.x+0.02*h,chest.y+0.045*h,0),nt=V(nb.x+0.03*h,nb.y+0.055*h,0);
-tp(nb,nt,0.036,0.03,skin);
-el(V(nb.x+0.005*h,nb.y+0.004*h,0),0.045,0.018,0.06,collar);
-[-1,1].forEach(s=>el(V(nb.x+0.04*h,nb.y-0.012*h,s*0.028*h),0.03,0.012,0.022,collar,s*0.5));
-const hd=V(nt.x+0.04*h,nt.y+0.035*h,0);
-el(hd,0.07,0.076,0.058,skin);
-el(V(hd.x+0.068*h,hd.y-0.012*h,0),0.012,0.015,0.011,skin);
-[-1,1].forEach(s=>el(V(hd.x-0.004*h,hd.y-0.006*h,s*0.06*h),0.012,0.02,0.01,skin));
-el(V(hd.x-0.022*h,hd.y+0.002*h,0),0.07,0.066,0.058,hair);
-const HG=new T.Group();HG.position.set(hd.x-0.004*h,hd.y+0.038*h,0);HG.rotation.z=0.08;G.add(HG);
-const cap=new T.Mesh(new T.SphereGeometry(0.072*h,28,14,0,Math.PI*2,0,Math.PI*0.54),std(capW,{roughness:0.8}));cap.scale.set(1,0.72,0.88);cap.castShadow=true;HG.add(cap);
-const tor=new T.Mesh(new T.TorusGeometry(0.0714*h,0.006*h,10,32),std(capN,{roughness:0.7}));tor.position.set(0,-0.0065*h,0);tor.rotation.x=Math.PI/2;tor.scale.set(1,0.88,1);tor.castShadow=true;HG.add(tor);
-const btn=new T.Mesh(new T.SphereGeometry(0.008*h,12,8),std(capN));btn.position.set(0,0.054*h,0);HG.add(btn);
-const logo=new T.Mesh(new T.SphereGeometry(1,12,8),std(capN));logo.scale.set(0.004*h,0.014*h,0.016*h);logo.position.set(0.059*h,0.03*h,0);HG.add(logo);
-const brim=new T.Mesh(new T.CylinderGeometry(0.075*h,0.075*h,0.007*h,28,1,false,0,Math.PI),std(capN,{roughness:0.7}));brim.position.set(0,0.001*h,0);brim.rotation.z=-0.2;brim.scale.set(1.9,1,1);brim.castShadow=true;HG.add(brim);
+// one smooth skin through a row of cross-sections: [point, half width, half depth, color, fold]
+const loft=(secs,rough,parent)=>{
+const N=28,sub=5,R=[],cr=(a,b,c,d,t)=>0.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+for(let i=0;i<secs.length-1;i++){const p0=secs[Math.max(i-1,0)],p1=secs[i],p2=secs[i+1],p3=secs[Math.min(i+2,secs.length-1)];
+if(p1[0].distanceTo(p2[0])<1e-5){R.push([p1[0],p1[1],p1[2],p1[3],0],[p2[0],p2[1],p2[2],p2[3],0]);continue;}
+for(let k=0;k<sub;k++){const t=k/sub,f=j=>cr(p0[0].getComponent(j),p1[0].getComponent(j),p2[0].getComponent(j),p3[0].getComponent(j),t);
+R.push([V(f(0),f(1),f(2)),Math.max(cr(p0[1],p1[1],p2[1],p3[1],t),0.001),Math.max(cr(p0[2],p1[2],p2[2],p3[2],t),0.001),p1[3],(p1[4]||0)*(1-t)+(p2[4]||0)*t]);}}
+R.push(secs[secs.length-1]);
+const pos=[],col=[],idx=[],tg=V(0,1,0),side=V(0,0,1),front=V(1,0,0),C=new T.Color();
+R.forEach((r,i)=>{const d=new T.Vector3().subVectors(R[Math.min(i+1,R.length-1)][0],R[Math.max(i-1,0)][0]);if(d.lengthSq()>1e-8)tg.copy(d.normalize());
+side.set(0,0,1).addScaledVector(tg,-tg.z).normalize();front.crossVectors(tg,side).normalize();C.set(r[3]);
+for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,w=1+(r[4]||0)*Math.sin(i*1.9+a*3)*Math.sin(i*0.8-a*2);
+const q=r[0].clone().addScaledVector(side,Math.cos(a)*r[1]*h*w).addScaledVector(front,Math.sin(a)*r[2]*h*w);
+pos.push(q.x,q.y,q.z);col.push(C.r,C.g,C.b);}});
+for(let i=0;i<R.length-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+1,c=a+N+1,d=c+1;idx.push(a,b,c,b,d,c);}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+const m=new T.Mesh(g,std(0xffffff,{vertexColors:true,roughness:rough}));m.castShadow=true;m.receiveShadow=true;(parent||G).add(m);return m;};
+const at=(p,x,y,z)=>V(p.x+x*h,p.y+y*h,p.z+z*h);
+// torso: seat, belt, waist, ribcage and shoulders in one piece
+const b0=lerp(hip,waist,0.42),b1=lerp(hip,waist,0.57);
+loft([[at(hip,-0.005,-0.065,0),0.01,0.008,pants],[at(hip,-0.008,-0.045,0),0.075,0.05,pants],[at(hip,-0.014,-0.008,0),0.1,0.072,pants,0.015],
+[b0,0.09,0.062,pants,0.02],[b0,0.093,0.065,0x4a3827],[b1,0.09,0.062,0x4a3827],[b1,0.086,0.058,shirt,0.05],
+[waist,0.083,0.056,shirt,0.06],[lerp(waist,chest,0.55),0.099,0.069,shirt,0.025],[at(chest,-0.006,0,0),0.114,0.076,shirt,0.01],
+[at(chest,0.008,0.03,0),0.118,0.064,shirt],[at(chest,0.016,0.05,0),0.088,0.048,shirt],[at(nb,0.004,0.012,0),0.042,0.038,shirt],[at(nb,0.008,0.018,0),0.008,0.008,shirt]],0.82);
+loft([[at(nb,-0.006,-0.005,0),0.034,0.034,skin],[lerp(nb,nt,0.5),0.028,0.029,skin],[at(nt,0.012,0.008,0),0.029,0.03,skin],[at(nt,0.02,0.02,0),0.01,0.01,skin]],0.6);
+const bc=lerp(hip,waist,0.49),bk=new T.Mesh(new T.BoxGeometry(0.008*h,0.016*h,0.024*h),std(gold,{metalness:0.8,roughness:0.3}));bk.position.copy(at(bc,0.055,-0.04,0));bk.rotation.z=-0.62;G.add(bk);
+// collar
+const col3=new T.Mesh(new T.TorusGeometry(0.032*h,0.0055*h,10,32),std(0x285f91,{roughness:0.8}));col3.position.copy(at(nb,0.008,0.014,0));col3.rotation.set(Math.PI/2,0,0);col3.rotateY(-0.5);col3.scale.set(1,1.08,1);col3.castShadow=true;G.add(col3);
 const grip=V(0.19*h,0.44*h,0);
 const lead=hs===1?-1:1;
 const HEADP=V(2.45,0.075,0.11),hdir=new T.Vector3().subVectors(grip,HEADP).normalize();
+// head, tilted to look down at the ball
+const hd=V(nt.x+0.034*h,nt.y+0.032*h,0),HD=new T.Group();HD.position.copy(hd);HD.rotation.z=-0.3;G.add(HD);
+const P=(x,y,z)=>V(x*h,y*h,z*h);
+loft([[P(0.03,-0.066,0),0.004,0.004,skin],[P(0.022,-0.061,0),0.02,0.022,skin],[P(0.012,-0.046,0),0.034,0.039,skin],[P(0.004,-0.026,0),0.041,0.05,skin],[P(0,-0.004,0),0.045,0.055,skin],[P(-0.002,0.02,0),0.047,0.056,skin],[P(-0.006,0.042,0),0.043,0.052,skin],[P(-0.008,0.057,0),0.03,0.038,skin],[P(-0.008,0.064,0),0.004,0.004,skin]],0.6,HD);
+const dot=(x,y,z,rx,ry,rz,c,o)=>{const m=new T.Mesh(new T.SphereGeometry(1,20,14),std(c,Object.assign({roughness:0.65},o||{})));m.position.copy(P(x,y,z));m.scale.set(rx*h,ry*h,rz*h);m.castShadow=true;HD.add(m);return m;};
+dot(-0.013,0.012,0,0.053,0.054,0.049,hair,{roughness:0.95});
+dot(0.052,-0.015,0,0.009,0.015,0.0075,skin);
+dot(0.0485,-0.036,0,0.004,0.0035,0.013,0xb0735f);
+[-1,1].forEach(s=>{dot(0.049,0.004,s*0.0175,0.0035,0.0036,0.0062,0x3a2c22,{roughness:0.3});dot(0.0525,0.0145,s*0.018,0.004,0.003,0.012,hair);
+dot(-0.008,-0.006,s*0.0465,0.009,0.017,0.006,0xd5a37b);});
+const HG=new T.Group();HG.position.copy(P(-0.004,0.028,0));HG.rotation.z=0.06;HD.add(HG);
+const cap=new T.Mesh(new T.SphereGeometry(0.057*h,32,16,0,Math.PI*2,0,Math.PI*0.52),std(capW,{roughness:0.85}));cap.scale.set(1.08,0.82,0.94);cap.castShadow=true;HG.add(cap);
+const tor=new T.Mesh(new T.TorusGeometry(0.0565*h,0.003*h,8,40),std(capN,{roughness:0.8}));tor.rotation.x=Math.PI/2;tor.position.y=-0.002*h;tor.scale.set(1.08,0.94,1);HG.add(tor);
+const btn=new T.Mesh(new T.SphereGeometry(0.0055*h,10,8),std(capN));btn.position.set(0,0.047*h,0);HG.add(btn);
+const bs=new T.Shape();bs.absarc(0,0,0.046*h,-Math.PI/2,Math.PI/2,false);
+const bg=new T.ExtrudeGeometry(bs,{depth:0.004*h,bevelEnabled:true,bevelThickness:0.0015*h,bevelSize:0.0015*h,bevelSegments:2,curveSegments:24});bg.rotateX(-Math.PI/2);
+const brim=new T.Mesh(bg,std(capN,{roughness:0.8}));brim.position.set(0.038*h,-0.004*h,0);brim.scale.set(1.15,1,1.02);brim.rotation.z=-0.12;brim.castShadow=true;HG.add(brim);
+// hands: palm, four fingers wrapped round the grip, thumb down the shaft
+const qa=new T.Quaternion().setFromUnitVectors(V(0,0,1),hdir);
+const hand3=(c,col)=>{const H3=new T.Group();H3.position.copy(c);H3.quaternion.copy(qa);G.add(H3);
+const mk=(geo,p,sc)=>{const m=new T.Mesh(geo,std(col,{roughness:0.65}));m.position.copy(p);if(sc)m.scale.copy(sc);m.castShadow=true;H3.add(m);return m;};
+for(let k=0;k<4;k++)mk(new T.TorusGeometry(0.0085*h,(0.0062-k*0.0004)*h,8,20,Math.PI*1.7),V(0,0,(k-1.5)*0.0115*h));
+return mk;};
 [-1,1].forEach(s=>{
 const isL=s===lead;
-const sp=V(chest.x+0.035*h,chest.y+(isL?0.035:0.012)*h,s*0.098*h),hand=isL?V(grip.x,grip.y,s*0.012*h):grip.clone().addScaledVector(hdir,-0.26).add(V(0,0,s*0.012*h));
-const mid=lerp(sp,hand,0.5),elb=V(mid.x-0.015*h,mid.y-0.012*h,mid.z+s*0.02*h);
-const sl=lerp(sp,elb,0.62);
-tp(sp,sl,0.036,0.033,shirt);tp(sl,elb,0.031,0.028,skin);tp(elb,hand,0.027,0.02,skin);
-if(isL){tp(lerp(elb,hand,0.84),hand,0.024,0.021,glove);el(hand,0.033,0.04,0.03,glove);}
-else el(hand,0.03,0.037,0.027,skin);
-const hp=V(hip.x,hip.y,s*0.055*h),kn=V(0.04*h,0.30*h,s*0.105*h),ank=V(0.005*h,0.062*h,s*0.11*h);
-tp(hp,kn,0.066,0.046,pants);tp(kn,ank,0.045,0.032,pants);
-el(lerp(kn,ank,0.3),0.04,0.075,0.04,pants);
-el(V(0.045*h,0.032*h,s*0.105*h),0.095,0.032,0.042,0xf2f2f2,s*(isL?-0.38:-0.12));
-el(V(0.05*h,0.012*h,s*0.105*h),0.1,0.012,0.044,0x2a2a2a,s*(isL?-0.38:-0.12));
+const sp=V(chest.x+0.03*h,chest.y+(isL?0.03:0.01)*h,s*0.095*h),c=isL?grip.clone():grip.clone().addScaledVector(hdir,-0.27);
+const hand=c.clone().add(V(-0.008*h,0.008*h,s*0.014*h));
+const mid=lerp(sp,hand,0.5),elb=V(mid.x-0.015*h,mid.y-0.012*h,mid.z+s*0.022*h),hem=lerp(sp,elb,0.66);
+loft([[lerp(sp,chest,0.45),0.012,0.012,shirt],[lerp(sp,chest,0.15),0.036,0.036,shirt],[lerp(sp,elb,0.1),0.042,0.04,shirt],[lerp(sp,elb,0.38),0.035,0.034,shirt,0.03],[hem,0.031,0.031,shirt,0.02],[hem,0.0265,0.0265,skin],
+[elb,0.025,0.025,skin],[lerp(elb,hand,0.22),0.0295,0.028,skin],[lerp(elb,hand,0.6),0.023,0.022,skin],[lerp(elb,hand,0.86),0.0155,0.017,skin],[hand,0.018,0.02,isL?glove:skin],[lerp(hand,c,0.6),0.012,0.015,isL?glove:skin]],0.65);
+const hc=isL?glove:skin,mk=hand3(c,hc);
+const th=new T.Mesh(new T.CapsuleGeometry(0.0062*h,0.03*h,4,10),std(hc,{roughness:0.65}));th.position.copy(c).add(V(0.012*h,0,-s*0.002*h)).addScaledVector(hdir,-0.012*h);th.quaternion.setFromUnitVectors(V(0,1,0),hdir);th.castShadow=true;G.add(th);
+const hp=V(hip.x-0.004*h,hip.y-0.004*h,s*0.05*h),kn=V(0.04*h,0.30*h,s*0.1*h),ank=V(0.004*h,0.058*h,s*0.108*h);
+loft([[at(ank,0,-0.016,0),0.02,0.022,pants],[at(ank,0,-0.014,0),0.033,0.036,pants],[at(ank,0,0.02,0),0.028,0.03,pants,0.09],[lerp(ank,kn,0.3),0.033,0.035,pants,0.03],[at(lerp(ank,kn,0.68),-0.008,0,0),0.039,0.041,pants],
+[kn,0.036,0.037,pants,0.07],[lerp(kn,hp,0.3),0.047,0.047,pants,0.025],[lerp(kn,hp,0.72),0.059,0.06,pants],[lerp(kn,hp,0.93),0.05,0.056,pants],[at(hp,0,0.004,-s*0.004),0.02,0.022,pants]],0.85);
+// golf shoe: shaped upper on a dark sole
+const SH=new T.Group();SH.position.set(0.04*h,0,s*0.106*h);SH.rotation.y=s*(isL?-0.38:-0.12);SH.scale.set(0.9,0.95,0.93);G.add(SH);
+const up=0xf4f4f2,sole=0x33363b;
+loft([[P(-0.068,0.032,0),0.006,0.006,up],[P(-0.06,0.033,0),0.028,0.022,up],[P(-0.035,0.036,0),0.036,0.028,up],[P(0,0.036,0),0.037,0.028,up],[P(0.035,0.028,0),0.04,0.02,up],[P(0.065,0.023,0),0.036,0.015,up],[P(0.082,0.019,0),0.022,0.01,up],[P(0.087,0.017,0),0.003,0.003,up]],0.45,SH);
+loft([[P(-0.072,0.009,0),0.008,0.004,sole],[P(-0.06,0.01,0),0.033,0.01,sole],[P(-0.02,0.01,0),0.039,0.01,sole],[P(0.04,0.01,0),0.044,0.01,sole],[P(0.075,0.01,0),0.035,0.01,sole],[P(0.091,0.011,0),0.006,0.004,sole]],0.8,SH);
 });
 const hands=grip.clone(),cp=HEADP,hosel=cp.clone().add(V(-0.115,0.1,0.02)),dc=new T.Vector3().subVectors(hands,hosel).normalize(),butt=hands.clone().addScaledVector(dc,0.32),gl2=butt.clone().addScaledVector(dc,-0.88);
 const ccyl=(a,b,rt,rb,c,o)=>{const d=new T.Vector3().subVectors(b,a),m=new T.Mesh(new T.CylinderGeometry(rt,rb,d.length(),14),std(c,Object.assign({roughness:0.5},o||{})));m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());m.castShadow=true;G.add(m);return m;};
