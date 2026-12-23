@@ -1,3 +1,4 @@
+// NOTE: the foam list is for FLOOR tiles only (24x24 EVA/interlocking). Pipe padding uses CAT2.pipe in catalog2.js, and wall padding uses CAT2.wall.
 // GUIDE ONLY: prices and specs below are approximate, taken from retailer pages and buying guides on 2026-12-16. They may be out of date or inaccurate. Check the retailer or manufacturer before buying.
 const CATALOG={
 screen:[
@@ -34,8 +35,7 @@ foam:[
 ["Amazon EVA foam tiles 24x24, 1/2 in, per sq ft (12-pack $39.95)",0.83,"Amazon"],
 ["Amazon EVA foam tiles 24x24, 3/4 in, per sq ft (ProsourceFit 12-pack $94.99)",1.98,"Amazon"],
 ["Amazon EVA foam tiles 24x24, 1 in, per sq ft (12-pack $104.95)",2.19,"Amazon"],
-["Home Depot EVA foam tiles 24x24, 0.47 in, per sq ft",1.22,"Home Depot"],
-["TrafficMaster foam tiles 0.5 in, per sq ft (older listing)",0.96,"Home Depot"]],
+["Home Depot EVA foam tiles 24x24, 0.47 in, per sq ft",1.22,"Home Depot"]],
 hit:[
 ["Fiberbuilt Flight Deck hitting insert 21x13 in",99,"Fiberbuilt"],
 ["Fiberbuilt Grass Series Practice Station",249,"Fiberbuilt"],
@@ -64,7 +64,6 @@ hit:[
 ["Fiberbuilt Studio 10x4 ft double hitting",1949,"Fiberbuilt"],
 ["Fiberbuilt Studio 10x6 ft double hitting",2750,"Fiberbuilt"]],
 stance:[
-["SYNLawn SYNPutt putting turf, per sq ft (Lowe's, 15 ft wide, 0.63 in pile)",1.99,"Lowe's (2025 forum price)"],  
 ["Fiberbuilt Performance Turf tee box 4x4 ft, from",499,"Gungho Golf"]],
 turf:[
 ["SYNLawn SYNPutt putting turf, per sq ft (Lowe's, 15 ft wide, 0.63 in pile)",1.99,"Lowe's (2025 forum price)"],
@@ -86,7 +85,7 @@ const q=$('b_'+k+'_q');if(!q)return;
 const td=q.closest('tr').firstElementChild;if(td.querySelector('select'))return;
 const cid=k.split('_')[0];
 const s=document.createElement('select');s.style.cssText='margin-top:4px;font-size:.78rem';
-s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list.map((x,i)=>'<option value="'+i+'">'+x[0]+' - '+$$(x[1])+' ('+x[2]+')</option>').join('');
+s.innerHTML='<option value="">Pick a product to fill the price...</option>'+list.map((x,i)=>'<option value="'+i+'">'+x[0]+' - '+(x[1]<20?'$'+x[1].toFixed(2):$$(x[1]))+' ('+x[2]+')</option>').join('');
 s.addEventListener('change',()=>{if(s.value==='')return;const x=list[+s.value];const m=$('b_'+cid+'_m');if(m)m.value='item';$('b_'+k+'_p').value=x[1];if(!$('b_'+k+'_q').value)$('b_'+k+'_q').value=1;});
 td.appendChild(s);};
 Object.keys(CMAP).forEach(k=>attach(k,CATALOG[CMAP[k]]));
