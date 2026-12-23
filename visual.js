@@ -105,9 +105,9 @@ ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=EXPO;
 scene=new T.Scene();scene.background=new T.Color(0xe7e3dc);
 cam=new T.PerspectiveCamera(40,1.5,0.5,500);
 grp=new T.Group();scene.add(grp);
-hemi=new T.HemisphereLight(0xffffff,0x8a8070,ENVI>0?1.05:1.4);scene.add(hemi);
+hemi=new T.HemisphereLight(0xffffff,0x8a8070,ENVI>0?0.85:1.2);scene.add(hemi);
 pl=new T.PointLight(0xfff1dc,22,0,2);scene.add(pl);
-dl=new T.DirectionalLight(0xfff1dc,1.4);dl.castShadow=true;dl.shadow.mapSize.set(HQ?4096:2048,HQ?4096:2048);dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;scene.add(dl);scene.add(dl.target);fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
+dl=new T.DirectionalLight(0xfff1dc,1.65);dl.castShadow=true;dl.shadow.mapSize.set(HQ?4096:2048,HQ?4096:2048);dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;dl.shadow.radius=4;scene.add(dl);scene.add(dl.target);fill=new T.PointLight(0xcfe0ff,0,0,2);scene.add(fill);
 if(ENVI>0){try{const pm=new T.PMREMGenerator(ren),es=new T.Scene();
 es.add(new T.Mesh(new T.BoxGeometry(14,8,14),new T.MeshBasicMaterial({color:0x8d9399,side:T.BackSide})));
 const lp=(w,h,d,x,y,z,v)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(0xffffff).multiplyScalar(v)}));m.position.set(x,y,z);es.add(m);};
@@ -551,6 +551,27 @@ if(k===2){const nw=Math.max(2,Math.round(w/3)),sp=(w-0.6)/nw;for(let j=0;j<nw;j+
 else{const rb=new T.Mesh(new T.BoxGeometry(w-0.4,ph*0.6,0.02),std(0xdcd9d3,{roughness:0.7}));rb.position.set(cx,ph*(k+0.5),D-0.125);G.add(rb);}
 }});
 grp.add(G);DEC.push({tag:'zmax',mesh:G});}
+const SHTX={};
+function shadeTex(kind){
+if(SHTX[kind])return SHTX[kind];
+const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+const gr=kind==='blob'?g.createRadialGradient(64,64,0,64,64,64):g.createLinearGradient(0,128,0,0);
+gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(kind==='blob'?0.4:0.35,'rgba(0,0,0,0.5)');gr.addColorStop(1,'rgba(0,0,0,0)');
+g.fillStyle=gr;g.fillRect(0,0,128,128);return SHTX[kind]=new T.CanvasTexture(c);}
+function shade(kind,w,h,op){
+const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:shadeTex(kind),transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+grp.add(m);return m;}
+// soft darkening where floor, walls and ceiling meet
+function cornerShade(W,D,H){
+const flat=(w,x,z,rz)=>{const m=shade('edge',w,1.8,0.3);m.rotation.set(-Math.PI/2,0,rz);m.position.set(x,0.008,z);};
+flat(W,W/2,0.9,Math.PI);flat(W,W/2,D-0.9,0);flat(D,0.9,D/2,-Math.PI/2);flat(D,W-0.9,D/2,Math.PI/2);
+[[W,0,0,0,1],[W,W,D,Math.PI,-1],[D,0,D,Math.PI/2,-1],[D,W,0,-Math.PI/2,1]].forEach(a=>{
+const len=a[0],g=new T.Group();g.position.set(a[1],0,a[2]);g.rotation.y=a[3];grp.add(g);
+const put=(w,h,x,y,rz,op)=>{const m=shade('edge',w,h,op);m.position.set(x,y,0.014);m.rotation.z=rz;g.add(m);};
+put(len,1.6,len/2,0.8,0,0.24);put(len,1.4,len/2,H-0.7,Math.PI,0.2);
+put(H,1.6,0.8,H/2,-Math.PI/2,0.2);put(H,1.6,len-0.8,H/2,Math.PI/2,0.2);});}
+// contact shadow on the floor, in plan coordinates
+function blob(x,y,w,d,op,z){const m=shade('blob',w,d,op);m.rotation.x=-Math.PI/2;m.position.copy(P3(x,y,z||0.1));m.renderOrder=1;}
 function render(){
 if(!ren)return;
 const c=$('v_cv');if(!c)return;
@@ -623,12 +644,13 @@ pl.position.copy(P3(W/2,(off+D)/2,H-0.6));
 const tc=P3(W/2,off+D/2,0),RS=Math.max(W,D)*0.8,sc=dl.shadow.camera;
 dl.target.position.copy(tc);dl.position.set(tc.x+W*0.2,H*1.5,tc.z+D*0.25);
 sc.left=-RS;sc.right=RS;sc.top=RS;sc.bottom=-RS;sc.near=0.5;sc.far=H*4+W+D;sc.updateProjectionMatrix();
-fill.position.copy(P3(CX,off+1.2,zb+sh/2));
+fill.position.copy(P3(CX,off+1.8,zb+sh/2));fill.color.set(0xd4ecc0);fill.intensity=hasS?45:0;fill.distance=20;
 const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
 const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r,bumpMap:BUMP>0?fk.t:null,bumpScale:BUMP}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
 const wq=(w,hh,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,hh),std(0xc4beb3,{roughness:0.95}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
+cornerShade(W,D,H);
 
 decorRoom(W,D,H);
 if($('v_space').value==='garage')garageShell(W,D,H);
@@ -867,6 +889,10 @@ gp=0;
 const gxb=CX+2.45*hs;if(gxb-2.8<0||gxb+2.8>W)warns.push('Golfer swing circle reaches a side wall');
 if(B3){
 buildGolfer(gxb,gy,hs,gh);
+blob(gxb,gy,3,2.4,0.42);blob(CX,gy,0.5,0.5,0.55);
+if(lm==='beside')blob(CX-1.9*hs,lyc,1.4,1.3,0.4);else if(lm==='behind')blob(CX,lyc,1.5,1,0.4);
+if(hasS){blob(CX,off+0.3,sw+1.5,2,0.3,0.03);}
+VFOOT.forEach(f=>blob((f.x0+f.x1)/2,(f.y0+f.y1)/2,(f.x1-f.x0)*1.35,(f.y1-f.y0)*1.2,0.5,0.03));
 const bm=new T.Mesh(new T.SphereGeometry(0.08,16,12),std(0xffffff,{roughness:0.4}));bm.position.copy(P3(CX,gy,0.08));bm.castShadow=true;grp.add(bm);
 const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push(new T.Vector3(WW-(gxb+2.8*Math.cos(a)),Math.min(swing,H),gy+2.8*Math.sin(a)));}
 const rc=sgLvl===true?0xd64545:sgLvl==='y'?0xc48a0a:0x7a808a;
