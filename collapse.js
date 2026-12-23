@@ -41,6 +41,21 @@ if(n&&!/\(\d+\)$/.test(h.textContent.trim()))h.textContent=title+' ('+n+')';
 wire(c,'hw:'+sec+':'+title,!open);});}
 function watchHw(){var p=document.getElementById('pane_hw');if(!p){setTimeout(watchHw,500);return;}
 new MutationObserver(hardware).observe(p,{childList:true});hardware();}
+// Bill of materials: each list opens and closes, with its subtotal always showing
+function bill(){
+var pane=document.getElementById('pane_bom');if(!pane)return;
+Array.prototype.forEach.call(pane.querySelectorAll('.card.bomg'),function(c){
+var h=c.firstElementChild;if(!h||h.tagName!=='H2'||c.classList.contains('cc'))return;
+var title=h.firstChild.textContent.trim(),n=c.querySelectorAll('[data-bk]').length,sub=h.querySelector('span');
+h.firstChild.textContent=title+' ('+n+') ';if(sub)sub.style.marginRight='auto';
+h.style.justifyContent='flex-start';
+wire(c,'bom:'+title,title!=='Gear');});}
+function watchBom(){var p=document.getElementById('pane_bom');if(!p){setTimeout(watchBom,500);return;}
+new MutationObserver(bill).observe(p,{childList:true});bill();}
+// printing always shows every line
+var shut=[];
+window.addEventListener('beforeprint',function(){shut=Array.prototype.slice.call(document.querySelectorAll('#pane_bom .card.closed'));shut.forEach(function(c){c.classList.remove('closed');});});
+window.addEventListener('afterprint',function(){shut.forEach(function(c){c.classList.add('closed');});shut=[];});
 function logo(){
 var nav=document.getElementById('sidenav'),h=document.querySelector('.wrap>h1');
 if(!nav||!h||h.parentNode===nav)return;
@@ -54,4 +69,5 @@ function watch(){var p=document.getElementById('pane_costs');if(!p){setTimeout(w
 new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(costs,120);}).observe(p,{childList:true,subtree:true});}
 watch();
 watchHw();
+watchBom();
 })();
