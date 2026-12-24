@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home Golf Simulator FAQ: Room Size, Equipment &amp; Cost | PlanMyGolfSim</title>
-<meta name="description" content="Find answers about golf simulator room dimensions, garage clearance, launch monitors, impact screens, projectors and DIY build costs.">
+<meta name="description" content="Find answers about golf simulator room dimensions, garages, launch monitors, screens, projectors, mats, software, noise and build costs.">
 <link rel="canonical" href="https://planmygolfsim.com/faq.html">
 <link rel="icon" href="favicon.png">
 <meta property="og:title" content="Home golf simulator FAQ | PlanMyGolfSim">
@@ -41,6 +41,7 @@ details[open] summary:after{transform:rotate(225deg);margin-top:7px}
 details[open] summary{color:var(--green)}
 p,ul{margin:0 0 15px;color:var(--sub)}
 ul{padding-left:22px}
+.src{font-size:14px}
 footer{margin-top:28px}
 [hidden]{display:none!important}
 @media(max-width:500px){nav{min-height:58px}article{padding:0 14px}button{font-size:13px;padding:8px 11px}summary{font-size:15px}}
@@ -63,64 +64,19 @@ footer{margin-top:28px}
 <details id="ceiling"><summary>Is a 9 ft ceiling high enough?</summary>
 <p>It can be, but the lowest obstruction matters more than the ceiling height. Measure from the top of the stance mat to the lowest beam, light or other fixture in the swing path. A taller golfer or a steeper swing may need 10 ft or more.</p>
 <p>If there is room to do so safely, check the full swing path slowly with your longest club and no ball. Stop if clearance is uncertain.</p></details>
-<details id="garage"><summary>Can I put a golf simulator in my garage?</summary>
-<p>Often, yes. Check the door, tracks and opener with the door in the position you’ll use while playing. Measure the clear width between shelves and other obstacles. Keep vehicles, windows and stored items out of the ball and swing paths.</p></details>
+<details id="low-ceiling"><summary>What if my ceiling is too low for a driver?</summary>
+<p>You can still practice with shorter clubs if they clear safely. Test each club slowly without a ball, and count the thickness of the mat and flooring because both raise you closer to the ceiling.</p>
+<p class="src">Read more: <a href="https://www.carlofet.com/blog/measuring-your-space-for-an-indoor-golf-simulator">Carl’s Place room guide</a></p></details>
+<details id="left-right"><summary>Can right- and left-handed golfers share one setup?</summary>
+<p>Yes. A centered hitting spot is easiest, and it needs a room at least 14 ft wide. More width is better for full driver swings. A 10 ft wide room usually works for only one side, with the hitting spot moved off center.</p>
+<p>Overhead units and units behind the ball can usually stay put. A unit beside the ball often has to move to the other side.</p>
+<p class="src">Read more: <a href="https://www.carlofet.com/blog/measuring-your-space-for-an-indoor-golf-simulator">Carl’s Place room guide</a>, <a href="https://www.benq.com/en-us/golf-simulator-projector/knowledge/golf-sim-setup-for-right-and-left-handed-golfers.html">BenQ left/right guide</a></p></details>
+<details id="screen-distance"><summary>How far should the ball be from the screen?</summary>
+<p>Plan on 10 to 12 ft from the ball to the screen, plus 12 to 16 inches of open space behind the screen. Your launch monitor may need a different distance, so check its setup guide too.</p>
+<p class="src">Read more: <a href="https://www.carlofet.com/blog/measuring-your-space-for-an-indoor-golf-simulator">Carl’s Place room guide</a></p></details>
 </article></section>
-<section><h2>Equipment</h2><article>
+<section><h2>Launch monitors</h2><article>
 <details id="launch-monitor"><summary>Which launch monitor works in a small room?</summary>
 <p>For a shallow room, start with a unit that sits beside the ball. A unit placed behind the ball needs space behind the hitting area as well as enough ball flight in front of it. Check both distances against the manufacturer’s installation guide before buying.</p></details>
-<details id="screen"><summary>What size impact screen will fit?</summary>
-<p>The planner reserves 1.5 ft on each side and 1 ft above the screen. For example, a room 15 ft wide with a 10 ft ceiling leaves a maximum opening of 12 × 9 ft. A 4:3 image fills that opening. A 16:9 image at the same width is 6 ft 9 in tall.</p>
-<p>Check the enclosure’s outside dimensions and the required space behind the screen before ordering.</p></details>
-<details id="projector"><summary>What kind of projector do I need?</summary>
-<p>Start with the image width and the distance from the projector lens to the screen. Divide that distance by the image width to find the throw ratio. For example, a lens 6 ft from a 12 ft wide image needs a 0.5 throw ratio.</p>
-<p>Compare that number with the projector’s supported range. Check that the mount clears your swing, that you won’t block the image and that the projector is bright enough for the room.</p></details>
-</article></section>
-<section><h2>Costs &amp; DIY</h2><article>
-<details id="cost"><summary>How much does a home golf simulator cost?</summary>
-<p>Use these rough planning ranges from December 2026, not as quotes:</p>
-<ul><li>Launch monitor, net and mat: $1,000 to $2,000.</li><li>Setup with an impact screen, enclosure and projector: $3,000 to $8,000.</li><li>High-end overhead system: $15,000 or more.</li></ul>
-<p>In the planner, open Total build cost and check Room &amp; extras. Blank costs count as $0, so add any computer, software, padding and installation costs you expect.</p></details>
-<details id="diy"><summary>Can I build a golf simulator myself?</summary>
-<p>Yes. Start with a clear hitting area and plan how you’ll contain shots. A typical build includes a frame, impact screen, protective padding, mat, projector and launch monitor. Use the Build tab to estimate materials for your room, then check mounting and clearance requirements with the manufacturers.</p></details>
-</article></section>
-<footer><a href="./">Plan your simulator room →</a></footer>
-</main>
-<script>
-const sections=Array.from(document.querySelectorAll('section'));
-const input=document.getElementById('query'),topics=document.getElementById('topics');
-let selected=null;
-function filter(){
- const words=input.value.toLowerCase().trim().split(/\s+/);
- let count=0;
- for(const section of sections){
-   let visible=0;
-   for(const item of section.querySelectorAll('details')){
-     const text=item.textContent.toLowerCase();
-     item.hidden=!!(selected&&section!==selected)||!words.every(w=>text.includes(w));
-     if(!item.hidden)visible++;
-   }
-   section.hidden=!visible;count+=visible;
- }
- document.getElementById('empty').hidden=!!count;
-}
-for(const section of [null,...sections]){
- const button=document.createElement('button');
- button.textContent=section?section.querySelector('h2').textContent:'All topics';
- button.setAttribute('aria-pressed',String(!section));
- button.onclick=()=>{
-   selected=section;
-   for(const b of topics.children)b.setAttribute('aria-pressed',String(b===button));
-   filter();
- };
- topics.append(button);
-}
-input.oninput=filter;
-document.getElementById('search').hidden=false;
-function reveal(){
- const item=document.getElementById(location.hash.slice(1));
- if(item&&item.matches('details')){input.value='';topics.firstChild.click();item.open=true;item.scrollIntoView({block:'center'});}
-}
-window.addEventListener('hashchange',reveal);reveal();
-</script>
-</body></html>
+<details id="camera-radar"><summary>Should I get a camera or radar launch monitor?</summary>
+<p>For a small indoor room, a camera
