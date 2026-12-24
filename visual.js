@@ -679,6 +679,8 @@ const sh=sw/rs;
 let pn=null,pd=null,pr=null;const vps=$('v_pjsel').value,ps=vps!=='auto'?vps:($('c_pjsel')?$('c_pjsel').value:'auto');
 if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(pr[0]+pr[1])/2;}}
 else if(BALP&&BALP.p){pn=BALP.p.n;if(BALP.p.dist){pr=[BALP.p.dist[0],BALP.p.dist[1]];pd=(pr[0]+pr[1])/2;}}
+// Zoom lenses: if the middle of the range is past the back wall, zoom wider so the projector stays in the room.
+let pcl=false;if(pr&&pd>D-off-1&&pr[0]<pr[1]){pd=Math.max(pr[0],D-off-1);pcl=true;}
 const pm=v('v_pdist'),manual=pm>0;if(manual)pd=pm;else if(pd!=null)AUTO.v_pdist=pd;
 $('v_pdist').placeholder=(!manual&&pd!=null)?(Math.round(pd*10)/10)+' (auto)':'auto';
 if(!hasS){pd=null;pr=null;}
@@ -694,7 +696,7 @@ const lyc=Math.min(Math.max(lmy,off+0.3),D-0.3);
 const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
 // Positions for the printable setup sheet. y is feet from the screen wall; left is feet from the left wall, facing the screen.
 {const m=MATS[+$('v_matp').value],has=$('v_matp').value!==''&&m,rot=$('v_matrot').value==='r';
-window.PMGS_LAYOUT={W,D,H,screen:hasS?{w:sw,h:sh,y:off,left:W-CX-sw/2,bottom:Math.min(0.5,Math.max(0,H-sh))}:null,ball:{y:gy,left:W-CX},hand:hs,
+window.PMGS_LAYOUT={W,D,H,gh,screen:hasS?{w:sw,h:sh,y:off,left:W-CX-sw/2,bottom:Math.min(0.5,Math.max(0,H-sh))}:null,ball:{y:gy,left:W-CX},hand:hs,
 mat:{w:has?(rot?m.d:m.w):Math.min(5,W-1),d:has?(rot?m.w:m.d):4,picked:!!has},
 projector:pd!=null?{y:off+pd,left:W-CX,drop:drop,name:pn,range:pr}:null,
 monitor:(lm==='behind'||lm==='beside'||lm==='over')?{type:lm,y:lyc,left:lm==='beside'?W-(CX-1.9*hs):W-CX}:null};}
@@ -787,7 +789,7 @@ const scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial({map:scr
 addBox(sl-0.12,off,zb-0.12,sl,off+0.08,top+0.12,fr);addBox(sl+sw,off,zb-0.12,sl+sw+0.12,off+0.08,top+0.12,fr);addBox(sl,off,top,sl+sw,off+0.08,top+0.12,fr);addBox(sl,off,zb-0.12,sl+sw,off+0.08,zb,fr);
 label('Screen '+sw+' x '+sh.toFixed(1)+' ft',CX,off+0.05,zb+sh+0.4);}}
 const pTop=H-drop,pBot=pTop-0.3,py=pd!=null?off+pd:null;
-if(pd!=null){const bad=false;
+if(pd!=null){const bad=py>D-0.4;
 if(B3){
 if(drop>0.05)addBox(CX-0.04,py-0.04,pTop,CX+0.04,py+0.04,H,0x777b82);
 addBox(CX-0.6,py-0.5,pBot,CX+0.6,py+0.5,pTop,bad?0xd64545:0xe8eaee,{roughness:0.4});
@@ -975,7 +977,7 @@ const usable=W*(D-off),A=hasH?hw*hd:0,Tt=hasT?tw*td:0;
 const ov=(hasH&&hasT)?Math.max(0,Math.min(hx1,tx1)-Math.max(hx0,tx0))*Math.max(0,Math.min(hy1,ty1)-Math.max(hy0,ty0)):0;
 const open=usable-(A+Tt-ov);
 let t='<p class="note">'+fm('Space behind golfer: '+behind.toFixed(1)+' ft',behind<0)+'<br>'+(hasS?fm(Math.abs(CX-W/2)<0.05?('Space beside screen, each side: '+sl.toFixed(1)+' ft'):('Space beside screen: '+sl.toFixed(1)+' ft on the right, '+(W-sl-sw).toFixed(1)+' ft on the left'),sl<0||W-sl-sw<0)+'<br>':'')+fm('Driver swing clearance: '+(sgc*12).toFixed(0)+' in'+(sgLvl===true?' (too tight)':sgLvl==='y'?' (tight, but workable)':''),sgLvl)+'<br>'+(hasS?fm('Screen height vs ceiling: '+gap.toFixed(1)+' ft to spare',gap<0)+'<br>':'');
-if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling',false);
+if(pd!=null){t+=fm(pn+' sits '+pd.toFixed(1)+' ft from the screen ('+(manual?'your setting':pcl?'zoomed to suit your room':'middle of its range')+'), hanging '+(drop*12).toFixed(0)+' in below the ceiling'+(off+pd>D-0.4?'. That is past your back wall, so pick a shorter-throw projector':''),off+pd>D-0.4);
 if(pr)t+='<br>'+fm('Throw range at this screen width: '+pr[0].toFixed(1)+' to '+pr[1].toFixed(1)+' ft'+'',false);
 if(lm==='over'&&Math.abs(py-lmy)<0.75&&pBot<lmTop&&pTop>lmTop-0.25)t+='<br>'+fm('Projector overlaps the overhead launch monitor: change the projector distance, or move the launch monitor',true);
 const pgd=Math.hypot(py-gy,CX-gxb);
