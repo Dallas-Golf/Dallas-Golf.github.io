@@ -674,7 +674,7 @@ const W=v('W'),D=v('D'),H=v('H'),off=v('off')/12+(isNaN(v('v_fwd'))?0:v('v_fwd')
 const swUser=(isNaN(swr)||swr<=0)?0:swr;
 const swAuto=(!isNaN(W)&&!isNaN(H)&&rs>0)?Math.max(0,Math.floor(Math.min(W-3,(H-1)*rs)*10)/10):0;
 const sw=swUser>0?swUser:swAuto,hasS=sw>0,swIsAuto=swUser<=0&&hasS;
-if([W,D,H,off,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;render();return;}
+if([W,D,H,off,gh,B].some(isNaN)||W<=0||D<=0||H<=0){out.innerHTML=err?'<p class="note" style="color:#d64545">'+err+'</p>':'';S=null;window.PMGS_LAYOUT=null;render();return;}
 const sh=sw/rs;
 let pn=null,pd=null,pr=null;const vps=$('v_pjsel').value,ps=vps!=='auto'?vps:($('c_pjsel')?$('c_pjsel').value:'auto');
 if(ps!=='auto'){const p=PJ[+ps];pn=p[0];if(p[2]!=null){pr=[p[2]*sw,p[3]*sw];pd=(pr[0]+pr[1])/2;}}
@@ -692,6 +692,12 @@ $('v_lmoff').placeholder=isNaN(lmo)?(Math.round(lmOff*10)/10)+' (auto)':'auto';
 const ld=v('v_lmdrop'),lmDrop=isNaN(ld)?0:Math.max(0,Math.min(ld/12,H-1)),lmTop=H-lmDrop;
 const lyc=Math.min(Math.max(lmy,off+0.3),D-0.3);
 const hasH=hw>0&&hd>0,hasT=tw>0&&td>0;
+// Positions for the printable setup sheet. y is feet from the screen wall; left is feet from the left wall, facing the screen.
+{const m=MATS[+$('v_matp').value],has=$('v_matp').value!==''&&m,rot=$('v_matrot').value==='r';
+window.PMGS_LAYOUT={W,D,H,screen:hasS?{w:sw,h:sh,y:off,left:W-CX-sw/2,bottom:Math.min(0.5,Math.max(0,H-sh))}:null,ball:{y:gy,left:W-CX},hand:hs,
+mat:{w:has?(rot?m.d:m.w):Math.min(5,W-1),d:has?(rot?m.w:m.d):4,picked:!!has},
+projector:pd!=null?{y:off+pd,left:W-CX,drop:drop,name:pn,range:pr}:null,
+monitor:(lm==='behind'||lm==='beside'||lm==='over')?{type:lm,y:lyc,left:lm==='beside'?W-(CX-1.9*hs):W-CX}:null};}
 const hx0=CX-hw/2,hx1=CX+hw/2,hy0=gy-hd/2,hy1=gy+hd/2;
 const tx0=CX-tw/2,tx1=CX+tw/2,ty0=tp==='front'?off:tp==='back'?D-td:off+(D-off-td)/2,ty1=ty0+td;
 const hBad=hasH&&(hw>W||hy1>D||hy0<off),tBad=hasT&&(tw>W||ty1>D||ty0<off);
