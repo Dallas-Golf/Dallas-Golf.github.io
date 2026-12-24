@@ -172,10 +172,14 @@ st.textContent='#quick #sheetbtn{width:100%!important;margin:8px 0 0!important;m
 +'#setup{position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff;color:#111;padding:16px;-webkit-overflow-scrolling:touch;font-size:14px;line-height:1.4}'
 +'#setup .in{max-width:720px;margin:0 auto}#setup h2{margin:0 0 4px;color:#111;font-size:1.3rem}#setup p{margin:6px 0;color:#222}'
 +'#setup .bar{display:flex;gap:8px;margin:0 0 12px}#setup .bar button{margin:0!important;flex:1;min-height:40px}'
-+'#setup svg{display:block;width:100%;height:auto;max-height:520px;margin:8px 0}'
-+'#setup ol{margin:8px 0;padding:0;list-style:none}#setup li{border-top:1px solid #ddd;padding:7px 0 7px 32px;position:relative;break-inside:avoid;color:#111}'
-+'#setup li i{position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:#14532d;color:#fff;font:700 12px/22px sans-serif;text-align:center;font-style:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-+'@media print{@page{margin:12mm}html,body{background:#fff!important;height:auto!important}body.sheet-open>*:not(#setup){display:none!important}#setup{position:static;overflow:visible;padding:0;font-size:11.5pt}#setup .bar{display:none}#setup svg{max-height:115mm}}';
++'#setup h3{margin:12px 0 4px;color:#111;font-size:1rem}#setup .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;border-bottom:2px solid #14532d}#setup .hd span{color:#444;font-size:.85rem}'
++'#setup svg{display:block;width:100%;height:auto;max-height:520px;margin:4px 0}#setup .cap{font-size:.85rem}#setup .key{display:inline-block;width:20px;border-top:2px dashed #b45309;vertical-align:middle;margin-right:6px}'
++'#setup .warn{border:1px solid #b45309;border-left-width:5px;border-radius:4px;padding:6px 10px}'
++'#setup .draw{display:grid;gap:0 20px}#setup .draw>div{min-width:0}#setup ul{margin:4px 0;padding:0;list-style:none}#setup ul li{position:relative;padding:3px 0 3px 24px;color:#111}#setup ul li:before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border:1.5px solid #333;border-radius:2px}'
++'#setup table{display:table;width:100%;min-width:0;border-collapse:collapse;color:#111;font-size:13px;table-layout:auto}#setup th,#setup td{border:0;border-bottom:1px solid #ccc;padding:7px 5px;text-align:left;vertical-align:top;background:none;color:#111;white-space:normal}#setup th{font-size:12px;text-transform:none;letter-spacing:0;border-bottom:1.5px solid #333}#setup small{display:block;color:#444;font-size:12px}'
++'#setup td i{display:block;width:20px;height:20px;border-radius:50%;background:#14532d;color:#fff;font:700 12px/20px sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}#setup .meas{display:none}#setup td:nth-child(3),#setup td:nth-child(4),#setup .cap b{white-space:nowrap}'
++'@media(min-width:620px){#setup .draw{grid-template-columns:1fr 1fr}}'
++'@media print{@page{margin:11mm}html,body{background:#fff!important;height:auto!important;padding:0!important;margin:0!important}body.sheet-open>*:not(#setup){display:none!important}#setup{position:static;overflow:visible;padding:0;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}#setup .in{max-width:none}#setup .bar{display:none}#setup .draw{grid-template-columns:1fr 1fr}#setup svg{max-height:98mm}#setup table{font-size:9.5pt}#setup th,#setup small{font-size:8.5pt}#setup th,#setup td{padding:4px 5px}#setup tr{break-inside:avoid}#setup .meas{display:table-cell;width:22mm;border-left:1px solid #ccc}#setup h3{margin-top:7px}#setup p{margin:4px 0}#setup ul li{padding-top:1px;padding-bottom:1px}#setup ul li:before{top:3px}}';
 document.head.appendChild(st);
 var btn=document.createElement('button');btn.type='button';btn.id='sheetbtn';btn.textContent='Printable setup sheet';box.appendChild(btn);
 function metric(){return window.PMGSUnits&&window.PMGSUnits.get()==='metric';}
@@ -184,47 +188,76 @@ if(metric())return (ft*0.3048).toFixed(2)+' m';
 var t=Math.round(Math.abs(ft)*12),f=Math.floor(t/12),i=t%12;
 return (ft<0&&t?'-':'')+(f?f+' ft':'')+(f&&i?' ':'')+(i||!f?i+' in':'');}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// Text is drawn large and scaled down, because browsers space very small lettering badly.
+function txt(x,y,t,f,a,rot,e){return '<text transform="translate('+x+' '+y+')'+(rot?' rotate(-90)':'')+' scale('+f/20+')" font-size="20" text-anchor="'+(a||'middle')+'" '+(e||'fill="#222"')+'>'+t+'</text>';}
+function num(n,x,y,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+f*0.8+'" fill="#14532d"/>'+txt(x,y+f*0.33,n,f*0.95,'middle',0,'font-weight="700" fill="#fff"');}
+// Keep labels in order without letting them overlap.
+function spread(a,gap,lo,hi){
+a.sort(function(p,q){return p.y-q.y;});
+var last=lo-gap;a.forEach(function(o){o.ly=Math.max(o.y,last+gap);last=o.ly;});
+var next=hi+gap;for(var i=a.length-1;i>=0;i--){a[i].ly=Math.min(a[i].ly,next-gap);next=a[i].ly;}}
+function svg(vb,label,body){return '<svg viewBox="'+vb.join(' ')+'" font-family="sans-serif" role="img" aria-label="'+label+'">'+body+'</svg>';}
+// Top view. Screen wall at the top; the left of the drawing is your left as you face the screen. Units are feet.
 function plan(L){
-var S=40,W=L.W*S,D=L.D*S,u=Math.max(W,D)/100,pad=u*9,o='';
-// Screen wall is at the top; left of the drawing is your left as you face the screen.
-function X(l){return l*S;}function Y(y){return y*S;}
-function rect(l,y,w,d,fill,extra){return '<rect x="'+X(l)+'" y="'+Y(y)+'" width="'+w*S+'" height="'+d*S+'" fill="'+fill+'" '+(extra||'')+'/>';}
-function text(x,y,t,a){return '<text x="'+x+'" y="'+y+'" font-size="'+u*3.2+'" text-anchor="'+(a||'middle')+'" font-family="sans-serif" fill="#222">'+t+'</text>';}
-function pin(n,l,y){return '<circle cx="'+X(l)+'" cy="'+Y(y)+'" r="'+u*2.6+'" fill="#14532d"/><text x="'+X(l)+'" y="'+(Y(y)+u*1.1)+'" font-size="'+u*3.1+'" font-weight="700" text-anchor="middle" font-family="sans-serif" fill="#fff">'+n+'</text>';}
-o+=rect(0,0,L.W,L.D,'#fafaf7','stroke="#333" stroke-width="'+u*0.6+'"');
-o+=text(W/2,-u*2.5,'Screen wall &#183; '+len(L.W)+' wide');
-o+='<g transform="translate('+(-u*2.5)+' '+D/2+') rotate(-90)">'+text(0,0,len(L.D)+' deep')+'</g>';
-o+=rect(L.ball.left-L.mat.w/2,L.ball.y-L.mat.d/2,L.mat.w,L.mat.d,'#cfe6c6','stroke="#3d7a35" stroke-width="'+u*0.4+'"');
-o+='<line x1="'+X(L.ball.left)+'" y1="'+Y(L.screen?L.screen.y:0)+'" x2="'+X(L.ball.left)+'" y2="'+Y(L.ball.y)+'" stroke="#888" stroke-width="'+u*0.3+'" stroke-dasharray="'+u*1.5+' '+u+'"/>';
-var gl=L.ball.left-2*L.hand;
-o+='<circle cx="'+X(gl)+'" cy="'+Y(L.ball.y)+'" r="'+u*2+'" fill="none" stroke="#333" stroke-width="'+u*0.4+'"/>'+text(X(gl),Y(L.ball.y)+u*6,'You');
-var n=1,pins='';
-if(L.screen){o+=rect(L.screen.left,L.screen.y,L.screen.w,0.2,'#111');pins+=pin(n++,L.screen.left+L.screen.w/2,L.screen.y+u*4/S);}
-pins+=pin(n++,L.ball.left,L.ball.y);
-pins+=pin(n++,L.ball.left-L.mat.w/2,L.ball.y+L.mat.d/2);
-if(L.projector){o+=rect(L.projector.left-0.6,L.projector.y-0.5,1.2,1,'#ddd','stroke="#333" stroke-width="'+u*0.3+'"');pins+=pin(n++,L.projector.left,L.projector.y);}
-if(L.monitor){o+=rect(L.monitor.left-0.4,L.monitor.y-0.3,0.8,0.6,'#333');
-var close=L.projector&&Math.abs(L.projector.y-L.monitor.y)*S<u*6&&Math.abs(L.projector.left-L.monitor.left)*S<u*6;
-pins+=pin(n++,L.monitor.left+(close?u*6/S:0),L.monitor.y);}
-return '<svg viewBox="'+(-pad)+' '+(-pad)+' '+(W+pad*2)+' '+(D+pad*1.4)+'" role="img" aria-label="Top-down plan of your room">'+o+pins+'</svg>';}
+var W=L.W,D=L.D,f=Math.max(W/52,D/88)*3.3,s=L.screen,m=L.mat,b=L.ball,o='',a=[],line='stroke="#333" stroke-width="'+f*0.12+'"';
+function rect(x,y,w,d,fill,e){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'" fill="'+fill+'" '+(e||'')+'/>';}
+o+=rect(0,0,W,D,'#fafaf7',line);
+o+=txt(W/2,-f*0.8,'Screen wall, '+len(W)+' wide',f);
+o+=txt(-f*0.7,D/2,len(D)+' deep',f,'middle',1);
+o+=rect(b.left-m.w/2,b.y-m.d/2,m.w,m.d,'#cfe6c6','stroke="#3d7a35" stroke-width="'+f*0.1+'"');
+o+='<path d="M'+b.left+' '+(s?s.y:0)+'V'+D+'" stroke="#888" stroke-width="'+f*0.08+'" stroke-dasharray="'+f*0.4+' '+f*0.3+'"/>';
+if(s){o+=rect(s.left,s.y-0.1,s.w,0.2,'#111');a.push({n:1,x:s.left+s.w,y:s.y});}
+var n=s?2:1;
+a.push({n:n++,x:b.left,y:b.y});
+a.push({n:n++,x:b.left+m.w/2,y:b.y-m.d/2});
+if(L.projector){var p=L.projector;o+=rect(p.left-0.6,p.y,1.2,1,'#d5d9de','stroke="#333" stroke-width="'+f*0.08+'"');a.push({n:n++,x:p.left+0.6,y:p.y});}
+if(L.monitor){var q=L.monitor;o+=rect(q.left-0.4,q.y-0.3,0.8,0.6,'#333');a.push({n:n++,x:q.left+0.4,y:q.y});}
+var gx=b.left-2*L.hand;
+o+='<circle cx="'+gx+'" cy="'+b.y+'" r="'+f*0.5+'" fill="#fff" stroke="#333" stroke-width="'+f*0.12+'"/>'+txt(gx,b.y+f*1.5,'You',f*0.9);
+o+='<circle cx="'+b.left+'" cy="'+b.y+'" r="'+f*0.28+'" fill="#fff" stroke="#111" stroke-width="'+f*0.12+'"/>';
+spread(a,f*1.8,f*0.5,D-f*0.5);
+a.forEach(function(e){
+o+='<path d="M'+e.x+' '+e.y+'H'+W+'L'+(W+f*0.9)+' '+e.ly+'" fill="none" stroke="#14532d" stroke-width="'+f*0.08+'"/>'+num(e.n,W+f*1.7,e.ly,f)+txt(W+f*2.8,e.ly+f*0.35,len(e.y),f,'start');});
+var dy=Math.max(D,L.projector?L.projector.y+1:0)+f*0.9;
+o+='<path d="M0 '+dy+'H'+b.left+'M0 '+(dy-f*0.4)+'v'+f*0.8+'M'+b.left+' '+(dy-f*0.4)+'v'+f*0.8+'" stroke="#333" stroke-width="'+f*0.1+'"/>'+txt(b.left/2,dy+f*1.4,len(b.left)+' to ball line',f);
+return svg([-f*2,-f*2.2,W+f*10.5,dy+f*4.1],'Top view of your room with distances from the screen wall',o);}
+// Side view, looking from the right wall: screen on the left, floor at the bottom.
+function side(L){
+var D=L.D,H=L.H,f=Math.max(D/76,H/42)*3.3,s=L.screen,b=L.ball,o='',ln='stroke="#333" stroke-width="'+f*0.12+'"';
+function Y(z){return H-z;}
+o+='<rect x="0" y="0" width="'+D+'" height="'+H+'" fill="#fafaf7" '+ln+'/>';
+var gh=L.gh>0?L.gh:0,top=gh?gh+2.75:0,p=L.projector,q=L.monitor;
+if(s&&p){var z=H-p.drop-0.15;o+='<path d="M'+p.y+' '+Y(z)+'L'+s.y+' '+Y(s.bottom)+'V'+Y(s.bottom+s.h)+'Z" fill="#bcd8ff" fill-opacity=".4"/>';}
+o+='<rect x="'+(b.y-L.mat.d/2)+'" y="'+Y(0.12)+'" width="'+L.mat.d+'" height="0.12" fill="#3d7a35"/>';
+if(gh){
+o+='<circle cx="'+b.y+'" cy="'+Y(gh-0.4)+'" r="0.4" fill="none" '+ln+'/><path d="M'+b.y+' '+Y(gh-0.8)+'V'+Y(2.8)+'M'+b.y+' '+Y(2.8)+'L'+(b.y-0.7)+' '+Y(0.1)+'M'+b.y+' '+Y(2.8)+'L'+(b.y+0.7)+' '+Y(0.1)+'M'+b.y+' '+Y(gh-1.3)+'L'+(b.y-0.5)+' '+Y(3)+'M'+b.y+' '+Y(gh-1.3)+'L'+(b.y+0.5)+' '+Y(3)+'" fill="none" '+ln+'/>';
+o+='<path d="M'+(b.y-2.5)+' '+Y(top)+'h5" stroke="#b45309" stroke-width="'+f*0.14+'" stroke-dasharray="'+f*0.4+' '+f*0.25+'"/>';}
+var n=1;
+if(s){o+='<rect x="'+(s.y-0.1)+'" y="'+Y(s.bottom+s.h)+'" width="0.2" height="'+s.h+'" fill="#111"/>'+num(n++,s.y+f*1.2,Y(s.bottom+s.h/2),f);}
+n+=2;
+if(p){var pz=H-p.drop;o+='<path d="M'+(p.y+0.5)+' 0V'+Y(pz)+'" '+ln+'/><rect x="'+p.y+'" y="'+Y(pz)+'" width="1" height="0.3" fill="#d5d9de" stroke="#333" stroke-width="'+f*0.08+'"/>'+num(n++,p.y+0.5,Y(pz-0.3)+f*1,f);}
+if(q){o+=q.type==='over'?'<rect x="'+(q.y-0.3)+'" y="0" width="0.6" height="0.35" fill="#333"/>'+num(n,q.y+0.3+f,0.35+f*0.6,f):'<rect x="'+(q.y-0.3)+'" y="'+Y(0.5)+'" width="0.6" height="0.5" fill="#333"/>'+num(n,q.y+(q.type==='beside'?f*1.6:0),Y(0.6)-f,f);}
+o+=txt(0,-f*0.7,'Ceiling '+len(H),f,'start')+txt(0,H+f*1.4,'Screen wall',f,'start')+txt(D,H+f*1.4,'Back wall',f,'end');
+var foot='';
+if(gh)foot='<p class="cap"><span class="key"></span>Estimated top of a driver swing: <b>'+len(top)+'</b>'+(top>H?', higher than your ceiling.':', leaving <b>'+len(H-top)+'</b> to the ceiling.')+'</p>';
+return svg([-f*0.4,-f*2,Math.max(D,p?p.y+1:0)+f*0.8,H+f*4],'Side view of your room',o)+foot;}
 function sheet(L){
-var items=[],at=function(y,l){return '<b>'+len(y)+'</b> from the screen wall, <b>'+len(l)+'</b> from the left wall';};
-function add(t,d){items.push('<li><i>'+(items.length+1)+'</i><b>'+t+'</b><br>'+d+'</li>');}
-var s=L.screen;
-if(s)add('Screen, '+len(s.w)+' wide x '+len(s.h)+' tall','Face of screen <b>'+len(s.y)+'</b> off the wall. Left edge <b>'+len(s.left)+'</b> from the left wall. Bottom <b>'+len(s.bottom)+'</b> above the floor, top <b>'+len(s.bottom+s.h)+'</b>.');
-add('Ball',at(L.ball.y,L.ball.left)+'.');
-add('Hitting mat, '+len(L.mat.w)+' x '+len(L.mat.d)+(L.mat.picked?'':' (sample size)'),'Front left corner '+at(L.ball.y-L.mat.d/2,L.ball.left-L.mat.w/2)+'. Back left corner <b>'+len(L.ball.y+L.mat.d/2)+'</b> from the screen wall.');
-var p=L.projector;
-if(p)add('Projector'+(p.name?': '+esc(p.name):''),'Lens '+at(p.y,p.left)+', hanging <b>'+len(p.drop)+'</b> below the ceiling.'+(p.range?' Works between '+len(s.y+p.range[0])+' and '+len(s.y+p.range[1])+' from the screen wall.':''));
-var m=L.monitor;
-if(m)add('Launch monitor'+(m.name?': '+esc(m.name):'')+' ('+(m.type==='behind'?'behind the ball':m.type==='over'?'overhead':'beside the ball')+')',at(m.y,m.left)+(m.type==='over'?', on the ceiling':'')+'. '+(m.short?'The room may be too shallow for this spot. ':'')+'Confirm the exact spot in its manual.');
-var v=document.querySelector('#verdict b'),bad=document.querySelector('#verdict.bad,#verdict.tight');
+var rows=[],s=L.screen,p=L.projector,m=L.monitor;
+function add(t,sub,y,l,h){rows.push('<tr><td><i>'+(rows.length+1)+'</i></td><td><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</td><td>'+y+'</td><td>'+l+'</td><td>'+h+'</td><td class="meas"></td></tr>');}
+if(s)add('Screen',len(s.w)+' wide x '+len(s.h)+' tall. Measured to its face and left edge.',len(s.y),len(s.left),len(s.bottom)+' to '+len(s.bottom+s.h));
+add('Ball','',len(L.ball.y),len(L.ball.left),'Floor');
+add('Hitting mat',len(L.mat.w)+' wide x '+len(L.mat.d)+' deep'+(L.mat.picked?'':' (sample size)')+'. Measured to its front left corner.',len(L.ball.y-L.mat.d/2),len(L.ball.left-L.mat.w/2),'Floor');
+if(p){var out=p.y>L.D-0.4;add('Projector',(p.name?esc(p.name)+'. ':'')+'Measured to the lens.'+(!out&&p.range&&Math.abs(p.range[1]-p.range[0])>0.05?' Works from '+len(s?s.y+p.range[0]:p.range[0])+' to '+len(Math.min(L.D-0.5,s?s.y+p.range[1]:p.range[1]))+'.':'')+(out?' <b>Does not fit this room depth.</b>':''),len(p.y),len(p.left),len(p.drop)+' below ceiling');}
+if(m)add('Launch monitor',(m.name?esc(m.name)+', ':'')+(m.type==='behind'?'behind the ball':m.type==='over'?'overhead':'beside the ball')+'. '+(m.short?'The room may be too shallow. ':'')+'Confirm the spot in its manual.',len(m.y),len(m.left),m.type==='over'?'Ceiling':'Floor');
+var v=document.querySelector('#verdict b'),bad=document.querySelector('#verdict.bad,#verdict.tight'),d=new Date();
 return '<div class="in"><div class="bar"><button type="button" data-a="print">Print or save PDF</button><button type="button" data-a="close">Close</button></div>'
-+'<h2>PlanMyGolfSim setup sheet</h2><p>Room: '+len(L.W)+' wide x '+len(L.D)+' deep x '+len(L.H)+' ceiling. "Left" means your left as you face the screen.</p>'
-+(bad&&v?'<p><b>'+esc(v.textContent)+'.</b> Fix this in the planner before buying.</p>':'')
-+plan(L)+'<ol>'+items.join('')+'</ol>'
-+'<p><b>Before you buy:</b> tape these spots on the floor, stand at the ball and make a few slow swings with your longest club. Check for garage door tracks, openers, lights and beams.</p>'
-+'<p>These are planning estimates. Check each maker\'s install guide before drilling or ordering.</p></div>';}
++'<div class="hd"><h2>Golf simulator setup sheet</h2><span>planmygolfsim.com, '+d.toLocaleDateString()+'</span></div>'
++'<p>Room: <b>'+len(L.W)+'</b> wide x <b>'+len(L.D)+'</b> deep x <b>'+len(L.H)+'</b> ceiling. Left means your left as you face the screen. Distances are planning estimates.</p>'
++(bad&&v?'<p class="warn"><b>'+esc(v.textContent)+'.</b> Sort this out in the planner before you buy.</p>':'')
++'<div class="draw"><div><h3>Top view</h3>'+plan(L)+'<p class="cap">Green numbers show the distance from the screen wall.</p></div><div><h3>Side view</h3>'+side(L)
++'<h3 class="chk">Before you buy or drill</h3><ul><li>Tape these spots on the floor.</li><li>Make slow swings with your longest club.</li><li>Look for door tracks, lights and beams.</li><li>Check power and HDMI reach the projector.</li><li>Follow each maker\'s install guide.</li></ul></div></div>'
++'<h3>Measurements</h3><table><thead><tr><th></th><th>Item</th><th>From screen wall</th><th>From left wall</th><th>Height</th><th class="meas">Actual</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'
++'</div>';}
 // When the 3D view's launch monitor is off, place the one chosen or recommended in the cost list.
 function picked(L){
 if(typeof LM==='undefined')return null;
