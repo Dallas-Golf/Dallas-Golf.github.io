@@ -8,7 +8,8 @@ var st=document.createElement('style');
 st.textContent='#quick{margin:8px 0 2px}#qfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}#qfields:empty{display:none}#qfields label{margin:0 0 3px}#qfields input{width:100%;box-sizing:border-box;font-size:16px}'
 +'#quick #verdict{display:block!important;width:100%!important;box-sizing:border-box;text-align:left!important;margin:0!important;padding:9px 12px!important;border:1px solid #9fcdb0!important;border-radius:10px!important;font:inherit;font-size:.9rem!important;font-weight:400!important;line-height:1.35!important;cursor:pointer;background:#eef7f0!important;color:#14532d!important;box-shadow:none!important}#quick #verdict b{display:block}#quick #verdict.tight{background:#fff6e0!important;color:#6b4700!important;border-color:#e3bc62!important}#quick #verdict.bad{background:#fdecec!important;color:#8c1d1d!important;border-color:#e5a3a3!important}#quick #verdict.wait{background:#f1f3f2!important;color:#333!important;border-color:#cfd5d2!important}'
 // On phones, drop the hint and zoom buttons (pinch zooms) so the answer fits on the first screen.
-+'@media(max-width:850px){#visual:not(.closed) .phonehide{display:none!important}}@media print{#quick{display:none}}';
++'@media(max-width:850px){#visual:not(.closed) .phonehide{display:none!important}}@media print{#quick{display:none}}'
++'#quick #swingfix{width:100%!important;margin:8px 0!important;min-height:44px;white-space:normal!important;line-height:1.35}#swingnote{margin:6px 0 0}';
 document.head.appendChild(st);
 var hint=card.querySelector('h2 + p.note');if(hint)hint.classList.add('phonehide');
 if(window.matchMedia('(pointer:coarse)').matches)Array.prototype.forEach.call(card.querySelectorAll('button'),function(b){if(/^Zoom/.test(b.textContent.trim()))b.classList.add('phonehide');});
@@ -37,13 +38,77 @@ else if(s.w.parentNode===fields)s.m.parentNode.insertBefore(s.w,s.m.nextSibling)
 rows.forEach(function(r){r.style.display=r.children.length?'':'none';});
 if(here){if(tip.parentNode!==box)box.appendChild(tip);}
 else if(tip.previousElementSibling!==rows[2])rows[2].parentNode.insertBefore(tip,rows[2].nextSibling);}
+// Swing room, measured from the ball. Planning estimates at 5 ft 10 in, scaled to the golfer's height:
+// 7 ft behind the golfer and behind the tee is comfortable, under about 5.25 ft the club can reach the wall.
+// v_shift is positive toward the right wall, facing the screen.
+function swingFit(){
+var L=window.PMGS_LAYOUT,gh=parseFloat($('gh')&&$('gh').value);
+if(!L||!L.ball||!(gh>0)||typeof bd!=='function')return null;
+var k=gh/70,rh=L.hand===1,side=rh?L.ball.left:L.W-L.ball.left,front=L.W-side,back=L.D-L.ball.y;
+function rate(x){x+=0.01;return x>=7*k?'ideal':x>=6.5*k?'doable':x>=5.25*k?'tight':'bad';}
+var a=rate(side),f=front>=2.99?'ideal':front>=2?'tight':'bad',b=rate(back);
+var o={k:k,rh:rh,sideFt:side,backFt:back,side:RK[f]>RK[a]?f:a,back:b,shift:0,ball:0};
+// What the one-tap fix can change: slide the setup away from the golfer's wall, then move the ball closer to the screen (8 ft at the least).
+if(RK[a]>1){
+var s=L.screen,edge=s?(rh?L.W-s.left-s.w:s.left):99;
+var m=Math.floor(Math.min(Math.ceil((7*k-side)*4)/4,edge-0.75,front-3)*4+0.01)/4;
+if(m>=0.25)o.shift=m;}
+if(RK[b]>1){
+var B=parseFloat($('B').value),n=Math.max(8,Math.floor((B-(6.5*k-back))*4+0.01)/4);
+if(B-n>=0.25)o.ball=n;}
+return o;}
+var SW=null,fix=document.createElement('button');
+fix.type='button';fix.id='swingfix';fix.style.display='none';box.appendChild(fix);
+function swingRows(){
+var col=room.querySelectorAll('.r2>div')[1],row=room.querySelector('#swingrow');
+SW=col?swingFit():null;
+if(!SW){if(row)row.remove();var old=room.querySelector('#swingnote');if(old)old.remove();fix.style.display='none';return;}
+var key=[SW.side,SW.back,SW.sideFt.toFixed(1),SW.backFt.toFixed(1)].join('|');
+if(!row){row=document.createElement('div');row.id='swingrow';col.appendChild(row);}
+if(row.getAttribute('data-k')!==key){row.setAttribute('data-k',key);
+row.innerHTML='Swing vs side walls: '+bd(SW.side)+'<br>Swing vs back wall: '+bd(SW.back);
+var nt=room.querySelector('#swingnote');
+if(!nt){nt=document.createElement('p');nt.id='swingnote';nt.className='note';col.parentNode.insertAdjacentElement('afterend',nt);}
+nt.textContent='Ball to the wall behind you: '+SW.sideFt.toFixed(1)+' ft. Ball to the back wall: '+SW.backFt.toFixed(1)+' ft. About 7 ft is comfortable for most golfers.';}
+var does=[];
+if(SW.shift)does.push('move the setup '+SW.shift+' ft '+(SW.rh?'right':'left'));
+if(SW.ball)does.push('put the ball '+SW.ball+' ft from the screen');
+fix.style.display=does.length?'':'none';
+var t='Make more swing room: '+does.join(' and ');
+if(fix.getAttribute('data-k')!==t){fix.setAttribute('data-k',t);fix.textContent=t;}}
+fix.addEventListener('click',function(){
+if(!SW)return;
+var x=$('v_shift'),o=SW;
+if(o.shift&&x){x.value=String(Math.round(((parseFloat(x.value)||0)+(o.rh?1:-1)*o.shift)*100)/100);x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}));}
+if(o.ball)$('B').value=String(o.ball);
+$('B').dispatchEvent(new Event('input',{bubbles:true}));$('B').dispatchEvent(new Event('change',{bubbles:true}));
+soon();});
+// Presets: switching from a garage back to a home room restores the old sizes, so apply twice to keep the preset's own.
+var SH=window.PMGS_SHARE;
+if(SH&&SH.apply){var ap=SH.apply;SH.apply=function(x){ap(x);ap(x);};}
+// A narrower room or wider screen must not leave a moved setup poking through a wall.
+document.addEventListener('change',function(e){
+if(!e.target||['W','sw','preset_sel'].indexOf(e.target.id)<0)return;
+setTimeout(function(){
+var x=$('v_shift'),W=parseFloat($('W').value),w=parseFloat($('sw')&&$('sw').value)||0,n=x&&parseFloat(x.value);
+if(!n||!(W>0))return;
+var m=Math.max(0,W/2-Math.max(w/2,1)-0.1);
+if(Math.abs(n)<=m+0.005)return;
+m=Math.floor(m*4)/4;x.value=m?String(n<0?-m:m):'';
+x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}));
+$('W').dispatchEvent(new Event('input',{bubbles:true}));},0);});
 function status(){
-var badges=room.querySelectorAll('span.b'),names=['Driver ceiling','Screen height','Screen width'],worst={rank:0,what:''};
+var badges=room.querySelectorAll('span.b'),names=['Driver ceiling','Screen height','Screen width','Swing room beside you','Swing room behind you'],worst={rank:0,what:''},list=[];
 Array.prototype.forEach.call(badges,function(b,i){
 var t=b.textContent.trim(),rank=t==='Problem'?3:t==='Tight'?2:t==='Unknown'?1:0;
-if(rank>worst.rank)worst={rank:rank,what:names[i]||''};});
+if(rank>worst.rank){worst.rank=rank;list=[];}
+if(rank&&rank===worst.rank&&names[i])list.push(names[i].toLowerCase());});
+var sw=list.filter(function(x){return x.indexOf('swing')===0;});
+if(list.length>1&&sw.length)list=list.filter(function(x){return sw.indexOf(x)<0;}).concat('swing room');
+worst.what=list.length>1?list.slice(0,-1).join(', ')+' and '+list[list.length-1]:list[0]||'';
 return worst;}
 function paint(){
+swingRows();
 var size=room.querySelectorAll('b')[1],tot=document.querySelector('#costout .big'),head,line,cls='';
 if(!room.querySelector('span.b')||!size){head='Enter your room size';line='Add width, depth and ceiling height to check the fit.';cls='wait';}
 else{
@@ -57,6 +122,8 @@ if(v.getAttribute('data-k')===head+'|'+line+'|'+cls)return;
 v.setAttribute('data-k',head+'|'+line+'|'+cls);v.className=cls;v.innerHTML=html;
 v.firstChild.textContent=head;v.lastChild.textContent=line+' \u203a';}
 var t=null;function soon(){clearTimeout(t);t=setTimeout(paint,200);}
+// The arrows and the left or right-handed choice move the ball without changing the room card.
+['input','change','click','pointerup','keyup'].forEach(function(n){document.addEventListener(n,soon);});
 var obs=new MutationObserver(soon),o={childList:true,subtree:true,characterData:true};
 obs.observe(room,o);var co=$('costout');if(co)obs.observe(co,o);
 v.addEventListener('click',function(){room.scrollIntoView({behavior:'smooth',block:'center'});});
