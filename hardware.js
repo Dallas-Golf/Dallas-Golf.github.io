@@ -249,12 +249,12 @@ pros:['The brightest projector in the list, and the usual pick for bright rooms.
 cons:['About $4,900.','Fan noise is noticeable in high-brightness modes and black levels are average.','Some owners prefer user picture settings to the golf mode, which can look dark.'],
 vs:['Versus the BenQ AK700ST: about $1,900 more for 1,000 more lumens and lens shift.','Versus 1080p lasers like the GT2400HDR: about $3,500 more, so pay for it only if you need the brightness or lens shift.','If you can mount farther back, one owner suggests a cheaper 1080p laser from Optoma or Panasonic instead.'],
 src:[['Simple Home Cinema review','https://simplehomecinema.com/2025/03/27/benq-lk936st-4k-hdr-short-throw-laser-projector-review-does-it-deliver-on-performance-and-versatility/'],['Golf Simulator Forum owner thread','https://golfsimulatorforum.com/forum/build-your-own/projectors/384163-benq-lk936st-not-worth-the-hype'],['Golf Simulator Blog guide','https://golfsim.blog/best-golf-simulator-projectors/'],['Carl\u2019s Place listing','https://shop.carlofet.com/benq-lk936st-golf-simulator-projector']]},
-{id:'optoma-zw350st',pj:'Optoma ZW350ST',tier:'more',tag:'Entry laser, WXGA',
-short:'The cheapest laser in the list, but only 1280 x 800.',
+{id:'optoma-zw350st',pj:'Optoma ZW350ST',tier:'more',tag:'Replaced by the ZW351ST-B',
+short:'Older entry laser, 1280 x 800. Optoma now sells the ZW351ST-B in its place.',
 overview:'A WXGA (1280 x 800) laser short-throw projector with 3,600 lumens, a fixed 0.521 throw ratio, a 115% offset and a 30,000-hour laser. A 100 in 16:10 image sits about 3.7 ft from the screen.',
 best:'Budget or secondary builds on screens up to roughly 120 in wide, where you want a laser without a big price.',
 skip:'Large premium screens, or anyone who wants crisp course detail. Resolution is about half of 1080p.',
-pros:['Lowest-priced laser, at about $815 to $910.','Laser means no lamp to replace.','ProjectorCentral lists golf simulation as a best use.'],
+pros:['One of the lowest-priced lasers, at about $815 to $910 where still sold.','Laser means no lamp to replace.','ProjectorCentral lists golf simulation as a best use.'],
 cons:['Ball flight and course detail look visibly softer than on 1080p units.','No HDR or gaming mode.','For a few hundred dollars more, 1080p models like the GT2000HDR are the better value on a large screen.'],
 vs:['Versus the BenQ TH671ST: a laser and a similar price, but lower resolution.','Versus the Optoma GT2400HDR: about $400 to $800 less, with lower resolution and 600 fewer lumens.'],
 src:[['ProjectorCentral specs','https://www.projectorcentral.com/optoma-zw350st.htm'],['Northcourse listing','https://northcourse.golf/products/optoma-zw350st'],['Cubical Golfer guide','https://www.cubicalgolfer.com/best-golf-simulator-projectors/'],['Elite Sim Golf Optoma lineup','https://elitesimgolf.com/pages/optoma-1080p-short-throw-projectors']]},
@@ -345,7 +345,7 @@ function pjItems(){
 var out=HW.pj.items.map(function(x){x.tier=tierOf(x.pj,x.tier);x.tag=tagOf(x.pj,x.tag);return x;}),have={};
 out.forEach(function(x){have[x.pj]=1;});
 if(typeof PJ!=='undefined')PJ.forEach(function(p){if(have[p[0]])return;
-out.push({id:p[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pj:p[0],tier:tierOf(p[0],'more'),tag:tagOf(p[0],'More options'),short:p[1]+' lumens, '+p[5]+'. '+(p[6]==null?'Price not listed.':range(p[6],p[7])+'.'),overview:p[0]+' is a '+p[5]+' short-throw projector rated at '+p[1]+' lumens.',best:'',skip:'',pros:[],cons:[],vs:[],src:[],auto:true});});
+out.push({id:p[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pj:p[0],tier:tierOf(p[0],'more'),tag:tagOf(p[0],'More options'),short:p[1]+' lumens, '+p[5]+'. '+(p[6]==null?'Price not listed.':range(p[6],p[7])+'.'),overview:p[0]+' is a '+p[5]+' '+(p[2]>=1.2?'long-throw':'short-throw')+' projector rated at '+p[1]+' lumens.'+(p[2]>=1.2?' It has to hang well behind the golfer, so it needs a deep room and a high mount to keep the golfer\u2019s shadow off the screen.':''),best:'',skip:'',pros:[],cons:[],vs:[],src:[],auto:true});});
 return out;}
 function tfSpec(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px">'+(rows||[]).map(function(r){return '<tr style="border-top:1px solid #ddd"><td style="padding:4px 8px 4px 0;opacity:.7;white-space:nowrap;vertical-align:top">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';}
 function pjSpec(p){
@@ -371,11 +371,13 @@ function pjFit(p,F){
 if(!p)return null;
 var pa=p[8]==='16:10'?1.6:16/9,sup=p[9]||[],fill=(p[8]===F.sname)||sup.indexOf(F.sname)>=0||Math.abs(F.sa-pa)<0.01;
 var wp=(F.sa<pa-0.01&&!fill)?F.sw:F.hs*pa,d0=p[2]*wp,d1=p[3]*wp,st='ok';
-if(d0>F.dhi+0.05)st='far';else if(d1<F.dlo)st='near';
-var from=Math.max(d0,F.dlo),to=Math.min(d1,F.dhi),note='';
+var far=p[2]>=1.2,lim=far?F.depth-1:F.dhi;
+if(d0>lim+0.05)st='far';else if(d1<F.dlo)st='near';
+var from=Math.max(d0,F.dlo),to=Math.min(d1,lim),note='';
 if(F.sa<pa-0.01&&!fill)note='It does not list a '+F.sname+' mode, so the picture would not fill the screen height.';
 else if(F.sa>pa+0.01)note='The picture is narrower than your '+F.sname+' screen.';
-return{st:st,d0:d0,d1:d1,from:from,to:to,fill:fill,note:note,dim:p[1]<F.need};}
+if(far&&st==='ok')note+=(note?' ':'')+'Long throw: mount it high and check that the golfer does not cast a shadow.';
+return{st:st,lim:lim,d0:d0,d1:d1,from:from,to:to,fill:fill,note:note,dim:p[1]<F.need};}
 function ft1(n){return (Math.round(n*10)/10).toFixed(1);}
 function relBall(d,F){var dd=Math.round((F.B-d)*10)/10;return dd>=0.2?ft1(dd)+' ft in front of the ball':dd<=-0.2?ft1(-dd)+' ft behind the ball':'about over the ball';}
 function fitCard(F){
@@ -387,7 +389,7 @@ return '<div class="card"><h2>Projector fit for your room</h2><p class="note">Sc
 'Throw ratio you can use: '+(Math.round(F.trMax*100)/100)+' or lower for a projector that fills your screen height. That points to '+cat+'.'])+'</div>';}
 function pjCard(x,r,F){
 var p=pjData(x.pj),bad=r.st!=='ok',dist=r.d0===r.d1||Math.abs(r.d0-r.d1)<0.15?ft1(r.d0)+' ft':ft1(r.d0)+' to '+ft1(r.d1)+' ft';
-var line=bad?(r.st==='far'?'Needs '+dist+' from the screen, but your room allows about '+ft1(F.dhi)+' ft.':'Sits only '+dist+' from the screen.'):'Mount about '+(Math.abs(r.from-r.to)<0.15?ft1(r.from):ft1(r.from)+' to '+ft1(r.to))+' ft from the screen ('+relBall((r.from+r.to)/2,F)+').'+(r.from<4?' It sits close to the screen, so shield it from mishits.':'');
+var line=bad?(r.st==='far'?'Needs '+dist+' from the screen, but your room allows about '+ft1(r.lim)+' ft.':'Sits only '+dist+' from the screen.'):'Mount about '+(Math.abs(r.from-r.to)<0.15?ft1(r.from):ft1(r.from)+' to '+ft1(r.to))+' ft from the screen ('+relBall((r.from+r.to)/2,F)+').'+(r.from<4?' It sits close to the screen, so shield it from mishits.':'');
 var q=[p[1].toLocaleString()+' lumens',p[5],p[6]==null?'price not listed':range(p[6],p[7])].join(' / ');
 return '<div class="card" style="cursor:pointer;margin:0'+(bad?';opacity:.7':'')+'" data-open="'+x.id+'">'+img(x.id)+'<b>'+x.pj+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0"><span class="pill '+(bad?'bad':'ok')+'">'+(bad?'Does not fit':'Fits your room')+'</span>'+(r.dim?' <span class="pill warn">Dim for your room</span>':'')+'<br>'+line+(r.note?' '+r.note:'')+'</p><p class="note" style="margin:4px 0">'+q+(r.dim?'. About '+F.need.toLocaleString()+' lumens or more is suggested for your room light and screen size.':'')+'</p><span class="note">Open details</span></div>';}
 function fitGroups(F){
