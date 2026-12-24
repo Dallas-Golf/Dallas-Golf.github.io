@@ -85,3 +85,88 @@ var t=null;function soon(){clearTimeout(t);t=setTimeout(fit,150);}
 ['click','change','toggle','resize'].forEach(function(n){window.addEventListener(n,soon,true);});
 fit();setTimeout(fit,1500);
 })();
+
+// Printable setup sheet: a top-down plan with the distances needed to tape out the room.
+(function(){
+var box=document.getElementById('quick');
+if(!box)return;
+var st=document.createElement('style');
+st.textContent='#quick #sheetbtn{width:100%!important;margin:8px 0 0!important;min-height:40px}'
++'#setup{position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff;color:#111;padding:16px;-webkit-overflow-scrolling:touch;font-size:14px;line-height:1.4}'
++'#setup .in{max-width:720px;margin:0 auto}#setup h2{margin:0 0 4px;color:#111;font-size:1.3rem}#setup p{margin:6px 0;color:#222}'
++'#setup .bar{display:flex;gap:8px;margin:0 0 12px}#setup .bar button{margin:0!important;flex:1;min-height:40px}'
++'#setup svg{display:block;width:100%;height:auto;max-height:520px;margin:8px 0}'
++'#setup ol{margin:8px 0;padding:0;list-style:none}#setup li{border-top:1px solid #ddd;padding:7px 0 7px 32px;position:relative;break-inside:avoid;color:#111}'
++'#setup li i{position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:#14532d;color:#fff;font:700 12px/22px sans-serif;text-align:center;font-style:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
++'@media print{@page{margin:12mm}html,body{background:#fff!important;height:auto!important}body.sheet-open>*:not(#setup){display:none!important}#setup{position:static;overflow:visible;padding:0;font-size:11.5pt}#setup .bar{display:none}#setup svg{max-height:115mm}}';
+document.head.appendChild(st);
+var btn=document.createElement('button');btn.type='button';btn.id='sheetbtn';btn.textContent='Printable setup sheet';box.appendChild(btn);
+function metric(){return window.PMGSUnits&&window.PMGSUnits.get()==='metric';}
+function len(ft){
+if(metric())return (ft*0.3048).toFixed(2)+' m';
+var t=Math.round(Math.abs(ft)*12),f=Math.floor(t/12),i=t%12;
+return (ft<0&&t?'-':'')+(f?f+' ft':'')+(f&&i?' ':'')+(i||!f?i+' in':'');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function plan(L){
+var S=40,W=L.W*S,D=L.D*S,u=Math.max(W,D)/100,pad=u*9,o='';
+// Screen wall is at the top; left of the drawing is your left as you face the screen.
+function X(l){return l*S;}function Y(y){return y*S;}
+function rect(l,y,w,d,fill,extra){return '<rect x="'+X(l)+'" y="'+Y(y)+'" width="'+w*S+'" height="'+d*S+'" fill="'+fill+'" '+(extra||'')+'/>';}
+function text(x,y,t,a){return '<text x="'+x+'" y="'+y+'" font-size="'+u*3.2+'" text-anchor="'+(a||'middle')+'" font-family="sans-serif" fill="#222">'+t+'</text>';}
+function pin(n,l,y){return '<circle cx="'+X(l)+'" cy="'+Y(y)+'" r="'+u*2.6+'" fill="#14532d"/><text x="'+X(l)+'" y="'+(Y(y)+u*1.1)+'" font-size="'+u*3.1+'" font-weight="700" text-anchor="middle" font-family="sans-serif" fill="#fff">'+n+'</text>';}
+o+=rect(0,0,L.W,L.D,'#fafaf7','stroke="#333" stroke-width="'+u*0.6+'"');
+o+=text(W/2,-u*2.5,'Screen wall &#183; '+len(L.W)+' wide');
+o+='<g transform="translate('+(-u*2.5)+' '+D/2+') rotate(-90)">'+text(0,0,len(L.D)+' deep')+'</g>';
+o+=rect(L.ball.left-L.mat.w/2,L.ball.y-L.mat.d/2,L.mat.w,L.mat.d,'#cfe6c6','stroke="#3d7a35" stroke-width="'+u*0.4+'"');
+o+='<line x1="'+X(L.ball.left)+'" y1="'+Y(L.screen?L.screen.y:0)+'" x2="'+X(L.ball.left)+'" y2="'+Y(L.ball.y)+'" stroke="#888" stroke-width="'+u*0.3+'" stroke-dasharray="'+u*1.5+' '+u+'"/>';
+var gl=L.ball.left-2*L.hand;
+o+='<circle cx="'+X(gl)+'" cy="'+Y(L.ball.y)+'" r="'+u*2+'" fill="none" stroke="#333" stroke-width="'+u*0.4+'"/>'+text(X(gl),Y(L.ball.y)+u*6,'You');
+var n=1,pins='';
+if(L.screen){o+=rect(L.screen.left,L.screen.y,L.screen.w,0.2,'#111');pins+=pin(n++,L.screen.left+L.screen.w/2,L.screen.y+u*4/S);}
+pins+=pin(n++,L.ball.left,L.ball.y);
+pins+=pin(n++,L.ball.left-L.mat.w/2,L.ball.y+L.mat.d/2);
+if(L.projector){o+=rect(L.projector.left-0.6,L.projector.y-0.5,1.2,1,'#ddd','stroke="#333" stroke-width="'+u*0.3+'"');pins+=pin(n++,L.projector.left,L.projector.y);}
+if(L.monitor){o+=rect(L.monitor.left-0.4,L.monitor.y-0.3,0.8,0.6,'#333');
+var close=L.projector&&Math.abs(L.projector.y-L.monitor.y)*S<u*6&&Math.abs(L.projector.left-L.monitor.left)*S<u*6;
+pins+=pin(n++,L.monitor.left+(close?u*6/S:0),L.monitor.y);}
+return '<svg viewBox="'+(-pad)+' '+(-pad)+' '+(W+pad*2)+' '+(D+pad*1.4)+'" role="img" aria-label="Top-down plan of your room">'+o+pins+'</svg>';}
+function sheet(L){
+var items=[],at=function(y,l){return '<b>'+len(y)+'</b> from the screen wall, <b>'+len(l)+'</b> from the left wall';};
+function add(t,d){items.push('<li><i>'+(items.length+1)+'</i><b>'+t+'</b><br>'+d+'</li>');}
+var s=L.screen;
+if(s)add('Screen, '+len(s.w)+' wide x '+len(s.h)+' tall','Face of screen <b>'+len(s.y)+'</b> off the wall. Left edge <b>'+len(s.left)+'</b> from the left wall. Bottom <b>'+len(s.bottom)+'</b> above the floor, top <b>'+len(s.bottom+s.h)+'</b>.');
+add('Ball',at(L.ball.y,L.ball.left)+'.');
+add('Hitting mat, '+len(L.mat.w)+' x '+len(L.mat.d)+(L.mat.picked?'':' (sample size)'),'Front left corner '+at(L.ball.y-L.mat.d/2,L.ball.left-L.mat.w/2)+'. Back left corner <b>'+len(L.ball.y+L.mat.d/2)+'</b> from the screen wall.');
+var p=L.projector;
+if(p)add('Projector'+(p.name?': '+esc(p.name):''),'Lens '+at(p.y,p.left)+', hanging <b>'+len(p.drop)+'</b> below the ceiling.'+(p.range?' Works between '+len(s.y+p.range[0])+' and '+len(s.y+p.range[1])+' from the screen wall.':''));
+var m=L.monitor;
+if(m)add('Launch monitor'+(m.name?': '+esc(m.name):'')+' ('+(m.type==='behind'?'behind the ball':m.type==='over'?'overhead':'beside the ball')+')',at(m.y,m.left)+(m.type==='over'?', on the ceiling':'')+'. '+(m.short?'The room may be too shallow for this spot. ':'')+'Confirm the exact spot in its manual.');
+var v=document.querySelector('#verdict b'),bad=document.querySelector('#verdict.bad,#verdict.tight');
+return '<div class="in"><div class="bar"><button type="button" data-a="print">Print or save PDF</button><button type="button" data-a="close">Close</button></div>'
++'<h2>PlanMyGolfSim setup sheet</h2><p>Room: '+len(L.W)+' wide x '+len(L.D)+' deep x '+len(L.H)+' ceiling. "Left" means your left as you face the screen.</p>'
++(bad&&v?'<p><b>'+esc(v.textContent)+'.</b> Fix this in the planner before buying.</p>':'')
++plan(L)+'<ol>'+items.join('')+'</ol>'
++'<p><b>Before you buy:</b> tape these spots on the floor, stand at the ball and make a few slow swings with your longest club. Check for garage door tracks, openers, lights and beams.</p>'
++'<p>These are planning estimates. Check each maker\'s install guide before drilling or ordering.</p></div>';}
+// When the 3D view's launch monitor is off, place the one chosen or recommended in the cost list.
+function picked(L){
+if(typeof LM==='undefined')return null;
+var sel=document.getElementById('c_lmsel'),row=sel&&sel.value!=='auto'&&sel.value!==''?LM[+sel.value]:null;
+if(!row&&typeof BALP!=='undefined'&&BALP&&BALP.m)row=LM.filter(function(r){return r[0]===BALP.m.n;})[0];
+if(!row)return null;
+var type=/behind/i.test(row[1])?'behind':/overhead|ceiling/i.test(row[1])?'over':'beside',y=L.ball.y,left=L.ball.left;
+if(type==='behind')y+=7;
+if(type==='beside')left+=1.9*L.hand;
+return{type:type,name:row[0],y:Math.min(y,L.D-0.3),left:left,short:y>L.D-0.3};}
+var el=null;
+function close(){if(el){el.remove();el=null;document.body.classList.remove('sheet-open');document.documentElement.style.overflow='';btn.focus();}}
+btn.addEventListener('click',function(){
+var L=window.PMGS_LAYOUT;
+if(!L){window.alert('Enter your room width, depth and ceiling height first.');return;}
+if(!L.monitor)L=Object.assign({},L,{monitor:picked(L)});
+close();el=document.createElement('div');el.id='setup';el.setAttribute('role','dialog');el.setAttribute('aria-label','Setup sheet');
+el.innerHTML=sheet(L);document.body.appendChild(el);document.body.classList.add('sheet-open');document.documentElement.style.overflow='hidden';
+el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.getAttribute('data-a')==='print')window.print();else close();});
+el.querySelector('button').focus();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
