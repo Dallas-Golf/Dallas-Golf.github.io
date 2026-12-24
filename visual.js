@@ -37,9 +37,9 @@ card.innerHTML='<h2>Room view (3D)</h2><p class="note">'+(window.matchMedia&&mat
 +'<div class="vr">'
 +'<details open><summary>Space type</summary><div class="r2"><div><label>Space</label><select id="v_space"><option value="home">Home room</option><option value="garage">Garage</option></select></div><div id="v_gszw" style="display:none"><label>Garage size</label><select id="v_gsz"><option value="1">1-car (12 x 24 ft)</option><option value="2">2-car (24 x 24 ft)</option><option value="3">3-car (36 x 24 ft)</option></select></div></div><p class="note">Choosing Garage fills in room width, depth, and a 10 ft ceiling. You can still edit them.</p></details>'
 +'<details open><summary>Sim position</summary><p class="note">Moves the screen, projector, hitting area, mat, turf, launch monitor and golfer together. Hold an arrow to keep moving.</p><input id="v_shift" type="hidden"><input id="v_fwd" type="hidden"><div style="display:grid;grid-template-columns:repeat(3,44px);gap:4px;justify-content:center;margin:8px 0"><span></span><button type="button" id="v_mv_u" title="Toward the screen wall">&#9650;</button><span></span><button type="button" id="v_mv_l" title="Left">&#9664;</button><button type="button" id="v_mv_c" title="Center the sim">&#9679;</button><button type="button" id="v_mv_r" title="Right">&#9654;</button><span></span><button type="button" id="v_mv_d" title="Toward the back wall">&#9660;</button><span></span></div><p class="note" style="text-align:center;margin:0">Left and right are from the golfer facing the screen.</p></details>'
-+'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div></div>'
++'<details><summary>Golfer, hitting area and turf</summary><div class="r2"><div><label>Golfer</label><select id="v_hand"><option value="r">Right-handed</option><option value="l">Left-handed</option></select></div><div><label>Sample turf and mat</label><select id="v_sample"><option value="on">Shown</option><option value="off">Off</option></select></div></div>'
 +'<div class="r2"><div><label>Hitting area width (ft)</label><input id="v_hw" type="number" step="0.5" placeholder="ft"></div><div><label>Hitting area depth (ft)</label><input id="v_hd" type="number" step="0.5" placeholder="ft"></div></div><div class="r2"><div><label>Turf width (ft)</label><input id="v_tw" type="number" step="0.5" placeholder="ft"></div><div><label>Turf depth (ft)</label><input id="v_td" type="number" step="0.5" placeholder="ft"></div></div><label>Turf position</label><select id="v_tp"><option value="front">Front, by the screen</option><option value="center">Centered in room</option><option value="back">Back, by the rear wall</option></select><label>Putting turf product</label><select id="v_turfp"><option value="">Default look</option>'+TURFS.map((t,i)=>'<option value="'+i+'">'+t[0]+' - '+$$(t[1])+' ('+t[2]+')</option>').join('')+'</select><label>Hitting mat</label><select id="v_matp"><option value="">None</option>'+MATS.map((q,i)=>'<option value="'+i+'">'+q.n+' - '+$$(q.p)+' ('+(Math.round(q.w*10)/10)+' x '+(Math.round(q.d*10)/10)+' ft)</option>').join('')+'</select><label>Mat orientation</label><select id="v_matrot"><option value="n">As listed (first number across)</option><option value="r">Rotated 90 degrees</option></select></details>'
-+'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood">Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete" selected>Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
++'<details><summary>Flooring</summary><p class="note">Pick a floor to see how it looks around your turf.</p><label>Floor type</label><select id="v_floor"><option value="wood" selected>Medium oak planks</option><option value="oak">Light oak planks</option><option value="walnut">Dark walnut planks</option><option value="concrete">Raw concrete (garage)</option><option value="polished">Polished concrete</option><option value="epoxy">Gray epoxy flake</option><option value="rubber">Black rubber gym flooring</option><option value="foam">Interlocking gym tiles</option><option value="carpet">Gray carpet</option></select></details>'
 +'<details><summary>Projector</summary><label>Projector model</label><select id="v_pjsel"><option value="auto">Use my pick from the cost list</option>'+(typeof PJ!=='undefined'?PJ:[]).map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('')+'</select><div class="r2"><div><label>Drop from ceiling (in)</label><input id="v_pdrop" type="number" step="1" value="8"></div><div><label>Distance from screen (ft)</label><input id="v_pdist" type="number" step="0.5" placeholder="auto"></div></div></details>'
 +'<details><summary>Launch monitor and enclosure</summary><div class="r2"><div><label>Enclosure frame and side nets</label><select id="v_enc"><option value="on">On</option><option value="off">Off</option></select></div><div><label>Launch monitor</label><select id="v_lm"><option value="off">Off</option><option value="behind">Behind the ball (radar)</option><option value="beside">Beside the ball (camera)</option><option value="over">Overhead (ceiling)</option></select></div></div>'
 +'<div class="r2"><div><label>Distance behind ball (ft; negative = toward screen)</label><input id="v_lmoff" type="number" step="0.5" placeholder="auto"></div><div><label>Overhead drop (in)</label><input id="v_lmdrop" type="number" step="1" value="0"></div></div></details>'
@@ -721,7 +721,7 @@ const fk=floorTex($('v_floor').value);fk.t.repeat.set(W/fk.s,D/fk.s);
 const floor=new T.Mesh(new T.PlaneGeometry(W,D),std(0xffffff,{map:fk.t,roughness:fk.r,bumpMap:BUMP>0?fk.t:null,bumpScale:BUMP}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,D/2);floor.receiveShadow=true;grp.add(floor);
 const ceil=new T.Mesh(new T.PlaneGeometry(W,D),std(0xf2efe9,{roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,H,D/2);grp.add(ceil);
 const wq=(w,hh,x,y,z,ry)=>{const geo=new T.PlaneGeometry(w,hh),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/6,uv.getY(i)*hh/6);
-const wt=wallTex(),m=new T.Mesh(geo,std(0xcbc5ba,{map:wt,roughness:0.95,bumpMap:BUMP>0?wt:null,bumpScale:BUMP*0.3}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
+const wt=wallTex(),m=new T.Mesh(geo,std(0xc2b29a,{map:wt,roughness:0.95,bumpMap:BUMP>0?wt:null,bumpScale:BUMP*0.3}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;grp.add(m);};
 wq(W,H,W/2,H/2,0,0);wq(W,H,W/2,H/2,D,Math.PI);wq(D,H,0,H/2,D/2,Math.PI/2);wq(D,H,W,H/2,D/2,-Math.PI/2);
 cornerShade(W,D,H);
 
@@ -765,6 +765,10 @@ if(B3)curtain(a,b,H-dz);});
 if(B3){
 if(hasT){const t=turfTex();t.repeat.set(tw/2,td/2);const m=new T.Mesh(new T.PlaneGeometry(tw,td),std(tBad?0xff9a9a:tint,{map:t,roughness:1,bumpMap:BUMP>0?t:null,bumpScale:BUMP*1.4}));m.rotation.x=-Math.PI/2;m.position.copy(P3((tx0+tx1)/2,(ty0+ty1)/2,0.012));m.receiveShadow=true;grp.add(m);label('Turf '+tw+' x '+td+' ft',tx0+1.6,ty0+0.4,0.05);}
 const mi=$('v_matp').value;
+// Sample turf and mat so a new room looks finished. Picture only: no notes, warnings or costs.
+const demo=!hasT&&$('v_sample').value!=='off';
+if(demo){const sx=Math.min(12,W-1),a=off+0.2,b=Math.min(D-0.3,gy+4.5);if(sx>2&&b-a>2){const t=turfTex();t.repeat.set(sx/2,(b-a)/2);const m=new T.Mesh(new T.PlaneGeometry(sx,b-a),std(0xbcd2b0,{map:t,roughness:1,bumpMap:BUMP>0?t:null,bumpScale:BUMP*1.4}));m.rotation.x=-Math.PI/2;m.position.copy(P3(CX,(a+b)/2,0.012));m.receiveShadow=true;grp.add(m);}
+if(mi===''){const mw=Math.min(5,W-1),md=4;if(mw>1&&gy+md/2<D){const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x23282b,{roughness:0.9}));mb.position.copy(P3(CX,gy,0.07));mb.castShadow=true;mb.receiveShadow=true;grp.add(mb);const mt=new T.Mesh(new T.PlaneGeometry(mw-0.5,md-0.5),std(0x4a853f,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(CX,gy,0.131));mt.receiveShadow=true;grp.add(mt);}}}
 if(mi!==''&&MATS[+mi]){const mm=MATS[+mi],rot=$('v_matrot').value==='r',mw=rot?mm.d:mm.w,md=rot?mm.w:mm.d;
 const mb=new T.Mesh(new T.BoxGeometry(mw,0.12,md),std(0x2c3a2c,{roughness:0.9}));mb.position.copy(P3(CX,gy,0.07));mb.castShadow=true;mb.receiveShadow=true;grp.add(mb);
 const mt=new T.Mesh(new T.PlaneGeometry(Math.max(mw-0.12,0.1),Math.max(md-0.12,0.1)),std(0x4c8a45,{roughness:1}));mt.rotation.x=-Math.PI/2;mt.position.copy(P3(CX,gy,0.131));mt.receiveShadow=true;grp.add(mt);}
@@ -1016,11 +1020,13 @@ document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input'
 const GAR={1:[12,24],2:[24,24],3:[36,24]};
 let HOME=null;
 function setVal(id,v){const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}
-function setSpace(){
+function setSpace(ev){
 const g=$('v_space').value==='garage';
 $('v_gszw').style.display=g?'':'none';
 if(g){
 if(!HOME)HOME={W:$('W').value,D:$('D').value,H:$('H').value,fl:$('v_floor').value,tr:$('v_trim').value};
+// Fill in garage sizes only when the visitor picks it, not when a saved plan or preset is restored.
+if(ev&&!ev.isTrusted){draw();return;}
 const q=GAR[$('v_gsz').value];setVal('W',q[0]);setVal('D',q[1]);setVal('H',10);$('v_floor').value='concrete';$('v_trim').value='off';
 }else if(HOME){
 setVal('W',HOME.W);setVal('D',HOME.D);setVal('H',HOME.H);$('v_floor').value=HOME.fl;$('v_trim').value=HOME.tr;HOME=null;[1,2,3,4].forEach(i=>{$('v_vh'+i).value='off';});
@@ -1147,6 +1153,8 @@ let fitT=null;
 const fit=()=>{const r=room();if(!(r.W>=8&&r.D>=8))return;items().forEach(it=>{if(it.kind!=='f'&&it.kind!=='s'&&it.kind!=='p')return;const p=v(it.id+'_pos');if(isNaN(p))return;const sp=span(it.wall),q=Math.round(Math.max(sp[0]+it.w/2,Math.min(sp[1]-it.w/2,p))*100)/100;if(Math.abs(q-p)>0.02)set(it.id+'_pos',q);});};
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(['W','D','v_space','v_gsz'].indexOf(e.target.id)<0)return;clearTimeout(fitT);fitT=setTimeout(fit,900);}));
 document.addEventListener('input',later);document.addEventListener('change',later);
+// A garage preset keeps the garage look: concrete floor, no trim.
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='preset_sel')setTimeout(()=>{if($('v_space').value!=='garage')return;$('v_floor').value='concrete';$('v_trim').value='off';$('v_floor').dispatchEvent(new Event('change',{bubbles:true}));},0);});
 setTimeout(sync,0);setTimeout(sync,1500);
 })();
 draw();
