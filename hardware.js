@@ -331,7 +331,14 @@ function list(a){return '<ul style="margin:4px 0 8px 18px">'+a.map(function(x){r
 function img(id){return '<img src="images/hardware/'+id+'.jpg" alt="" onerror="this.style.display=\'none\'" style="max-width:100%;max-height:220px;display:block;margin:0 0 8px;border-radius:8px">';}
 var pane=document.createElement('div');pane.id='pane_hw';pane.style.cssText='display:none;max-width:980px';
 var wrap=document.querySelector('.wrap');if(!wrap)return;wrap.appendChild(pane);
-var state={sec:'lm',id:null,sort:'common'};
+var state={sec:'lm',id:null,sort:'brand'};
+var BRANDS=['Ace','BeaverTail','BenQ','Blue Tees','Bullseye','Bushnell','Carl\'s Place','Epson','Fiberbuilt','FlightScope','Foresight','Full Swing','Garmin','GrassTex','Gungho','Optoma','ProTee','Rain or Shine','Rapsodo','Real Feel','Shot Scope','SIGPRO','SkyTrak','Spornia','Square Golf','SYNLawn','TrackMan','TruGolf','TrueStrike','Uneekor','ViewSonic'];
+function brandOf(n){var s=String(n).replace(/\u2019/g,"'").toLowerCase();if(s.indexOf('holy grail')===0)return 'Gungho';for(var i=0;i<BRANDS.length;i++){if(s.indexOf(BRANDS[i].toLowerCase())===0)return BRANDS[i];}return String(n).split(' ')[0];}
+function byBrand(a,nameOf,priceOf){var G={};a.forEach(function(x){var b=brandOf(nameOf(x));(G[b]=G[b]||[]).push(x);});
+return Object.keys(G).sort(function(p,q){return p.toLowerCase().localeCompare(q.toLowerCase());}).map(function(b){return{b:b,items:G[b].sort(function(x,y){var p=priceOf(x),q=priceOf(y);if(p==null)p=1e9;if(q==null)q=1e9;return p-q||String(nameOf(x)).localeCompare(String(nameOf(y)));})};});}
+function priceIn(t){var m=String(t).match(/\$([\d,]+(?:\.\d+)?)/);return m?parseFloat(m[1].replace(/,/g,'')):null;}
+function guidePrice(q){if(q.lm){var m=lmData(q.lm);return m?m[4]:null;}if(q.pj){var p=pjData(q.pj);return p?p[6]:null;}var r=(q.specs||[]).filter(function(z){return /price/i.test(z[0]);})[0];return priceIn(r?r[1]:q.short);}
+function brandHead(b){return '<h3 style="margin:14px 0 6px">'+b+'</h3>';}
 function cardHTML(x,sec){return '<div class="card" style="cursor:pointer;margin:0" data-open="'+x.id+'">'+img(x.id)+'<b>'+(x.name||x.lm||x.pj)+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0">'+x.short+'</p><span class="note">Open details</span></div>';}
 function pjData(name){if(typeof PJ==='undefined')return null;for(var i=0;i<PJ.length;i++){if(PJ[i][0]===name)return PJ[i];}return null;}
 function pjItems(){
@@ -385,11 +392,12 @@ var q=[p[1].toLocaleString()+' lumens',p[5],p[6]==null?'price not listed':range(
 return '<div class="card" style="cursor:pointer;margin:0'+(bad?';opacity:.7':'')+'" data-open="'+x.id+'">'+img(x.id)+'<b>'+x.pj+'</b><br><span class="note">'+x.tag+'</span><p style="margin:6px 0"><span class="pill '+(bad?'bad':'ok')+'">'+(bad?'Does not fit':'Fits your room')+'</span>'+(r.dim?' <span class="pill warn">Dim for your room</span>':'')+'<br>'+line+(r.note?' '+r.note:'')+'</p><p class="note" style="margin:4px 0">'+q+(r.dim?'. About '+F.need.toLocaleString()+' lumens or more is suggested for your room light and screen size.':'')+'</p><span class="note">Open details</span></div>';}
 function fitGroups(F){
 var rank={main:0,budget:1,premium:2,more:3},arr=pjItems().map(function(x){var p=pjData(x.pj);return{x:x,p:p,r:pjFit(p,F)};}).filter(function(o){return o.p&&o.r;});
-var so=state.sort||'common',key={common:function(o){return rank[o.x.tier]*100000+(o.p[6]||99999);},bright:function(o){return -o.p[1];},sharp:function(o){return -o.p[4]*100000+(o.p[6]||99999);},price:function(o){return o.p[6]==null?999999:o.p[6];}}[so];
+var so=state.sort||'brand',key={brand:function(){return 0;},common:function(o){return rank[o.x.tier]*100000+(o.p[6]||99999);},bright:function(o){return -o.p[1];},sharp:function(o){return -o.p[4]*100000+(o.p[6]||99999);},price:function(o){return o.p[6]==null?999999:o.p[6];}}[so];
 arr.sort(function(a,b){return key(a)-key(b);});
 var ok=arr.filter(function(o){return o.r.st==='ok';}),no=arr.filter(function(o){return o.r.st!=='ok';});
-var sel='<label style="font-size:.8rem">Then sort the ones that fit by </label><select data-sort="1">'+[['common','Most common pick'],['bright','Brightness'],['sharp','Sharpness'],['price','Price, low to high']].map(function(o){return '<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+var sel='<label style="font-size:.8rem">Then sort the ones that fit by </label><select data-sort="1">'+[['brand','Brand, then price'],['common','Most common pick'],['bright','Brightness'],['sharp','Sharpness'],['price','Price, low to high']].map(function(o){return '<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
 var grid=function(a){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+a.map(function(o){return pjCard(o.x,o.r,F);}).join('')+'</div>';};
+if(so==='brand'){var flat=grid;grid=function(a){return byBrand(a,function(o){return o.x.pj;},function(o){return o.p[6];}).map(function(g2){return brandHead(g2.b)+flat(g2.items);}).join('');};}
 var h='<div class="card"><h2>Fits your room ('+ok.length+')</h2><p class="note">These can be mounted inside your room with your screen size and shape.</p>'+sel+(ok.length?grid(ok):'<p>No listed projector fits these numbers. A shorter ball-to-screen distance, a narrower screen or a deeper room would open options.</p>')+'</div>';
 if(no.length)h+='<div class="card"><h2>Does not fit as planned ('+no.length+')</h2>'+grid(no)+'</div>';
 return h;}
@@ -411,8 +419,9 @@ pane.innerHTML=h;return;}}
 if(s==='pj'){var FI=planFit();if(FI){h+=fitCard(FI)+'<div class="card"><h2>How to choose</h2>'+list(HW.pj.guide)+'</div>'+fitGroups(FI);pane.innerHTML=h;return;}}
 if(s==='lm'||s==='pj'||s==='tf'){
 h+='<div class="card"><h2>How to choose</h2>'+list(HW[s].guide)+'</div>';
-[['main','Most common picks'],['budget','Budget picks'],['premium',s==='lm'?'Premium and overhead units':s==='tf'?'Premium mats':'Premium units'],['putt','Putting turf'],['more','More options']].forEach(function(gp){var arr=it.filter(function(q){return q.tier===gp[0];});if(!arr.length)return;
-h+='<div class="card"><h2>'+gp[1]+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+arr.map(function(q){return cardHTML(q);}).join('')+'</div></div>';});}
+var G=function(a){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">'+a.map(function(q){return cardHTML(q);}).join('')+'</div>';};
+[[s==='tf'?'Hitting mats':s==='lm'?'Launch monitors by brand':'Projectors by brand',it.filter(function(q){return q.tier!=='putt';})],['Putting turf',it.filter(function(q){return q.tier==='putt';})]].forEach(function(sec){if(!sec[1].length)return;
+h+='<div class="card"><h2>'+sec[0]+'</h2><p class="note">Brands A to Z, lowest price first.</p>'+byBrand(sec[1],nm,guidePrice).map(function(g2){return brandHead(g2.b)+G(g2.items);}).join('')+'</div>';});}
 pane.innerHTML=h;}
 pane.addEventListener('change',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-sort')){state.sort=t.value;render();}});
 pane.addEventListener('click',function(e){
@@ -420,6 +429,44 @@ var t=e.target;
 var sec=t.closest('[data-sec]');if(sec){state.sec=sec.getAttribute('data-sec');state.id=null;render();return;}
 if(t.closest('[data-back]')){state.id=null;render();return;}
 var op=t.closest('[data-open]');if(op){state.id=op.getAttribute('data-open');try{location.hash='hw/'+state.id;}catch(x){}render();window.scrollTo(0,0);}});
+// Group the launch monitor, projector and mat drop-downs by brand, lowest price first. Option values are unchanged, so saved plans still match.
+function groupSelect(sel,priceOf){if(!sel||sel.querySelector('optgroup'))return;
+var keep=sel.value,items=Array.prototype.slice.call(sel.options).filter(function(o){return /^\d+$/.test(o.value);});if(!items.length)return;
+var after=items[items.length-1].nextElementSibling;
+byBrand(items,function(o){return o.textContent;},priceOf).forEach(function(g2){var og=document.createElement('optgroup');og.label=g2.b;g2.items.forEach(function(o){og.appendChild(o);});sel.insertBefore(og,after);});
+sel.value=keep;}
+var textPrice=function(o){var a=o.textContent.split(' - ');return priceIn(a[a.length-1]);};
+var lmPrice=function(o){return typeof LM!=='undefined'&&LM[+o.value]?LM[+o.value][4]:null;};
+var pjPrice=function(o){return typeof PJ!=='undefined'&&PJ[+o.value]?PJ[+o.value][6]:null;};
+groupSelect(g('c_lmsel'),lmPrice);groupSelect(g('c_pjsel'),pjPrice);groupSelect(g('v_pjsel'),pjPrice);groupSelect(g('v_matp'),textPrice);
+['mat_0','mat_1','mat_2'].forEach(function(k){var q=g('b_'+k+'_q');if(q)groupSelect(q.closest('tr').firstElementChild.querySelector('select'),textPrice);});
+// Launch monitor and projector menus: tap to open, then open one brand at a time. The hidden drop-down still holds the choice.
+function brandPicker(sel){if(!sel||!sel.querySelector('optgroup'))return;
+var cs=getComputedStyle(sel),wrap=document.createElement('div'),btn=document.createElement('button'),panel=document.createElement('div');
+wrap.className='bpick';wrap.style.cssText='width:100%;min-width:0;margin:'+cs.margin;
+btn.type='button';btn.setAttribute('aria-expanded','false');
+btn.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;cursor:pointer;min-height:40px;margin:0;font:inherit;padding:6px 10px;border:1px solid rgba(128,128,128,.45);border-radius:'+cs.borderRadius+';background:'+cs.backgroundColor+';color:'+cs.color;
+var label=document.createElement('span'),arrow=document.createElement('span');arrow.textContent='\u25be';btn.appendChild(label);btn.appendChild(arrow);
+panel.hidden=true;panel.style.cssText='max-height:320px;overflow-y:auto;border:1px solid rgba(128,128,128,.45);border-radius:'+cs.borderRadius+';margin-top:4px;padding:4px';
+wrap.appendChild(btn);wrap.appendChild(panel);sel.parentNode.insertBefore(wrap,sel);sel.style.display='none';
+function sync(){var o=sel.options[sel.selectedIndex],t=o?o.textContent:'';if(label.textContent!==t){label.textContent=t;var l=sel.parentNode.querySelector('label');btn.setAttribute('aria-label',(l?l.textContent+': ':'')+t);}}
+function close(){panel.hidden=true;btn.setAttribute('aria-expanded','false');}
+function row(o,indent){var r=document.createElement('button');r.type='button';var on=o.value===sel.value;
+r.textContent=o.textContent;r.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;min-height:36px;margin:0;font:inherit;padding:6px 8px 6px '+(indent?'22px':'8px')+';border:0;border-radius:6px;color:inherit;background:'+(on?'rgba(128,128,128,.25)':'transparent');
+[['border','0'],['border-radius','6px'],['box-shadow','none'],['font-weight',on?'700':'400']].forEach(function(z){r.style.setProperty(z[0],z[1],'important');});
+r.addEventListener('click',function(e){e.preventDefault();sel.value=o.value;close();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();btn.focus();});return r;}
+function build(){panel.innerHTML='';Array.prototype.forEach.call(sel.children,function(c){
+if(c.tagName!=='OPTGROUP'){panel.appendChild(row(c));return;}
+var d=document.createElement('details'),m=document.createElement('summary');m.textContent=c.label+' ('+c.children.length+')';m.style.cssText='cursor:pointer;min-height:36px;padding:8px;font-weight:600';d.appendChild(m);
+Array.prototype.forEach.call(c.children,function(o){d.appendChild(row(o,true));if(o.value===sel.value)d.open=true;});
+m.addEventListener('click',function(){if(!d.open)Array.prototype.forEach.call(panel.querySelectorAll('details'),function(x){if(x!==d)x.open=false;});});
+panel.appendChild(d);});}
+btn.addEventListener('click',function(e){e.preventDefault();if(!panel.hidden){close();return;}build();panel.hidden=false;btn.setAttribute('aria-expanded','true');});
+wrap.addEventListener('keydown',function(e){if(e.key==='Escape'){close();btn.focus();}});
+document.addEventListener('click',function(e){if(!e.composedPath||e.composedPath().indexOf(wrap)<0)close();});
+['change','input','click'].forEach(function(t){document.addEventListener(t,function(){setTimeout(sync,0);});});
+setTimeout(sync,600);sync();}
+brandPicker(g('c_lmsel'));brandPicker(g('c_pjsel'));brandPicker(g('v_pjsel'));
 var nav=g('sidenav')||document.querySelector('.tabs');
 var tabs=Array.prototype.slice.call(document.querySelectorAll('.tab'));
 var tab=document.createElement('span');tab.className='tab';tab.textContent='Hardware guide';tab.style.cursor='pointer';
