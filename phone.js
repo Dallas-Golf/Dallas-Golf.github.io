@@ -104,3 +104,36 @@ setTimeout(function(){var c=g('costcard');if(c&&!c.classList.contains('closed')&
   window.addEventListener('resize',fit);
   fit();
 })();
+
+// Links to FAQ answers beside the inputs they explain. Each id matches a question in faq.html.
+// They open in a new tab so visitors keep their place in the planner.
+(function(){
+  const get=id=>document.getElementById(id);
+  const css=document.createElement('style');
+  css.textContent='.faqHelp{margin:8px 0;font-size:.86rem;line-height:1.4}.faqHelp a{display:inline-block;padding:5px 0;margin-right:12px;color:var(--acc);text-decoration:underline;text-underline-offset:3px}#costcard>.faqHelp{grid-column:1/-1;order:99;margin:8px 0 0}.faqHelp[hidden]{display:none!important}@media(max-width:850px){.faqHelp a{padding:11px 0}}@media print{.faqHelp{display:none}}';
+  document.head.append(css);
+  function help(links){
+    const box=document.createElement('div');
+    box.className='faqHelp';
+    for(const [id,text] of links){
+      const a=document.createElement('a');
+      a.href='faq.html#'+id;a.target='_blank';a.rel='noopener';a.textContent=text;
+      box.append(a);
+    }
+    return box;
+  }
+  get('lm')?.before(help([['subscription','Do I need a subscription?'],['launch-monitor','Which fits a small room?']]));
+  get('pj')?.before(help([['projector-place','Where should I mount it?'],['brightness','How bright should it be?']]));
+  get('measure')?.append(help([['low-ceiling','What if my ceiling is low?'],['left-right','Can lefties and righties share?']]));
+  get('costcard')?.append(help([['hidden-costs','What costs do people forget?'],['save-money','How can I save money?']]));
+  const space=get('v_space'),drawer=space?.closest('details');
+  if(drawer){
+    const garage=help([['garage-opener','Will my door opener get in the way?'],['cold','Can I use it in the cold?']]);
+    drawer.append(garage);
+    const show=()=>{garage.hidden=space.value!=='garage';};
+    space.addEventListener('change',show);
+    // Presets and shared plans can set the value without a change event.
+    document.addEventListener('change',()=>setTimeout(show,50));
+    show();setTimeout(show,1500);
+  }
+})();
