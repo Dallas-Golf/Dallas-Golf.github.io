@@ -105,6 +105,10 @@ if(rank>worst.rank){worst.rank=rank;list=[];}
 if(rank&&rank===worst.rank&&names[i])list.push(names[i].toLowerCase());});
 var sw=list.filter(function(x){return x.indexOf('swing')===0;});
 if(list.length>1&&sw.length)list=list.filter(function(x){return sw.indexOf(x)<0;}).concat('swing room');
+// Garage door hardware and parking join the answer when they are the biggest concern.
+var g=window.PMGS_LAYOUT&&window.PMGS_LAYOUT.garage;
+if(g&&g.rank&&g.rank>=worst.rank){if(g.rank>worst.rank)list=[];worst.rank=g.rank;
+g.items.forEach(function(o){if({ok:0,check:1,tight:2,bad:3}[o.l]===g.rank)list.push(o.k);});}
 worst.what=list.length>1?list.slice(0,-1).join(', ')+' and '+list[list.length-1]:list[0]||'';
 return worst;}
 function paint(){
@@ -124,6 +128,7 @@ v.firstChild.textContent=head;v.lastChild.textContent=line+' \u203a';}
 var t=null;function soon(){clearTimeout(t);t=setTimeout(paint,200);}
 // The arrows and the left or right-handed choice move the ball without changing the room card.
 ['input','change','click','pointerup','keyup'].forEach(function(n){document.addEventListener(n,soon);});
+var vo=$('v_out');if(vo)new MutationObserver(soon).observe(vo,{childList:true});
 var obs=new MutationObserver(soon),o={childList:true,subtree:true,characterData:true};
 obs.observe(room,o);var co=$('costout');if(co)obs.observe(co,o);
 v.addEventListener('click',function(){room.scrollIntoView({behavior:'smooth',block:'center'});});
@@ -204,6 +209,7 @@ function rect(x,y,w,d,fill,e){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" he
 o+=rect(0,0,W,D,'#fafaf7',line);
 o+=txt(W/2,-f*0.8,'Screen wall, '+len(W)+' wide',f);
 o+=txt(-f*0.7,D/2,len(D)+' deep',f,'middle',1);
+if(L.garage)L.garage.trk.concat(L.garage.op).forEach(function(q){o+=rect(q[0],q[2],q[1]-q[0],q[3]-q[2],'#c3c8cd');});
 o+=rect(b.left-m.w/2,b.y-m.d/2,m.w,m.d,'#cfe6c6','stroke="#3d7a35" stroke-width="'+f*0.1+'"');
 o+='<path d="M'+b.left+' '+(s?s.y:0)+'V'+D+'" stroke="#888" stroke-width="'+f*0.08+'" stroke-dasharray="'+f*0.4+' '+f*0.3+'"/>';
 if(s){o+=rect(s.left,s.y-0.1,s.w,0.2,'#111');a.push({n:1,x:s.left+s.w,y:s.y});}
@@ -226,6 +232,7 @@ function side(L){
 var D=L.D,H=L.H,f=Math.max(D/76,H/42)*3.3,s=L.screen,b=L.ball,o='',ln='stroke="#333" stroke-width="'+f*0.12+'"';
 function Y(z){return H-z;}
 o+='<rect x="0" y="0" width="'+D+'" height="'+H+'" fill="#fafaf7" '+ln+'/>';
+if(L.garage)L.garage.trk.concat(L.garage.op).forEach(function(q){o+='<rect x="'+q[2]+'" y="'+Y(L.garage.low+0.2)+'" width="'+(q[3]-q[2])+'" height="0.2" fill="#a5abb1"/>';});
 var gh=L.gh>0?L.gh:0,top=gh?gh+2.75:0,p=L.projector,q=L.monitor;
 if(s&&p){var z=H-p.drop-0.15;o+='<path d="M'+p.y+' '+Y(z)+'L'+s.y+' '+Y(s.bottom)+'V'+Y(s.bottom+s.h)+'Z" fill="#bcd8ff" fill-opacity=".4"/>';}
 o+='<rect x="'+(b.y-L.mat.d/2)+'" y="'+Y(0.12)+'" width="'+L.mat.d+'" height="0.12" fill="#3d7a35"/>';
@@ -254,6 +261,7 @@ return '<div class="in"><div class="bar"><button type="button" data-a="print">Pr
 +'<div class="hd"><h2>Golf simulator setup sheet</h2><span>planmygolfsim.com, '+d.toLocaleDateString()+'</span></div>'
 +'<p>Room: <b>'+len(L.W)+'</b> wide x <b>'+len(L.D)+'</b> deep x <b>'+len(L.H)+'</b> ceiling. Left means your left as you face the screen. Distances are planning estimates.</p>'
 +(bad&&v?'<p class="warn"><b>'+esc(v.textContent)+'.</b> Sort this out in the planner before you buy.</p>':'')
++(L.garage?'<p>'+(L.garage.trk.length?'<b>Garage door (gray in the drawings):</b> lowest part '+len(L.garage.low)+(L.garage.est?' (typical, measure yours)':'')+'. ':'')+L.garage.items.filter(function(i){return i.l!=='ok'||i.k==='parking';}).map(function(i){return i.t.replace(/ This uses a typical height, so measure yours\./,'').replace(/\{([\d.]+)\}/g,function(m,n){return len(+n);});}).join(' ')+'</p>':'')
 +'<div class="draw"><div><h3>Top view</h3>'+plan(L)+'<p class="cap">Green numbers show the distance from the screen wall.</p></div><div><h3>Side view</h3>'+side(L)
 +'<h3 class="chk">Before you buy or drill</h3><ul><li>Tape these spots on the floor.</li><li>Make slow swings with your longest club.</li><li>Look for door tracks, lights and beams.</li><li>Check power and HDMI reach the projector.</li><li>Follow each maker\'s install guide.</li></ul></div></div>'
 +'<h3>Measurements</h3><table><thead><tr><th></th><th>Item</th><th>From screen wall</th><th>From left wall</th><th>Height</th><th class="meas">Actual</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'
@@ -279,4 +287,29 @@ el.innerHTML=sheet(L);document.body.appendChild(el);document.body.classList.add(
 el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.getAttribute('data-a')==='print')window.print();else close();});
 el.querySelector('button').focus();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+
+// Garage check: door tracks, opener and parking, right under the answer.
+(function(){
+var $=function(i){return document.getElementById(i);},ctl=$('v_garbox'),v=$('verdict'),sp=$('v_space');
+if(!ctl||!v||!sp)return;
+var st=document.createElement('style');
+st.textContent='#quick #garq{margin:10px 0!important;border:1px solid var(--color-border,#d9e0e4);border-radius:10px;padding:0 12px;font-size:.9rem;line-height:1.4}#garq[hidden]{display:none!important}#garq>summary{cursor:pointer;padding:11px 0;font-weight:600}#garq ul{list-style:none;margin:0 0 12px;padding:0}#garq li{padding:7px 0;border-top:1px solid #e3e7ea}#garq li b{display:inline-block;margin-right:6px}#garq li b:first-letter{text-transform:uppercase}'
++'#garq i{font-style:normal;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:99px;background:#e6f4ea;color:#14532d;margin-right:6px}#garq i.check,#garq i.tight{background:#fff0cc;color:#6b4700}#garq i.bad{background:#fdecec;color:#8c1d1d}#garq #v_garbox{margin:0 0 10px}#garq #v_glow{width:100%;box-sizing:border-box;font-size:16px;min-height:44px}@media print{#garq{display:none}}';
+document.head.appendChild(st);
+var box=document.createElement('details');box.id='garq';box.innerHTML='<summary></summary>';
+var ul=document.createElement('ul');ul.setAttribute('aria-live','polite');box.appendChild(ctl);box.appendChild(ul);
+v.insertAdjacentElement('afterend',box);
+var WORD={ok:'Clear',check:'Measure',tight:'Tight',bad:'Problem'},old='';
+function paint(){
+var L=window.PMGS_LAYOUT,g=L&&L.garage;box.hidden=sp.value!=='garage'||!g;if(!g||box.hidden)return;
+var R={ok:0,check:1,tight:2,bad:3},w=g.items.filter(function(o){return R[o.l]===g.rank&&g.rank;}).map(function(o){return o.k;});
+var names=w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0];
+var head='Garage check: '+(!g.rank?'all clear':(g.rank===1?'measure your ':g.rank===2?'tight at the ':'problem with the ')+names);
+var html=g.items.map(function(o){return '<li><b>'+o.k+'</b><i class="'+o.l+'">'+WORD[o.l]+'</i><br>'+o.t.replace(/\{([\d.]+)\}/g,function(m,n){return (Math.round(n*10)/10)+' ft';})+'</li>';}).join('');
+if(old===head+html)return;old=head+html;box.firstChild.textContent=head;ul.innerHTML=html;}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(paint,120);}
+['input','change','click','pointerup','keyup'].forEach(function(n){document.addEventListener(n,soon);});
+var out=$('v_out');if(out)new MutationObserver(soon).observe(out,{childList:true,subtree:true});
+paint();setTimeout(paint,1500);
 })();
