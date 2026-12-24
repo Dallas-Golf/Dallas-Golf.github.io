@@ -17,6 +17,14 @@ var fields=document.createElement('div');fields.id='qfields';
 var v=document.createElement('button');v.type='button';v.id='verdict';v.setAttribute('aria-live','polite');
 box.appendChild(fields);box.appendChild(v);
 pic.parentNode.insertBefore(box,pic.nextSibling);
+// Short help for measuring the room. Under the answer on a phone, under the size boxes on a computer.
+var tip=document.createElement('details');tip.id='measure';
+tip.innerHTML='<summary>How to measure your room</summary><ul>'
++'<li><b>Width:</b> wall to wall at the narrowest spot. Shelves, cabinets and door swings count.</li>'
++'<li><b>Depth:</b> from the wall behind the screen to the back wall, or to whatever sticks out first.</li>'
++'<li><b>Ceiling:</b> floor to the lowest thing over your swing: beams, lights, a fan, or garage door tracks and opener.</li>'
++'<li><b>Check it:</b> stand where you would hit and make slow swings with your driver. A hitting mat lifts you 1 to 2 in, so leave that much spare.</li></ul>';
+st.textContent+='#measure{margin:6px 0 4px;font-size:.88rem;line-height:1.4}#measure summary{cursor:pointer;padding:5px 0;text-decoration:underline}#measure ul{margin:4px 0 4px;padding-left:18px}#measure li{margin:0 0 5px}@media print{#measure{display:none}}';
 // On a phone the width, depth and ceiling boxes move here; on a computer they stay in the left panel.
 var slots=['W','D','H'].map(function(id){var w=$(id).parentNode,m=document.createComment(id);w.parentNode.insertBefore(m,w);return{w:w,m:m};});
 var rows=slots.map(function(s){return s.m.parentNode;});
@@ -26,7 +34,9 @@ var here=mq.matches&&!card.classList.contains('closed');
 slots.forEach(function(s){
 if(here){if(s.w.parentNode!==fields)fields.appendChild(s.w);}
 else if(s.w.parentNode===fields)s.m.parentNode.insertBefore(s.w,s.m.nextSibling);});
-rows.forEach(function(r){r.style.display=r.children.length?'':'none';});}
+rows.forEach(function(r){r.style.display=r.children.length?'':'none';});
+if(here){if(tip.parentNode!==box)box.appendChild(tip);}
+else if(tip.previousElementSibling!==rows[2])rows[2].parentNode.insertBefore(tip,rows[2].nextSibling);}
 function status(){
 var badges=room.querySelectorAll('span.b'),names=['Driver ceiling','Screen height','Screen width'],worst={rank:0,what:''};
 Array.prototype.forEach.call(badges,function(b,i){
