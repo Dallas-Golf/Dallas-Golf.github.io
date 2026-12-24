@@ -49,7 +49,9 @@ const pairs=[];okL.forEach(m=>okP.forEach(p=>{if(m.price+p.price<=bud)pairs.push
 pairs.sort((a,b)=>a.t-b.t);
 let h='';
 if(!pairs.length){BALP=null;h='<div class="card"><h2>Recommended setups</h2>No monitor + projector pair fits this room and budget. Raise the budget or reduce the screen width.</div>';}
-else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],tg=isFinite(bud)?bud*.7:G[Math.floor(G.length/2)].t,bal=G.reduce((a,b)=>Math.abs(b.t-tg)<Math.abs(a.t-tg)?b:a);
+else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],tg=isFinite(bud)?bud*.7:G[Math.floor(G.length/2)].t,near=G.reduce((a,b)=>Math.abs(b.t-tg)<Math.abs(a.t-tg)?b:a),
+// Balanced pick: among pairs priced within 12% of the target, prefer a monitor that runs GSPro, then an even split between monitor and projector.
+bs=x=>Math.abs(x.m.price/x.t-.5)+(x.m.gs.indexOf('Yes')===0?0:1),bal=G.filter(x=>Math.abs(x.t-tg)<=tg*.12).reduce((a,b)=>bs(b)<bs(a)?b:a,near);
 BALP=bal;
 const card=(t,x)=>'<div class="card"><h2>'+t+'</h2><div class="big">'+$$(x.t)+'</div>'+bd(x.q)+'<p><b>'+x.m.n+'</b><br><span class="note">'+x.m.ty+'</span></p><p><b>'+x.p.n+'</b><br><span class="note">'+x.p.lm+' lm, '+x.p.rl+', '+x.p.nr+' native</span></p><p class="note">Add about 10% for cables, mounts and small items: '+$$(x.t*1.1)+'.</p></div>';
 h='<div class="pick">'+card('Value',val)+card('Balanced',bal)+card('Best in budget',best)+'</div><p class="note">Picks exclude the PC, screen, turf, enclosure and room work.</p>';}
