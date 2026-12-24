@@ -55,3 +55,33 @@ if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListene
 window.addEventListener('resize',place);
 place();paint();setTimeout(function(){place();paint();},1300);
 })();
+
+// Small tidy-ups: one working reset button, no cut-off text, margins for the questions box.
+(function(){
+var st=document.createElement('style');
+st.textContent='@media(max-width:850px){#faq{margin:12px 10px!important}}#v_pdist,#v_lmoff{min-width:92px}';
+document.head.appendChild(st);
+Array.prototype.forEach.call(document.querySelectorAll('button'),function(b){if(b.textContent.trim()==='Reset all inputs')b.remove();});
+// Reset plan has to clear every saved copy of the plan, or the old numbers come back.
+document.addEventListener('click',function(e){
+var b=e.target.closest&&e.target.closest('button');
+if(!b||b.textContent.trim()!=='Reset plan')return;
+e.preventDefault();e.stopPropagation();
+if(!window.confirm('Clear your saved plan and start over?'))return;
+['pmgs_plan_v1','simplanner_v1','simplanner_diy_v2','bom_owned_v1'].forEach(function(k){try{localStorage.removeItem(k);}catch(x){}});
+location.href=location.pathname;},true);
+var ctx=document.createElement('canvas').getContext('2d');
+function fit(){
+var sw=document.getElementById('sw'),d=document.getElementById('d_sw');
+if(sw&&/^Auto/.test(sw.placeholder))sw.placeholder='Auto fit';
+if(d&&/^From Plan/.test(d.placeholder))d.placeholder='Auto';
+// A drop-down whose choice doesn't fit beside its neighbour gets the whole row.
+Array.prototype.forEach.call(document.querySelectorAll('.r2 > div > select'),function(s){
+if(!s.getClientRects().length||s.selectedIndex<0)return;
+var cell=s.parentNode;if(cell.style.gridColumn)return;
+var c=getComputedStyle(s);ctx.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;
+if(ctx.measureText(s.options[s.selectedIndex].text).width>s.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-28)cell.style.gridColumn='1 / -1';});}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(fit,150);}
+['click','change','toggle','resize'].forEach(function(n){window.addEventListener(n,soon,true);});
+fit();setTimeout(fit,1500);
+})();
