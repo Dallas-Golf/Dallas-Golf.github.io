@@ -5,7 +5,7 @@ HW.lm={title:'Launch monitors',intro:'The launch monitor reads the ball and club
 guide:[
 'Radar units that sit behind the ball (Garmin R10, Rapsodo MLM2PRO, FlightScope Mevo Gen2) cost the least, but need about 14 to 21 ft of room depth and usually estimate or need special balls for indoor spin.',
 'Camera units that sit beside the ball (SkyTrak ST MAX, Uneekor EYE MINI LITE, Foresight GC3) measure spin directly and fit in rooms about 13 ft deep.',
-'Overhead units (ProTee VX, Uneekor EYE XR and XO2, Foresight Falcon, TrackMan iO) are permanent ceiling installs that need roughly 9 to 10 ft of ceiling and cost $5,500 and up.',
+'Overhead units (ProTee VX, Uneekor EYE XR and XO2, Foresight Falcon, TrackMan iO) are permanent ceiling installs that mostly need 9 to 10 ft of ceiling and cost about $5,000 and up.',
 'Lefty and righty golfers: a unit beside the ball has to be moved to the other side, while overhead and behind-the-ball units do not.'],
 items:[
 {id:'square-golf-home-edition',lm:'Square Golf Home Edition',tier:'budget',tag:'Budget camera unit',
