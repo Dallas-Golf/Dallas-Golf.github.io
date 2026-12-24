@@ -13,7 +13,8 @@ cable:[
 insert:[
 ["Holy Grail Hitting Strip V2, from",179.99,"Gungho Golf"],
 ["Holy Grail Hitting Strip PLUS, from",199,"Gungho Golf"],
-["Holy Grail Hitting Strip, custom size, from",375.99,"Gungho Golf"]]};
+["Holy Grail Hitting Strip, custom size, from",375.99,"Gungho Golf"],
+["SIGPRO Softy LITE hitting strip 12x28 in",219.99,"Shop Indoor Golf",1]]};
 const CMAP2={enc_4:'pipe',wal_0:'wall',msc_1:'cable',mat_2:'insert'};
 Object.keys(CMAP2).forEach(k=>{
 const q=$('b_'+k+'_q'),td=q.closest('tr').firstElementChild,list=CAT2[CMAP2[k]],cid=k.split('_')[0];
