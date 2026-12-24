@@ -1,7 +1,7 @@
 (function(){
 var g=function(i){return document.getElementById(i);};
 if(typeof LM==='undefined'||!g('v_lm')||!g('v_lmoff'))return;
-var BEHIND={'Garmin Approach R10':[6,8],'Rapsodo MLM2PRO':[6.5,8.5],'FlightScope Mevo Gen2':[7,9]};
+var BEHIND={'Garmin Approach R10':[6,8],'Rapsodo MLM2PRO':[6.5,8.5],'FlightScope Mevo Gen2':[7,9],'Shot Scope LM1':[4,5],'Blue Tees Rainmaker':[5,5],'Rapsodo MLM2XPRO':[7.5,7.5],'Full Swing KIT':[8,10]};
 var rowEl=g('v_lmoff').closest('.r2');
 if(!rowEl)return;
 var box=document.createElement('div');box.id='lmnote';box.style.cssText='margin:6px 0';
