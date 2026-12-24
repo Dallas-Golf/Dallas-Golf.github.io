@@ -1,9 +1,9 @@
 (function(){
 var g=function(i){return document.getElementById(i);};
 var CHECKED='2026-12-16',STALE=45;
-var NOT_RECHECKED={'Rapsodo MLM2PRO':1,'BenQ AH500ST':1,'BenQ AH700ST':1};
+var NOT_RECHECKED={'Rapsodo MLM2PRO':1,'BenQ AH500ST':1};
 // Items added to the lists later carry their own check date.
-var ADDED='2026-12-24',NEW={};
+var ADDED='2026-12-24',NEW={'BenQ AH700ST':1};
 function after(list,name){var hit=false;(list||[]).forEach(function(x){if(hit)NEW[x[0]]=1;if(x[0]===name)hit=true;});}
 if(typeof LM!=='undefined')after(LM,'TrackMan iO');
 if(typeof PJ!=='undefined')after(PJ,'BenQ LK936ST');
@@ -62,6 +62,10 @@ var MAKER=[
 [/TrackMan/i,'https://www.trackman.com/'],
 [/BenQ/i,'https://www.benq.com/en-us/'],
 [/Optoma/i,'https://www.optomausa.com/'],
+[/Epson/i,'https://epson.com/For-Work/Projectors/Classroom/PowerLite-L790U-7,300-Lumen-WUXGA-3LCD-Laser-Projector/p/V11HB28020'],
+[/VTrack/i,'https://rainorshinegolf.com/products/vtrack-overhead-launch-monitor'],
+[/GolfIn/i,'https://shopindoorgolf.com/products/golfin-idra-ii-golf-launch-monitor'],
+[/GolfJoy/i,'https://golfjoy.com/products/gr2-pro'],
 [/ViewSonic/i,'https://www.viewsonic.com/us/'],
 [/VIVO/i,'https://vivo-us.com/']];
 function makerFor(name){for(var i=0;i<MAKER.length;i++)if(MAKER[i][0].test(name))return MAKER[i][1];return '';}
