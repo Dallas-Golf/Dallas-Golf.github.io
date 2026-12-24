@@ -9,7 +9,7 @@ const LM=[
 ["Foresight GC2 (new)","Cameras, beside",null,null,1699,1699,"Free; $199-$599/yr","Not yet","Room depth not listed","floor",0,"measured",null],
 ["Uneekor EYE MINI LITE","Camera, beside",13,13,1699,1999,"$199/yr","Yes (Pro)","Spin on regular balls","floor",0,"measured",null],
 ["Garmin Approach R50","Cameras + screen, beside",13,13,4499,4999,"Garmin Golf","Yes","","floor",0,"measured",null],
-["Foresight GC3","Camera, beside",13,13,3999,6999,"$494/yr","Yes (Gold)","Store sale $3,999; list $6,999","floor",0,"measured",null],
+["Foresight GC3","Camera, beside",13,13,3999,6999,"None required; $199-$599/yr optional","Yes (Gold)","Ball and club data are free; GSPro on a new unit needs the paid Gold plan; sale $3,999, list $6,999","floor",0,"measured",null],
 ["ProTee VX","Overhead camera",null,null,6500,6500,"Not verified","Yes","Ball and club data; built-in swing cameras","overhead",0,"measured",9],
 ["Uneekor EYE XR","Overhead camera, rear-mounted",null,null,5499,5999,"$199/yr (Pro)","Yes","Rear-mounted, stickerless; $5,999 with AIMY Studio cameras","overhead",0,"measured",9],
 ["TruGolf APOGEE","Overhead camera",null,null,6500,7995,"Not verified","No (E6 Connect only)","E6 Connect only; sale $6,500, list $7,995","overhead",0,"measured",9],
