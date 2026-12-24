@@ -42,14 +42,14 @@ const br=lm==null?'unk':T(lm/need,1.2,1,.85);
 let shp;if(Math.abs(rs-rn)<.02)shp='ideal';else if(rs<rn)shp=selv==null?'unk':selv.indexOf(sr)>=0?'doable':'tight';else shp='tight';
 const hpx=rw/rn,effw=rs<rn-.02?hpx*rs:rw,ppf=effw/sw,shr=T(ppf,140,110,80);
 const mx=maxScreen(W,H,rn);
-const dist=tl==null?null:[tl*sw,th*sw];const fit=dist&&dist[1]>use?'bad':'ideal';
-return{n,lm,rl,br,sp:shr,ppf,dist,fit,nr,shp,mx,overall:worst(br,shr,fit,shp),price:pl==null?null:(pl+ph)/2};});
-const okL=L.filter(m=>m.dep!=='bad'&&!m.why.length),okP=P.filter(p=>p.overall!=='bad'&&p.price!=null);
+const dist=tl==null?null:[tl*sw,th*sw];const fit=dist&&dist[0]+1>use?'bad':'ideal';
+return{n,long:tl>=1.2,lm,rl,br,sp:shr,ppf,dist,fit,nr,shp,mx,overall:worst(br,shr,fit,shp),price:pl==null?null:(pl+ph)/2};});
+const okL=L.filter(m=>m.dep!=='bad'&&!m.why.length),okP=P.filter(p=>p.overall!=='bad'&&p.price!=null&&!p.long);
 const pairs=[];okL.forEach(m=>okP.forEach(p=>{if(m.price+p.price<=bud)pairs.push({m,p,t:m.price+p.price,q:worst(m.dep,p.overall)});}));
 pairs.sort((a,b)=>a.t-b.t);
 let h='';
 if(!pairs.length){BALP=null;h='<div class="card"><h2>Recommended setups</h2>No monitor + projector pair fits this room and budget. Raise the budget or reduce the screen width.</div>';}
-else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],tg=isFinite(bud)?bud*.7:G[Math.floor(G.length/2)].t,near=G.reduce((a,b)=>Math.abs(b.t-tg)<Math.abs(a.t-tg)?b:a),
+else{const good=pairs.filter(x=>RK[x.q]<=1),G=good.length?good:pairs,val=G[0],best=G[G.length-1],tg=isFinite(bud)?bud*.7:Math.min(Math.max(6000,val.t),best.t),near=G.reduce((a,b)=>Math.abs(b.t-tg)<Math.abs(a.t-tg)?b:a),
 // Balanced pick: among pairs priced within 12% of the target, prefer a monitor that runs GSPro, then an even split between monitor and projector.
 bs=x=>Math.abs(x.m.price/x.t-.5)+(x.m.gs.indexOf('Yes')===0?0:1),bal=G.filter(x=>Math.abs(x.t-tg)<=tg*.12).reduce((a,b)=>bs(b)<bs(a)?b:a,near);
 BALP=bal;
