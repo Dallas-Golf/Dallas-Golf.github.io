@@ -35,7 +35,7 @@ const PJ=[
 ["Optoma UHD35STx",3600,.5,.5,3840,"4K",1299,1400,"16:9",["4:3"]],
 ["ViewSonic LS711HD",4200,.496,.496,1920,"1080p",1364,1399,"16:9",null],
 ["BenQ AH500ST",4000,.5,.5,1920,"1080p",1900,2000,"16:9",null],
-["BenQ AH700ST",4000,.69,.83,1920,"1080p",null,null,"16:9",["16:10","4:3"]],
+["BenQ AH700ST",4000,.69,.83,1920,"1080p",2299,2499,"16:9",["16:10","4:3"]],
 ["BenQ AK700ST",4000,.69,.83,3840,"4K",2884,2999,"16:9",["16:10","4:3"]],
 ["Optoma GT3900UHD",4000,.496,.496,3840,"4K",1425,1499,"16:9",["16:10","4:3"]],
 ["BenQ LK936ST",5000,.81,.89,3840,"4K",4899,4899,"16:9",["16:10","4:3"]],
@@ -44,7 +44,15 @@ const PJ=[
 ["BenQ TK710STi",3200,0.69,0.83,3840,"4K",1999,2199,"16:9",["4:3"]],
 ["BenQ LK830ST",4000,0.5,0.5,3840,"4K",2499,2499,"16:9",["16:10","4:3"]],
 ["BenQ AK800ST",5000,0.69,0.83,3840,"4K",3999,3999,"16:9",["16:10","4:3"]],
-["BenQ AK900ST",6000,0.81,0.89,3840,"4K",5999,5999,"16:9",["16:10","4:3"]]];
+["BenQ AK900ST",6000,0.81,0.89,3840,"4K",5999,5999,"16:9",["16:10","4:3"]],
+["BenQ AW30ST",3200,0.72,0.87,1280,"WXGA",1199,1199,"16:10",["16:9","4:3"],"Short throw"],
+["BenQ LU935ST",5500,0.81,0.89,1920,"WUXGA",3999,3999,"16:10",["16:9","4:3"],"Short throw"],
+["Optoma ZW351ST-B",3600,0.521,0.521,1280,"WXGA",849,899,"16:10",["4:3","16:9"],"Short throw"],
+["Optoma ZK431ST-B",4100,0.496,0.496,3840,"4K",1599,1799,"16:9",["16:10","4:3"],"Short throw"],
+["Optoma ZK521ST-B",5000,0.79,0.79,3840,"4K",2699,2699,"16:9",["16:10","4:3"],"Short throw"],
+["Optoma ZK551",5100,1.4,2.24,3840,"4K",1899,2199,"16:9",null,"Long throw"],
+["BenQ LK935",5500,1.36,2.18,3840,"4K",4499,4499,"16:9",null,"Long throw"],
+["Epson PowerLite L790U",7300,1.35,2.2,1920,"WUXGA",4314,4502,"16:10",["16:9","4:3"],"Long throw"]];
 // TIERS: used by the Hardware guide. First value is the tier (main, budget, premium, more), second is the short label.
 const TIER={
 "Garmin Approach R10":["budget","Budget pick"],
@@ -79,5 +87,13 @@ const TIER={
 "Foresight GCQuad":["premium","Tour-level camera unit"],
 "Foresight QuadMAX":["premium","Top of the line"],
 "BenQ AK800ST":["premium","New 4K laser"],
-"BenQ AK900ST":["premium","Brightest 4K laser"]
+"BenQ AK900ST":["premium","Brightest 4K short throw"],
+"BenQ AW30ST":["budget","Budget LED, often back-ordered"],
+"BenQ LU935ST":["premium","Bright, with lens shift"],
+"Optoma ZW351ST-B":["budget","Lowest-cost laser"],
+"Optoma ZK431ST-B":["main","Lower-cost 4K laser"],
+"Optoma ZK521ST-B":["main","Bright 4K, fixed lens"],
+"Optoma ZK551":["more","Long throw, deep rooms only"],
+"BenQ LK935":["premium","Long throw, deep rooms only"],
+"Epson PowerLite L790U":["premium","Long throw, brightest listed"]
 };
