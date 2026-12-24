@@ -85,18 +85,13 @@
 <div class="r2"><div><label>Software, first year ($)</label><input id="c_soft" type="number" placeholder="0"></div><div><label>Other ($)</label><input id="c_other" type="number" placeholder="0"></div></div>
 <div id="costout" style="margin-top:10px"></div></div>
 <div class="card"><h2>Launch monitors</h2><div id="lm"></div></div><div class="card"><h2>Projectors</h2><div id="pj"></div></div></div></div></div>
-<section id="faq" class="card" aria-labelledby="faqh" style="max-width:980px;margin:12px auto;text-align:left">
-<style>#faq details{border-top:1px solid var(--line,#ddd);padding:10px 0}#faq summary{cursor:pointer;font-weight:600}#faq p,#faq ul{margin:8px 0 0}body:has(.grid[style*="display: none"]) #faq{display:none}@media print{#faq{display:none !important}}</style>
-<h2 id="faqh">Home golf simulator questions</h2>
-<details><summary>How much room do you need for a golf simulator?</summary><p>As a starting point, plan on at least 10 ft wide, 15 ft deep and 9 ft high. A comfortable room is about 12 to 15 ft wide, 18 ft deep and 10 ft high. Your height, swing and launch monitor can change these numbers, so enter your own room in the planner above.</p></details>
-<details><summary>Is a 9 ft ceiling high enough?</summary><p>For many golfers it is, but taller players or steep swings may need 10 ft. Before you buy anything, stand where you would hit and make slow practice swings with your driver.</p></details>
-<details><summary>Can I put a golf simulator in my garage?</summary><p>Often, yes. A two-car garage usually leaves more room to swing than a single bay. Check the height under the garage door tracks and opener, not just the ceiling, and protect anything that stays parked or stored nearby.</p></details>
-<details><summary>How much does a home golf simulator cost?</summary><p>Rough ranges as of late 2026:</p><ul><li>Launch monitor, net and mat: about $1,000 to $2,000</li><li>With an impact screen, enclosure and projector: about $3,000 to $8,000</li><li>High-end overhead systems: $15,000 or more</li></ul><p>Remember software subscriptions, a computer if your software needs one, padding and installation.</p></details>
-<details><summary>Which launch monitor works in a small room?</summary><p>Units that sit beside the ball usually need less depth, often about 13 ft. Radar units that sit behind the ball need room to track the shot, often 14 to 21 ft depending on the model. Check the maker's current requirements before buying.</p></details>
-<details><summary>What size impact screen will fit?</summary><p>Our planner leaves 1.5 ft on each side of the screen and 1 ft above it. In a room 15 ft wide with a 10 ft ceiling, that allows a screen up to 12 ft wide and 9 ft tall, depending on the shape you choose.</p></details>
-<details><summary>What kind of projector do I need?</summary><p>Most home rooms use a short-throw projector, which fills a large screen from a short distance and helps keep your shadow off the picture. A brighter room needs a brighter projector. The Hardware guide shows which listed projectors fit your room.</p></details>
-<details><summary>Can I build a golf simulator myself?</summary><p>Yes. A common build uses a frame, an impact screen, foam padding, turf or a hitting mat, a projector and a launch monitor. The Build page lists materials and estimates their cost from your room size.</p></details>
-</section>
+<style>
+.faqLink{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;color:var(--mute,#354c52);font-size:.9rem;font-weight:600;text-decoration:none;border-radius:12px}
+.faqLink:hover,.faqLink:focus-visible{color:var(--acc,#06704a);background:var(--acc2,#e9f7ee)}
+#phonehead .faqLink{margin-left:auto;color:var(--acc,#06704a);padding:0 6px}
+@media print{.faqLink{display:none}}
+</style>
+<a class="faqLink" href="faq.html" aria-label="Golf simulator FAQ"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2M12 17h.01"/></svg>FAQ</a>
 <footer id="aboutsite" class="note" style="max-width:980px;margin:8px auto 24px;padding:0 12px;text-align:left;font-size:.75rem">
 <p><b>About PlanMyGolfSim.</b> A free planner for a home golf simulator. Enter your room width, depth and ceiling height to see the biggest screen that fits, which launch monitors and projectors suit the room, and what the full build costs, from enclosure and screen to turf and flooring. Prices are approximate guides from retailer pages. Check the maker before you buy.</p>
 </footer>
@@ -131,4 +126,14 @@
 <script src="units.js"></script>
 <script src="quick.js"></script>
 <script src="phone.js"></script>
-<script src="a11y.js"></script></body></html>
+<script src="a11y.js"></script><script>
+(function(){
+ const link=document.querySelector('.faqLink'),mq=matchMedia('(max-width:800px)');
+ function place(){
+   const nav=document.getElementById('sidenav'),head=document.getElementById('phonehead');
+   if(mq.matches&&head)head.append(link);
+   else if(nav){const tabs=nav.querySelectorAll('.tab');if(tabs.length)tabs[tabs.length-1].after(link);else nav.append(link);}
+ }
+ place();window.addEventListener('resize',place);
+})();
+</script></body></html>
