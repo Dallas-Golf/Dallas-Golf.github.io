@@ -1,4 +1,4 @@
-// GUIDE ONLY: prices and specs are approximate and may be out of date or inaccurate. Prices re-checked 2026-12-16 against retailer and manufacturer pages, except Rapsodo MLM2PRO, BenQ AH500ST and BenQ AH700ST, which were not re-checked.
+// GUIDE ONLY: prices and specs are approximate and may be out of date or inaccurate. Prices re-checked 2026-12-16 against retailer and manufacturer pages, except Rapsodo MLM2PRO, BenQ AH500ST and BenQ AH700ST, which were not re-checked. Items listed after TrackMan iO and BenQ LK936ST were added 2026-12-24.
 const LM=[
 ["Garmin Approach R10","Radar, behind ball",15,15,499,600,"$99.99/yr","Yes","","floor",1,"est",null],
 ["Rapsodo MLM2PRO","Radar + cameras, behind",14,15.5,400,600,"$199.99/yr or $599.99 lifetime","Yes (Premium)","Needs marked balls for spin","floor",1,"marked",null],
@@ -15,7 +15,15 @@ const LM=[
 ["TruGolf APOGEE","Overhead camera",null,null,6500,7995,"Not verified","No (E6 Connect only)","E6 Connect only; sale $6,500, list $7,995","overhead",0,"measured",9],
 ["Foresight Falcon","Overhead photometric",null,null,14499,16999,"Not verified","Yes","Matches GC3 accuracy per source; sale $14,499, list $16,999","overhead",0,"measured",9.5],
 ["Uneekor EYE XO2","Overhead cameras",18,18,7999,10999,"$199-$399/yr or $1,999 lifetime","Yes","Min room 18 x 13 x 9 ft; 20 x 14 x 10 ft recommended; sale $7,999, list $10,999","overhead",0,"measured",9.5],
-["TrackMan iO","Overhead radar + camera",null,null,13995,13995,"$700-$1,100/yr","No","TrackMan software only","overhead",0,"measured",10]];
+["TrackMan iO","Overhead radar + camera",null,null,13995,13995,"$700-$1,100/yr","No","TrackMan software only","overhead",0,"measured",10],
+["Shot Scope LM1","Radar, behind ball",13,13,200,200,"None","No","Basic numbers only; does not report spin","floor",1,"est",null],
+["Blue Tees Rainmaker","Radar, behind ball",15,17,500,600,"Optional, $79/yr (first year included)","Yes","Sits about 5 ft behind the ball with 10 ft or more of ball flight","floor",1,"est",null],
+["Rapsodo MLM2XPRO","Radar + cameras, behind",15,16,900,900,"$199.99/yr (Core)","Yes (paid plan)","Sits 7.5 ft behind the ball; needs marked Rapsodo balls for spin","floor",1,"marked",null],
+["Bushnell Launch Pro","Camera, beside",13,13,2495,3000,"$199-$599/yr","Yes (Gold)","GSPro needs the Gold plan plus a GSPro license","floor",0,"measured",null],
+["Full Swing KIT","Radar + camera, behind",18,21,3999,4999,"Optional","Yes","Needs about 8 ft behind the ball and 8-10 ft of ball flight","floor",1,"measured",null],
+["SkyTrak ST PRO","Cameras + radar, beside",12,13,4995,4995,"$99.99-$599.99/yr for courses","No","SkyTrak software only","floor",0,"measured",null],
+["Foresight GCQuad","Four cameras, beside",13,13,9999,15999,"Free; $199-$599/yr","Yes (Gold)","Sale $9,999, list $15,999; room depth matches other beside-the-ball camera units","floor",0,"measured",null],
+["Foresight QuadMAX","Four cameras, beside",13,13,12999,19999,"Free; $199-$599/yr","Yes (Gold)","Sale $12,999, list $19,999; room depth matches other beside-the-ball camera units","floor",0,"measured",null]];
 const PJ=[
 ["BenQ TH671ST",3000,.69,.83,1920,"1080p",829,849,"16:9",["16:9","4:3"]],
 ["Optoma ZW350ST",3600,.521,.521,1280,"WXGA",815,909,"16:10",["4:3","16:9"]],
@@ -26,7 +34,13 @@ const PJ=[
 ["BenQ AH700ST",4000,.69,.83,1920,"1080p",null,null,"16:9",["16:10","4:3"]],
 ["BenQ AK700ST",4000,.69,.83,3840,"4K",2884,2999,"16:9",["16:10","4:3"]],
 ["Optoma GT3900UHD",4000,.496,.496,3840,"4K",1425,1499,"16:9",["16:10","4:3"]],
-["BenQ LK936ST",5000,.81,.89,3840,"4K",4899,4899,"16:9",["16:10","4:3"]]];
+["BenQ LK936ST",5000,.81,.89,3840,"4K",4899,4899,"16:9",["16:10","4:3"]],
+["Optoma GT2300HDR",3600,0.496,0.496,1920,"1080p",1099,1399,"16:9",["4:3","16:10"]],
+["BenQ AH30ST",3000,0.69,0.83,1920,"1080p",1499,1499,"16:9",["16:10","4:3"]],
+["BenQ TK710STi",3200,0.69,0.83,3840,"4K",1999,2199,"16:9",["4:3"]],
+["BenQ LK830ST",4000,0.5,0.5,3840,"4K",2499,2499,"16:9",["16:10","4:3"]],
+["BenQ AK800ST",5000,0.69,0.83,3840,"4K",3999,3999,"16:9",["16:10","4:3"]],
+["BenQ AK900ST",6000,0.81,0.89,3840,"4K",5999,5999,"16:9",["16:10","4:3"]]];
 // TIERS: used by the Hardware guide. First value is the tier (main, budget, premium, more), second is the short label.
 const TIER={
 "Garmin Approach R10":["budget","Budget pick"],
@@ -47,5 +61,15 @@ const TIER={
 "BenQ TH671ST":["budget","Budget pick"],
 "Optoma GT2400HDR":["main","Common 1080p pick"],
 "BenQ AK700ST":["main","Common 4K pick"],
-"BenQ LK936ST":["premium","Premium 4K laser"]
+"BenQ LK936ST":["premium","Premium 4K laser"],
+"Shot Scope LM1":["budget","Lowest cost"],
+"Blue Tees Rainmaker":["budget","Budget radar"],
+"Rapsodo MLM2XPRO":["main","Budget with putting"],
+"Bushnell Launch Pro":["main","Popular camera unit"],
+"Full Swing KIT":["premium","Needs a deep room"],
+"SkyTrak ST PRO":["premium","SkyTrak flagship"],
+"Foresight GCQuad":["premium","Tour-level camera unit"],
+"Foresight QuadMAX":["premium","Top of the line"],
+"BenQ AK800ST":["premium","New 4K laser"],
+"BenQ AK900ST":["premium","Brightest 4K laser"]
 };
