@@ -2,6 +2,12 @@
 var g=function(i){return document.getElementById(i);};
 var CHECKED='2026-12-16',STALE=45;
 var NOT_RECHECKED={'Rapsodo MLM2PRO':1,'BenQ AH500ST':1,'BenQ AH700ST':1};
+// Items added to the lists later carry their own check date.
+var ADDED='2026-12-24',NEW={};
+function after(list,name){var hit=false;(list||[]).forEach(function(x){if(hit)NEW[x[0]]=1;if(x[0]===name)hit=true;});}
+if(typeof LM!=='undefined')after(LM,'TrackMan iO');
+if(typeof PJ!=='undefined')after(PJ,'BenQ LK936ST');
+[typeof CATALOG!=='undefined'?CATALOG:{},typeof CAT2!=='undefined'?CAT2:{}].forEach(function(c){Object.keys(c).forEach(function(k){c[k].forEach(function(x){if(x[3]===1)NEW[x[0]]=1;});});});
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function clean(n){return String(n).replace(/\s*\(.*$/,'').replace(/,\s*(from|per sq ft|clearance|custom size, from|smallest size|largest size).*$/i,'').replace(/\s+/g,' ').trim();}
@@ -19,7 +25,7 @@ var s=name+' '+retailer;
 if(/older|2025|forum/i.test(s))return{text:'older listing, price may be out of date',old:true};
 var m=String(name).match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (20\d\d)\b/);
 if(m)return{text:'price listed '+m[1]+' '+m[2],old:false};
-return{text:'price checked '+CHECKED,old:false};}
+return{text:'price checked '+(NEW[name]?ADDED:CHECKED),old:false};}
 function info(name,price,retailer){
 var d=dateFor(name,retailer||'');
 return{product:name,price:price,retailer:retailer||'',checked:d.text,url:urlFor(retailer,name),maker:makerFor(name)};}
@@ -94,7 +100,7 @@ if(i>=0)row=list[i];
 else if(typeof BALP!=='undefined'&&BALP&&BALP[balKey]){for(var k=0;k<list.length;k++)if(list[k][0]===BALP[balKey].n)row=list[k];}
 if(!row)return null;
 var nr=NOT_RECHECKED[row[0]];
-return{product:row[0],retailer:'',checked:nr?'price not re-checked since the earlier guide':'price checked '+CHECKED,url:'https://www.google.com/search?q='+encodeURIComponent(row[0]+' buy'),maker:makerFor(row[0])};}
+return{product:row[0],retailer:'',checked:nr?'price not re-checked since the earlier guide':'price checked '+(NEW[row[0]]?ADDED:CHECKED),url:'https://www.google.com/search?q='+encodeURIComponent(row[0]+' buy'),maker:makerFor(row[0])};}
 var lmI=function(){return typeof LM!=='undefined'?gearInfo('c_lmsel','c_lm',LM,'m'):null;};
 var pjI=function(){return typeof PJ!=='undefined'?gearInfo('c_pjsel','c_pj',PJ,'p'):null;};
 function addGear(selId,fn){
